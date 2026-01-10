@@ -1,23 +1,31 @@
 import SwiftUI
 
-/// Top stats bar showing lives, happiness, and HP
+/// Top stats bar showing lives, energy, and HP with pixelated monochrome style
 struct StatsBarView: View {
     @EnvironmentObject var viewModel: GameViewModel
     
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
             // Lives
             StatItem(
-                icon: "❤️",
+                iconType: .health,
                 value: "\(viewModel.state.lives)"
             )
             
             Spacer()
             
-            // Happiness
+            // Energy (Sleep meter)
             StatItem(
-                label: "HIT%",
-                value: "\(Int(viewModel.state.happiness))"
+                label: "ZZ",
+                value: "\(Int(viewModel.state.energy))"
+            )
+            
+            Spacer()
+            
+            // Training
+            StatItem(
+                label: "TR",
+                value: "\(Int(viewModel.state.training))"
             )
             
             Spacer()
@@ -33,36 +41,35 @@ struct StatsBarView: View {
 }
 
 struct StatItem: View {
-    var icon: String?
+    var iconType: PixelIconType?
     var label: String?
     let value: String
     
     var body: some View {
-        HStack(spacing: 6) {
-            if let icon = icon {
-                Text(icon)
-                    .font(.system(size: 14))
+        HStack(spacing: 4) {
+            if let iconType = iconType {
+                PixelIcon(type: iconType, size: 12, color: AppTheme.Colors.lcdDark)
             }
             
             if let label = label {
                 Text(label)
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
-                    .foregroundColor(AppTheme.Colors.deviceBorder)
+                    .foregroundColor(AppTheme.Colors.lcdDark)
             }
             
             Text(value)
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .foregroundColor(AppTheme.Colors.deviceBorder)
-                .frame(minWidth: 28)
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .foregroundColor(AppTheme.Colors.lcdDark)
+                .frame(minWidth: 20)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
         .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color.black.opacity(0.15))
+            RoundedRectangle(cornerRadius: 4)
+                .fill(AppTheme.Colors.lcdLight)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(AppTheme.Colors.deviceBorder, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: 4)
+                        .stroke(AppTheme.Colors.lcdDark, lineWidth: 1)
                 )
         )
     }
@@ -70,7 +77,7 @@ struct StatItem: View {
 
 #Preview {
     ZStack {
-        AppTheme.Colors.deviceBackground
+        AppTheme.Colors.lcdBackground
         StatsBarView()
             .environmentObject(GameViewModel())
             .padding()

@@ -17,7 +17,7 @@ class GameViewModel: ObservableObject {
     @Published var evolutionOldStage: EvolutionStage = .egg
     @Published var evolutionNewStage: EvolutionStage = .baby
     
-    @Published var actionFeedback: (emoji: String, text: String)?
+    @Published var actionFeedback: (iconType: PixelIconType?, text: String)?
     
     // MARK: - AI
     
@@ -29,6 +29,7 @@ class GameViewModel: ObservableObject {
     @Published var playCooldown: Date = .distantPast
     @Published var cleanCooldown: Date = .distantPast
     @Published var disciplineCooldown: Date = .distantPast
+    @Published var trainingCooldown: Date = .distantPast
     
     // MARK: - Private
     
@@ -122,7 +123,7 @@ class GameViewModel: ObservableObject {
         
         // Spontaneous speech
         if let speech = creatureAI.spontaneousSpeech(for: state) {
-            showFeedback(emoji: state.stage.sprite, text: speech)
+            showFeedback(iconType: nil, text: speech)
         }
     }
     
@@ -130,9 +131,11 @@ class GameViewModel: ObservableObject {
         state.hunger = max(0, state.hunger - AppTheme.GameTiming.decayHunger * multiplier)
         state.happiness = max(0, state.happiness - AppTheme.GameTiming.decayHappiness * multiplier)
         state.hygiene = max(0, state.hygiene - AppTheme.GameTiming.decayHygiene * multiplier)
+        state.energy = max(0, state.energy - AppTheme.GameTiming.decayEnergy * multiplier)
+        state.training = max(0, state.training - AppTheme.GameTiming.decayTraining * multiplier)
         
-        // Health drains when hungry or dirty
-        if state.hunger < 20 || state.hygiene < 20 || state.isSick {
+        // Health drains when hungry, dirty, or exhausted
+        if state.hunger < 20 || state.hygiene < 20 || state.energy < 20 || state.isSick {
             state.health = max(0, state.health - AppTheme.GameTiming.healthDrain * multiplier)
         }
     }
@@ -142,7 +145,7 @@ class GameViewModel: ObservableObject {
     func feed() {
         guard canPerformAction(.feed) else { return }
         guard state.stage.canEat && !state.isSleeping else {
-            showFeedback(emoji: "❌", text: state.isSleeping ? "Sleeping!" : "Can't eat yet!")
+            showFeedback(iconType: nil, text: state.isSleeping ? "Sleeping!" : "Can't eat yet!")
             return
         }
         
@@ -152,19 +155,19 @@ class GameViewModel: ObservableObject {
         state.careHistory.recordFeeding()
         
         feedCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.feed)
-        showFeedback(emoji: "🍔", text: "+\(Int(AppTheme.ActionEffects.feedHungerGain))")
+        showFeedback(iconType: .feed, text: "+\(Int(AppTheme.ActionEffects.feedHungerGain))")
         save()
     }
     
     func play() {
         guard canPerformAction(.play) else { return }
         guard state.stage.canPlay && !state.isSleeping else {
-            showFeedback(emoji: "❌", text: state.isSleeping ? "Sleeping!" : "Can't play yet!")
+            showFeedback(iconType: nil, text: state.isSleeping ? "Sleeping!" : "Can't play yet!")
             return
         }
         
         if state.hunger < 10 {
-            showFeedback(emoji: "😫", text: "Too hungry!")
+            showFeedback(iconType: nil, text: "Too hungry!")
             return
         }
         
@@ -174,14 +177,14 @@ class GameViewModel: ObservableObject {
         state.careHistory.recordPlay()
         
         playCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.play)
-        showFeedback(emoji: "🎮", text: "+\(Int(AppTheme.ActionEffects.playHappinessGain)) 😊")
+        showFeedback(iconType: .play, text: "+\(Int(AppTheme.ActionEffects.playHappinessGain))")
         save()
     }
     
     func clean() {
         guard canPerformAction(.clean) else { return }
         guard state.stage != .egg else {
-            showFeedback(emoji: "❌", text: "Can't clean yet!")
+            showFeedback(iconType: nil, text: "Can't clean yet!")
             return
         }
         
@@ -191,13 +194,13 @@ class GameViewModel: ObservableObject {
         state.careHistory.recordCleaning()
         
         cleanCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.clean)
-        showFeedback(emoji: "🧹", text: "Clean!")
+        showFeedback(iconType: .clean, text: "Clean!")
         save()
     }
     
     func toggleSleep() {
         guard state.stage != .egg else {
-            showFeedback(emoji: "❌", text: "Can't sleep yet!")
+            showFeedback(iconType: nil, text: "Can't sleep yet!")
             return
         }
         
@@ -205,26 +208,50 @@ class GameViewModel: ObservableObject {
         
         if state.isSleeping {
             state.sleepStartTime = Date()
-            showFeedback(emoji: "💤", text: "Good night!")
+            showFeedback(iconType: .sleep, text: "Good night!")
         } else {
-            // Calculate health restored during sleep
+            // Calculate health and energy restored during sleep
             if let sleepStart = state.sleepStartTime {
                 let duration = Date().timeIntervalSince(sleepStart)
                 let ticks = duration / AppTheme.GameTiming.tickInterval
-                let restored = ticks * AppTheme.ActionEffects.sleepHealthGain
-                state.health = min(100, state.health + restored)
+                let healthRestored = ticks * AppTheme.ActionEffects.sleepHealthGain
+                let energyRestored = ticks * AppTheme.ActionEffects.sleepEnergyGain
+                state.health = min(100, state.health + healthRestored)
+                state.energy = min(100, state.energy + energyRestored)
             }
             state.sleepStartTime = nil
-            showFeedback(emoji: "☀️", text: "Good morning!")
+            showFeedback(iconType: .wake, text: "Good morning!")
         }
         
+        save()
+    }
+    
+    func train() {
+        guard canPerformAction(.training) else { return }
+        guard state.stage.canPlay && !state.isSleeping else {
+            showFeedback(iconType: nil, text: state.isSleeping ? "Sleeping!" : "Can't train yet!")
+            return
+        }
+        
+        if state.energy < 20 {
+            showFeedback(iconType: nil, text: "Too tired!")
+            return
+        }
+        
+        state.training = min(100, state.training + AppTheme.ActionEffects.trainingGain)
+        state.energy = max(0, state.energy - AppTheme.ActionEffects.trainingEnergyLoss)
+        state.happiness = min(100, state.happiness + AppTheme.ActionEffects.trainingHappinessGain)
+        state.careHistory.recordTraining()
+        
+        trainingCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.training)
+        showFeedback(iconType: .train, text: "+\(Int(AppTheme.ActionEffects.trainingGain))")
         save()
     }
     
     func discipline() {
         guard canPerformAction(.discipline) else { return }
         guard state.stage.canBeDisciplined && !state.isSleeping else {
-            showFeedback(emoji: "❌", text: state.isSleeping ? "Sleeping!" : "Too young!")
+            showFeedback(iconType: nil, text: state.isSleeping ? "Sleeping!" : "Too young!")
             return
         }
         
@@ -233,19 +260,19 @@ class GameViewModel: ObservableObject {
         state.careHistory.recordDiscipline()
         
         disciplineCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.discipline)
-        showFeedback(emoji: "👆", text: "+Discipline")
+        showFeedback(iconType: nil, text: "+Discipline")
         save()
     }
     
     func giveMedicine() {
         guard state.isSick else {
-            showFeedback(emoji: "🏥", text: "Not sick!")
+            showFeedback(iconType: .sick, text: "Not sick!")
             return
         }
         
         state.isSick = false
         state.health = min(100, state.health + 30)
-        showFeedback(emoji: "💊", text: "Cured!")
+        showFeedback(iconType: .sick, text: "Cured!")
         save()
     }
     
@@ -256,10 +283,11 @@ class GameViewModel: ObservableObject {
         case .play: cooldown = playCooldown
         case .clean: cooldown = cleanCooldown
         case .discipline: cooldown = disciplineCooldown
+        case .training: cooldown = trainingCooldown
         }
         
         if Date() < cooldown {
-            showFeedback(emoji: "⏳", text: "Wait!")
+            showFeedback(iconType: nil, text: "Wait!")
             return false
         }
         
@@ -267,7 +295,7 @@ class GameViewModel: ObservableObject {
     }
     
     enum ActionType {
-        case feed, play, clean, discipline
+        case feed, play, clean, discipline, training
     }
     
     // MARK: - Chat
@@ -276,7 +304,7 @@ class GameViewModel: ObservableObject {
         Task {
             let response = await creatureAI.respond(to: message, stage: state.stage, state: state)
             if !response.isEmpty {
-                showFeedback(emoji: state.stage.sprite, text: response)
+                showFeedback(iconType: nil, text: response)
             }
         }
     }
@@ -334,7 +362,7 @@ class GameViewModel: ObservableObject {
         
         if Double.random(in: 0...1) < sickChance {
             state.isSick = true
-            showFeedback(emoji: "🤢", text: "Sick!")
+            showFeedback(iconType: .sick, text: "Sick!")
         }
     }
     
@@ -363,7 +391,7 @@ class GameViewModel: ObservableObject {
         state.isSick = false
         
         showingDeath = false
-        showFeedback(emoji: "💫", text: "Revived!")
+        showFeedback(iconType: nil, text: "Revived!")
         save()
     }
     
@@ -372,7 +400,7 @@ class GameViewModel: ObservableObject {
         
         showingDeath = false
         showingGameOver = false
-        showFeedback(emoji: "🆕", text: "New game!")
+        showFeedback(iconType: nil, text: "New game!")
         
         Task {
             await persistence.deleteAllData()
@@ -382,9 +410,9 @@ class GameViewModel: ObservableObject {
     
     // MARK: - Feedback
     
-    private func showFeedback(emoji: String, text: String) {
+    private func showFeedback(iconType: PixelIconType?, text: String) {
         feedbackDismissTask?.cancel()
-        actionFeedback = (emoji, text)
+        actionFeedback = (iconType, text)
         
         feedbackDismissTask = Task {
             try? await Task.sleep(nanoseconds: 3_000_000_000) // 3 seconds
@@ -411,7 +439,7 @@ class GameViewModel: ObservableObject {
     }
     
     var needsSleepyIndicator: Bool {
-        !state.isSleeping && state.happiness < 40
+        !state.isSleeping && state.energy < 40
     }
     
     var needsDirtyIndicator: Bool {
@@ -420,5 +448,9 @@ class GameViewModel: ObservableObject {
     
     var needsSickIndicator: Bool {
         state.isSick
+    }
+    
+    var needsTiredIndicator: Bool {
+        state.energy < 30
     }
 }

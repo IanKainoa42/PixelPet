@@ -12,6 +12,7 @@ struct CareHistory: Codable, Equatable {
     var totalFeedings: Int = 0
     var totalPlaytime: Int = 0
     var totalCleanings: Int = 0
+    var totalTrainings: Int = 0
     var timesNeglected: Int = 0
     var timesLoved: Int = 0
     
@@ -42,6 +43,10 @@ struct CareHistory: Codable, Equatable {
     
     mutating func recordDiscipline() {
         disciplineActions += 1
+    }
+    
+    mutating func recordTraining() {
+        totalTrainings += 1
     }
     
     mutating func recordNeglect() {

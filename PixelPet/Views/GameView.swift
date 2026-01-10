@@ -1,18 +1,14 @@
 import SwiftUI
 
-/// Main game view container
+/// Main game view container with monochrome pixelated LCD aesthetic
 struct GameView: View {
     @EnvironmentObject var viewModel: GameViewModel
     
     var body: some View {
         ZStack {
-            // Background gradient
-            LinearGradient(
-                colors: [AppTheme.Colors.backgroundPrimary, AppTheme.Colors.backgroundSecondary],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            // Monochrome background
+            AppTheme.Colors.lcdMid
+                .ignoresSafeArea()
             
             VStack(spacing: 12) {
                 // Device frame
@@ -23,13 +19,18 @@ struct GameView: View {
                     // Main screen
                     ZStack {
                         // LCD screen background
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(AppTheme.Colors.screenBackground)
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(AppTheme.Colors.lcdBackground)
                             .overlay(
-                                // Scanline effect
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(AppTheme.Colors.screenInner)
-                                    .opacity(0.5)
+                                // Scanline effect for pixelated look
+                                VStack(spacing: 2) {
+                                    ForEach(0..<50, id: \.self) { _ in
+                                        Rectangle()
+                                            .fill(AppTheme.Colors.lcdDark.opacity(0.03))
+                                            .frame(height: 1)
+                                    }
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
                             )
                         
                         // Screen content
@@ -37,10 +38,10 @@ struct GameView: View {
                             // Status indicators
                             HStack(spacing: 8) {
                                 Spacer()
-                                StatusIndicator(emoji: "🍖", active: viewModel.needsHungryIndicator)
-                                StatusIndicator(emoji: "💤", active: viewModel.needsSleepyIndicator)
-                                StatusIndicator(emoji: "💩", active: viewModel.needsDirtyIndicator)
-                                StatusIndicator(emoji: "💊", active: viewModel.needsSickIndicator)
+                                StatusIndicator(iconType: .hunger, active: viewModel.needsHungryIndicator)
+                                StatusIndicator(iconType: .sleep, active: viewModel.needsSleepyIndicator)
+                                StatusIndicator(iconType: .dirty, active: viewModel.needsDirtyIndicator)
+                                StatusIndicator(iconType: .sick, active: viewModel.needsSickIndicator)
                             }
                             .padding(.horizontal, 12)
                             .padding(.top, 8)
@@ -54,82 +55,81 @@ struct GameView: View {
                             
                             // Action feedback
                             if let feedback = viewModel.actionFeedback {
-                                Text("\(feedback.emoji) \(feedback.text)")
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundColor(AppTheme.Colors.screenText)
-                                    .padding(8)
-                                    .background(
-                                        Capsule()
-                                            .fill(AppTheme.Colors.screenBackground.opacity(0.8))
-                                    )
-                                    .transition(.scale.combined(with: .opacity))
+                                HStack(spacing: 4) {
+                                    if let iconType = feedback.iconType {
+                                        PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
+                                    }
+                                    Text(feedback.text)
+                                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                        .foregroundColor(AppTheme.Colors.lcdDark)
+                                }
+                                .padding(6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 4)
+                                        .fill(AppTheme.Colors.lcdLight)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 4)
+                                                .stroke(AppTheme.Colors.lcdDark, lineWidth: 1)
+                                        )
+                                )
+                                .transition(.scale.combined(with: .opacity))
                             }
                         }
                         .padding(8)
                         
                         // Night mode overlay
                         if viewModel.state.isSleeping {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color.black.opacity(0.6))
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(AppTheme.Colors.lcdDark.opacity(0.7))
                             
-                            Text("🌙")
-                                .font(.system(size: 24))
+                            PixelIcon(type: .sleep, size: 24, color: AppTheme.Colors.lcdLight)
                                 .position(x: 30, y: 30)
                         }
                     }
                     .aspectRatio(4/3, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(AppTheme.Colors.deviceBorder, lineWidth: 4)
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
                     )
-                    .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 4)
                     
-                    // Secondary stats (hunger/hygiene bars)
-                    HStack(spacing: 20) {
-                        ProgressBarView(
-                            icon: "🍖",
-                            value: viewModel.state.hunger,
-                            colors: [.red, .yellow, .green]
-                        )
-                        ProgressBarView(
-                            icon: "🧼",
-                            value: viewModel.state.hygiene,
-                            colors: [AppTheme.Colors.accentPurple, AppTheme.Colors.accentBlue]
-                        )
+                    // Stat meters: hunger, hygiene, energy, training
+                    VStack(spacing: 8) {
+                        HStack(spacing: 16) {
+                            ProgressBarView(iconType: .hunger, value: viewModel.state.hunger)
+                            ProgressBarView(iconType: .clean, value: viewModel.state.hygiene)
+                        }
+                        HStack(spacing: 16) {
+                            ProgressBarView(iconType: .sleep, value: viewModel.state.energy)
+                            ProgressBarView(iconType: .train, value: viewModel.state.training)
+                        }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, 8)
                     
                     // Controls
                     ControlsView()
                 }
-                .padding(20)
+                .padding(16)
                 .background(
-                    RoundedRectangle(cornerRadius: AppTheme.Sizing.cornerRadius)
-                        .fill(
-                            LinearGradient(
-                                colors: [AppTheme.Colors.deviceBackground, AppTheme.Colors.deviceBackground.opacity(0.9)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(AppTheme.Colors.lcdLight)
                         .overlay(
-                            RoundedRectangle(cornerRadius: AppTheme.Sizing.cornerRadius)
-                                .stroke(AppTheme.Colors.deviceBorder, lineWidth: 4)
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
                         )
-                        .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 8)
+                        .shadow(color: AppTheme.Colors.lcdDark.opacity(0.3), radius: 8, x: 0, y: 8)
                 )
                 .frame(maxWidth: AppTheme.Sizing.deviceMaxWidth)
                 
                 // Age display
                 Text("Age: \(viewModel.state.formattedAge)")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(AppTheme.Colors.deviceBorder)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .foregroundColor(AppTheme.Colors.lcdLight)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
                     .background(
-                        Capsule()
-                            .fill(Color.white.opacity(0.1))
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(AppTheme.Colors.lcdDark)
                     )
             }
             .padding()
@@ -168,12 +168,11 @@ struct GameView: View {
 // MARK: - Status Indicator
 
 struct StatusIndicator: View {
-    let emoji: String
+    let iconType: PixelIconType
     let active: Bool
     
     var body: some View {
-        Text(emoji)
-            .font(.system(size: 16))
+        PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
             .opacity(active ? 1 : 0)
             .scaleEffect(active ? 1 : 0)
             .animation(.spring(response: 0.4, dampingFraction: 0.6), value: active)

@@ -5,27 +5,35 @@ enum AppTheme {
     // MARK: - Colors
     
     enum Colors {
-        static let backgroundPrimary = Color(red: 0.545, green: 0.529, blue: 0.659)
-        static let backgroundSecondary = Color(red: 0.420, green: 0.404, blue: 0.533)
-        static let deviceBackground = Color(red: 0.584, green: 0.565, blue: 0.702)
-        static let deviceBorder = Color(red: 0.290, green: 0.275, blue: 0.400)
+        // Monochrome LCD palette
+        static let lcdDark = Color(red: 0.05, green: 0.07, blue: 0.05)
+        static let lcdMid = Color(red: 0.25, green: 0.27, blue: 0.25)
+        static let lcdLight = Color(red: 0.55, green: 0.58, blue: 0.53)
+        static let lcdBackground = Color(red: 0.72, green: 0.76, blue: 0.68)
+        static let lcdAccent = Color(red: 0.15, green: 0.17, blue: 0.15)
         
-        // LCD Screen colors (Game Boy inspired)
-        static let screenBackground = Color(red: 0.608, green: 0.737, blue: 0.059)
-        static let screenInner = Color(red: 0.545, green: 0.675, blue: 0.059)
-        static let screenText = Color(red: 0.059, green: 0.220, blue: 0.059)
+        // Legacy mappings for compatibility
+        static let backgroundPrimary = lcdMid
+        static let backgroundSecondary = lcdDark
+        static let deviceBackground = lcdLight
+        static let deviceBorder = lcdDark
         
-        // Button colors
-        static let buttonPrimary = Color(red: 0.820, green: 0.804, blue: 0.902)
-        static let buttonShadow = Color(red: 0.420, green: 0.404, blue: 0.533)
+        // LCD Screen colors (monochrome)
+        static let screenBackground = lcdBackground
+        static let screenInner = lcdLight
+        static let screenText = lcdDark
         
-        // Accent colors
-        static let accentPink = Color(red: 1.0, green: 0.420, blue: 0.616)
-        static let accentPurple = Color(red: 0.659, green: 0.333, blue: 0.969)
-        static let accentBlue = Color(red: 0.231, green: 0.510, blue: 0.965)
-        static let accentGreen = Color(red: 0.133, green: 0.773, blue: 0.369)
-        static let accentYellow = Color(red: 0.918, green: 0.702, blue: 0.031)
-        static let accentRed = Color(red: 0.937, green: 0.267, blue: 0.267)
+        // Button colors (monochrome)
+        static let buttonPrimary = lcdLight
+        static let buttonShadow = lcdMid
+        
+        // Accent colors (all monochrome now)
+        static let accentPink = lcdMid
+        static let accentPurple = lcdMid
+        static let accentBlue = lcdMid
+        static let accentGreen = lcdMid
+        static let accentYellow = lcdMid
+        static let accentRed = lcdDark
     }
     
     // MARK: - Sizing
@@ -53,6 +61,8 @@ enum AppTheme {
         static let decayHunger: Double = 5               // Hunger loss per tick
         static let decayHappiness: Double = 3            // Happiness loss per tick
         static let decayHygiene: Double = 2              // Hygiene loss per tick
+        static let decayEnergy: Double = 1               // Energy loss per tick
+        static let decayTraining: Double = 0.5           // Training decay per tick
         static let healthDrain: Double = 2               // Health loss when hungry/dirty
         static let autoSaveInterval: TimeInterval = 30   // Auto-save frequency
     }
@@ -78,8 +88,14 @@ enum AppTheme {
         static let disciplineGain: Double = 10
         static let disciplineHappinessLoss: Double = 5
         
+        // Training
+        static let trainingGain: Double = 15
+        static let trainingEnergyLoss: Double = 20
+        static let trainingHappinessGain: Double = 5
+        
         // Sleep health restoration rate (per tick while sleeping)
         static let sleepHealthGain: Double = 5
+        static let sleepEnergyGain: Double = 10
     }
     
     // MARK: - Cooldowns (in seconds)
@@ -89,6 +105,7 @@ enum AppTheme {
         static let play: TimeInterval = 5
         static let clean: TimeInterval = 2
         static let discipline: TimeInterval = 10
+        static let training: TimeInterval = 8
         static let medicine: TimeInterval = 30
     }
 }

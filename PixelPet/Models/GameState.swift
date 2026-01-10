@@ -8,6 +8,8 @@ struct GameState: Codable, Equatable {
     var happiness: Double = 100
     var hunger: Double = 100
     var hygiene: Double = 100
+    var energy: Double = 100      // Sleep/rest level
+    var training: Double = 0      // Training/fitness progress
     var discipline: Double = 0
     var weight: Double = 5
     
@@ -37,7 +39,7 @@ struct GameState: Codable, Equatable {
     }
     
     var needsAttention: Bool {
-        hunger < 30 || happiness < 30 || hygiene < 30 || isSick
+        hunger < 30 || happiness < 30 || hygiene < 30 || energy < 30 || isSick
     }
     
     var formattedAge: String {

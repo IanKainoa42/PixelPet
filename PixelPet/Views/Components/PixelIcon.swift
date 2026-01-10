@@ -1,0 +1,57 @@
+import SwiftUI
+
+/// Icon types available from the Streamline Pixel icon pack
+enum PixelIconType: String, CaseIterable {
+    case feed = "icon-feed"
+    case play = "icon-play"
+    case clean = "icon-clean"
+    case sleep = "icon-sleep"
+    case wake = "icon-wake"
+    case train = "icon-train"
+    case hunger = "icon-hunger"
+    case health = "icon-health"
+    case menu = "icon-menu"
+    case info = "icon-info"
+    case dirty = "icon-dirty"
+    case sick = "icon-sick"
+}
+
+/// A reusable view for displaying pixel-style icons from the asset catalog
+struct PixelIcon: View {
+    let type: PixelIconType
+    var size: CGFloat = 20
+    var color: Color = AppTheme.Colors.lcdDark
+    
+    var body: some View {
+        Image(type.rawValue)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: size, height: size)
+            .foregroundColor(color)
+    }
+}
+
+#Preview {
+    VStack(spacing: 20) {
+        HStack(spacing: 16) {
+            ForEach(PixelIconType.allCases.prefix(6), id: \.self) { type in
+                VStack {
+                    PixelIcon(type: type, size: 32)
+                    Text(type.rawValue.replacingOccurrences(of: "icon-", with: ""))
+                        .font(.system(size: 8, design: .monospaced))
+                }
+            }
+        }
+        HStack(spacing: 16) {
+            ForEach(PixelIconType.allCases.suffix(6), id: \.self) { type in
+                VStack {
+                    PixelIcon(type: type, size: 32)
+                    Text(type.rawValue.replacingOccurrences(of: "icon-", with: ""))
+                        .font(.system(size: 8, design: .monospaced))
+                }
+            }
+        }
+    }
+    .padding()
+    .background(AppTheme.Colors.lcdBackground)
+}

@@ -8,23 +8,47 @@ struct ControlsView: View {
         VStack(spacing: 12) {
             // Top row: Menu, Select, Back, Status
             HStack(spacing: 12) {
-                CircleButton(icon: "☰", action: { viewModel.showingMenu = true })
+                CircleButton(iconType: .menu, action: { viewModel.showingMenu = true })
                 SmallButton(icon: "●", action: {})
                 SmallButton(icon: "○", action: { viewModel.clearFeedback() })
-                OvalButton(icon: "ℹ️", action: { viewModel.showingStats = true })
+                OvalButton(iconType: .info, action: { viewModel.showingStats = true })
             }
             
-            // Bottom row: Feed, Play, Clean, Discipline
+            // Bottom row: Feed, Play, Clean, Train
             HStack(spacing: 12) {
-                TriangleButton(icon: "🍔", label: "FEED", action: { viewModel.feed() })
-                SquareButton(icon: "🎮", label: "PLAY", action: { viewModel.play() })
-                DiamondButton(icon: "🧹", label: "CLEAN", action: { viewModel.clean() })
-                TriangleButton(icon: "👆", label: "TRAIN", action: { viewModel.discipline() })
+                TriangleButton(
+                    iconType: .feed,
+                    label: "FEED",
+                    action: { viewModel.feed() },
+                    cooldownEnd: viewModel.feedCooldown,
+                    cooldownDuration: AppTheme.Cooldowns.feed
+                )
+                SquareButton(
+                    iconType: .play,
+                    label: "PLAY",
+                    action: { viewModel.play() },
+                    cooldownEnd: viewModel.playCooldown,
+                    cooldownDuration: AppTheme.Cooldowns.play
+                )
+                DiamondButton(
+                    iconType: .clean,
+                    label: "CLEAN",
+                    action: { viewModel.clean() },
+                    cooldownEnd: viewModel.cleanCooldown,
+                    cooldownDuration: AppTheme.Cooldowns.clean
+                )
+                TriangleButton(
+                    iconType: .train,
+                    label: "TRAIN",
+                    action: { viewModel.train() },
+                    cooldownEnd: viewModel.trainingCooldown,
+                    cooldownDuration: AppTheme.Cooldowns.training
+                )
             }
             
             // Special button: Sleep
             SpecialButton(
-                icon: viewModel.state.isSleeping ? "☀️" : "💤",
+                iconType: viewModel.state.isSleeping ? .wake : .sleep,
                 label: viewModel.state.isSleeping ? "WAKE" : "SLEEP",
                 action: { viewModel.toggleSleep() }
             )
@@ -35,13 +59,12 @@ struct ControlsView: View {
 // MARK: - Button Styles
 
 struct CircleButton: View {
-    let icon: String
+    let iconType: PixelIconType
     let action: () -> Void
     
     var body: some View {
         Button(action: action) {
-            Text(icon)
-                .font(.system(size: 20))
+            PixelIcon(type: iconType, size: 20, color: AppTheme.Colors.lcdDark)
                 .frame(width: AppTheme.Sizing.buttonSize, height: AppTheme.Sizing.buttonSize)
                 .background(
                     Circle()
@@ -81,13 +104,12 @@ struct SmallButton: View {
 }
 
 struct OvalButton: View {
-    let icon: String
+    let iconType: PixelIconType
     let action: () -> Void
     
     var body: some View {
         Button(action: action) {
-            Text(icon)
-                .font(.system(size: 20))
+            PixelIcon(type: iconType, size: 20, color: AppTheme.Colors.lcdDark)
                 .frame(width: 70, height: AppTheme.Sizing.buttonSize)
                 .background(
                     Capsule()
@@ -104,125 +126,144 @@ struct OvalButton: View {
 }
 
 struct SquareButton: View {
-    let icon: String
+    let iconType: PixelIconType
     let label: String
     let action: () -> Void
+    var cooldownEnd: Date = .distantPast
+    var cooldownDuration: TimeInterval = 0
     
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Text(icon)
-                    .font(.system(size: 20))
-                Text(label)
-                    .font(.system(size: 6, weight: .bold, design: .monospaced))
-                    .foregroundColor(AppTheme.Colors.deviceBorder)
+            ZStack {
+                VStack(spacing: 2) {
+                    PixelIcon(type: iconType, size: 20, color: AppTheme.Colors.lcdDark)
+                    Text(label)
+                        .font(.system(size: 6, weight: .bold, design: .monospaced))
+                        .foregroundColor(AppTheme.Colors.deviceBorder)
+                }
+                .frame(width: AppTheme.Sizing.buttonSize, height: AppTheme.Sizing.buttonSize)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(AppTheme.Colors.buttonPrimary)
+                        .shadow(color: AppTheme.Colors.buttonShadow, radius: 0, x: 0, y: 4)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
+                )
+                
+                CooldownOverlayRectView(
+                    cooldownEnd: cooldownEnd,
+                    duration: cooldownDuration,
+                    cornerRadius: 12
+                )
             }
-            .frame(width: AppTheme.Sizing.buttonSize, height: AppTheme.Sizing.buttonSize)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(AppTheme.Colors.buttonPrimary)
-                    .shadow(color: AppTheme.Colors.buttonShadow, radius: 0, x: 0, y: 4)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
-            )
         }
         .buttonStyle(BounceButtonStyle())
     }
 }
 
 struct DiamondButton: View {
-    let icon: String
+    let iconType: PixelIconType
     let label: String
     let action: () -> Void
+    var cooldownEnd: Date = .distantPast
+    var cooldownDuration: TimeInterval = 0
     
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Text(icon)
-                    .font(.system(size: 20))
-                    .rotationEffect(.degrees(-45))
-                Text(label)
-                    .font(.system(size: 6, weight: .bold, design: .monospaced))
-                    .foregroundColor(AppTheme.Colors.deviceBorder)
-                    .rotationEffect(.degrees(-45))
+            ZStack {
+                VStack(spacing: 2) {
+                    PixelIcon(type: iconType, size: 20, color: AppTheme.Colors.lcdDark)
+                        .rotationEffect(.degrees(-45))
+                    Text(label)
+                        .font(.system(size: 6, weight: .bold, design: .monospaced))
+                        .foregroundColor(AppTheme.Colors.deviceBorder)
+                        .rotationEffect(.degrees(-45))
+                }
+                .frame(width: AppTheme.Sizing.buttonSize, height: AppTheme.Sizing.buttonSize)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(AppTheme.Colors.buttonPrimary)
+                        .shadow(color: AppTheme.Colors.buttonShadow, radius: 0, x: 0, y: 4)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
+                )
+                .rotationEffect(.degrees(45))
+                
+                CooldownOverlayRectView(
+                    cooldownEnd: cooldownEnd,
+                    duration: cooldownDuration,
+                    cornerRadius: 12
+                )
+                .rotationEffect(.degrees(45))
             }
-            .frame(width: AppTheme.Sizing.buttonSize, height: AppTheme.Sizing.buttonSize)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(AppTheme.Colors.buttonPrimary)
-                    .shadow(color: AppTheme.Colors.buttonShadow, radius: 0, x: 0, y: 4)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
-            )
-            .rotationEffect(.degrees(45))
         }
         .buttonStyle(BounceButtonStyle())
     }
 }
 
 struct TriangleButton: View {
-    let icon: String
+    let iconType: PixelIconType
     let label: String
     let action: () -> Void
+    var cooldownEnd: Date = .distantPast
+    var cooldownDuration: TimeInterval = 0
     
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                Text(icon)
-                    .font(.system(size: 18))
-                Text(label)
-                    .font(.system(size: 6, weight: .bold, design: .monospaced))
-                    .foregroundColor(AppTheme.Colors.deviceBorder)
+            ZStack {
+                VStack(spacing: 4) {
+                    PixelIcon(type: iconType, size: 18, color: AppTheme.Colors.lcdDark)
+                    Text(label)
+                        .font(.system(size: 6, weight: .bold, design: .monospaced))
+                        .foregroundColor(AppTheme.Colors.deviceBorder)
+                }
+                .frame(width: 50, height: 50)
+                .background(
+                    Triangle()
+                        .fill(AppTheme.Colors.buttonPrimary)
+                        .shadow(color: AppTheme.Colors.buttonShadow, radius: 0, x: 0, y: 4)
+                )
+                .overlay(
+                    Triangle()
+                        .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
+                )
+                
+                CooldownOverlayView(
+                    cooldownEnd: cooldownEnd,
+                    duration: cooldownDuration
+                )
             }
-            .frame(width: 50, height: 50)
-            .background(
-                Triangle()
-                    .fill(AppTheme.Colors.buttonPrimary)
-                    .shadow(color: AppTheme.Colors.buttonShadow, radius: 0, x: 0, y: 4)
-            )
-            .overlay(
-                Triangle()
-                    .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
-            )
         }
         .buttonStyle(BounceButtonStyle())
     }
 }
 
 struct SpecialButton: View {
-    let icon: String
+    let iconType: PixelIconType
     let label: String
     let action: () -> Void
     
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Text(icon)
-                    .font(.system(size: 28))
+                PixelIcon(type: iconType, size: 28, color: AppTheme.Colors.lcdDark)
                 Text(label)
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundColor(AppTheme.Colors.lcdDark)
             }
             .frame(width: AppTheme.Sizing.specialButtonSize, height: AppTheme.Sizing.specialButtonSize)
             .background(
                 Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [AppTheme.Colors.accentPurple, Color.purple],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .shadow(color: AppTheme.Colors.accentPurple.opacity(0.4), radius: 10, x: 0, y: 0)
-                    .shadow(color: Color.purple.opacity(0.8), radius: 0, x: 0, y: 6)
+                    .fill(AppTheme.Colors.lcdLight)
+                    .shadow(color: AppTheme.Colors.lcdMid, radius: 0, x: 0, y: 6)
             )
             .overlay(
                 Circle()
-                    .stroke(Color.purple.opacity(0.8), lineWidth: 3)
+                    .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
             )
         }
         .buttonStyle(BounceButtonStyle())

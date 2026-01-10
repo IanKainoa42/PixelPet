@@ -1,51 +1,57 @@
 import SwiftUI
 
-/// Progress bar for hunger and hygiene
+/// Pixelated progress bar for stats display
 struct ProgressBarView: View {
-    let icon: String
+    let iconType: PixelIconType
     let value: Double
-    let colors: [Color]
+    let segments: Int
+    
+    init(iconType: PixelIconType, value: Double, segments: Int = 10) {
+        self.iconType = iconType
+        self.value = value
+        self.segments = segments
+    }
     
     var body: some View {
-        HStack(spacing: 8) {
-            Text(icon)
-                .font(.system(size: 14))
+        HStack(spacing: 4) {
+            PixelIcon(type: iconType, size: 12, color: AppTheme.Colors.lcdDark)
             
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    // Background
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.black.opacity(0.2))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(AppTheme.Colors.deviceBorder, lineWidth: 2)
-                        )
-                    
-                    // Fill
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(
-                            LinearGradient(
-                                colors: colors,
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: max(0, geometry.size.width * value / 100 - 4))
-                        .padding(2)
-                        .animation(.easeInOut(duration: 0.5), value: value)
+            HStack(spacing: 2) {
+                ForEach(0..<segments, id: \.self) { index in
+                    let threshold = Double(index + 1) / Double(segments) * 100
+                    PixelSegment(filled: value >= threshold)
                 }
             }
-            .frame(width: 100, height: 12)
+            .padding(2)
+            .background(
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(AppTheme.Colors.lcdBackground)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 2)
+                            .stroke(AppTheme.Colors.lcdDark, lineWidth: 1)
+                    )
+            )
         }
+    }
+}
+
+struct PixelSegment: View {
+    let filled: Bool
+    
+    var body: some View {
+        Rectangle()
+            .fill(filled ? AppTheme.Colors.lcdDark : AppTheme.Colors.lcdLight.opacity(0.3))
+            .frame(width: 6, height: 10)
     }
 }
 
 #Preview {
     VStack(spacing: 20) {
-        ProgressBarView(icon: "🍖", value: 75, colors: [.red, .yellow, .green])
-        ProgressBarView(icon: "🧼", value: 50, colors: [.purple, .blue])
-        ProgressBarView(icon: "❤️", value: 25, colors: [.red])
+        ProgressBarView(iconType: .hunger, value: 75)
+        ProgressBarView(iconType: .sleep, value: 50)
+        ProgressBarView(iconType: .train, value: 25)
+        ProgressBarView(iconType: .clean, value: 100)
     }
     .padding()
-    .background(AppTheme.Colors.deviceBackground)
+    .background(AppTheme.Colors.lcdBackground)
 }

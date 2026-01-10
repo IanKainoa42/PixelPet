@@ -45,7 +45,7 @@ struct CreatureView: View {
             Ellipse()
                 .fill(
                     RadialGradient(
-                        colors: [Color.black.opacity(0.3), Color.clear],
+                        colors: [AppTheme.Colors.lcdDark.opacity(0.3), Color.clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: 40
@@ -134,8 +134,7 @@ struct FloatingZZZ: View {
     @State private var opacity: Double = 1
     
     var body: some View {
-        Text("💤")
-            .font(.system(size: 24))
+        PixelIcon(type: .sleep, size: 24, color: AppTheme.Colors.lcdDark)
             .offset(y: offset)
             .opacity(opacity)
             .onAppear {
@@ -149,7 +148,7 @@ struct FloatingZZZ: View {
 
 #Preview {
     ZStack {
-        AppTheme.Colors.screenBackground
+        AppTheme.Colors.lcdBackground
         CreatureView()
             .environmentObject(GameViewModel())
     }
