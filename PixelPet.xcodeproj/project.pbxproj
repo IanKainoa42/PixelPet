@@ -1,0 +1,495 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1000001 /* PixelPetApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001 /* PixelPetApp.swift */; };
+		A1000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* ContentView.swift */; };
+		A1000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000003 /* Assets.xcassets */; };
+		A1000004 /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000004 /* GameState.swift */; };
+		A1000005 /* Creature.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000005 /* Creature.swift */; };
+		A1000006 /* CareHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000006 /* CareHistory.swift */; };
+		A1000007 /* CreatureMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000007 /* CreatureMemory.swift */; };
+		A1000008 /* GameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000008 /* GameViewModel.swift */; };
+		A1000009 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000009 /* GameView.swift */; };
+		A1000010 /* StatsBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000010 /* StatsBarView.swift */; };
+		A1000011 /* CreatureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000011 /* CreatureView.swift */; };
+		A1000012 /* ControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000012 /* ControlsView.swift */; };
+		A1000013 /* ChatBubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000013 /* ChatBubbleView.swift */; };
+		A1000014 /* ProgressBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000014 /* ProgressBarView.swift */; };
+		A1000015 /* MenuOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000015 /* MenuOverlay.swift */; };
+		A1000016 /* StatsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000016 /* StatsOverlay.swift */; };
+		A1000017 /* DeathOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000017 /* DeathOverlay.swift */; };
+		A1000018 /* EvolutionOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000018 /* EvolutionOverlay.swift */; };
+		A1000019 /* ChatOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000019 /* ChatOverlay.swift */; };
+		A1000020 /* CreatureAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000020 /* CreatureAI.swift */; };
+		A1000021 /* StagePrompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000021 /* StagePrompts.swift */; };
+		A1000022 /* VocabularyFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000022 /* VocabularyFilter.swift */; };
+		A1000023 /* MemoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000023 /* MemoryManager.swift */; };
+		A1000024 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000024 /* LLMService.swift */; };
+		A1000025 /* PersistenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000025 /* PersistenceManager.swift */; };
+		A1000026 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000026 /* Constants.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A2000000 /* PixelPet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PixelPet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000001 /* PixelPetApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelPetApp.swift; sourceTree = "<group>"; };
+		A2000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A2000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A2000004 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
+		A2000005 /* Creature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Creature.swift; sourceTree = "<group>"; };
+		A2000006 /* CareHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareHistory.swift; sourceTree = "<group>"; };
+		A2000007 /* CreatureMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureMemory.swift; sourceTree = "<group>"; };
+		A2000008 /* GameViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModel.swift; sourceTree = "<group>"; };
+		A2000009 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		A2000010 /* StatsBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsBarView.swift; sourceTree = "<group>"; };
+		A2000011 /* CreatureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureView.swift; sourceTree = "<group>"; };
+		A2000012 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
+		A2000013 /* ChatBubbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatBubbleView.swift; sourceTree = "<group>"; };
+		A2000014 /* ProgressBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressBarView.swift; sourceTree = "<group>"; };
+		A2000015 /* MenuOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuOverlay.swift; sourceTree = "<group>"; };
+		A2000016 /* StatsOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsOverlay.swift; sourceTree = "<group>"; };
+		A2000017 /* DeathOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeathOverlay.swift; sourceTree = "<group>"; };
+		A2000018 /* EvolutionOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionOverlay.swift; sourceTree = "<group>"; };
+		A2000019 /* ChatOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOverlay.swift; sourceTree = "<group>"; };
+		A2000020 /* CreatureAI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureAI.swift; sourceTree = "<group>"; };
+		A2000021 /* StagePrompts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagePrompts.swift; sourceTree = "<group>"; };
+		A2000022 /* VocabularyFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilter.swift; sourceTree = "<group>"; };
+		A2000023 /* MemoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryManager.swift; sourceTree = "<group>"; };
+		A2000024 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMService.swift; sourceTree = "<group>"; };
+		A2000025 /* PersistenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManager.swift; sourceTree = "<group>"; };
+		A2000026 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A3000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A4000000 = {
+			isa = PBXGroup;
+			children = (
+				A4000001 /* PixelPet */,
+				A4000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A4000001 /* PixelPet */ = {
+			isa = PBXGroup;
+			children = (
+				A2000001 /* PixelPetApp.swift */,
+				A2000002 /* ContentView.swift */,
+				A2000003 /* Assets.xcassets */,
+				A4000003 /* Models */,
+				A4000004 /* Views */,
+				A4000007 /* ViewModels */,
+				A4000008 /* AI */,
+				A4000009 /* Services */,
+				A4000010 /* Utilities */,
+			);
+			path = PixelPet;
+			sourceTree = "<group>";
+		};
+		A4000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000 /* PixelPet.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A4000003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A2000004 /* GameState.swift */,
+				A2000005 /* Creature.swift */,
+				A2000006 /* CareHistory.swift */,
+				A2000007 /* CreatureMemory.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A4000004 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A2000009 /* GameView.swift */,
+				A4000005 /* Components */,
+				A4000006 /* Overlays */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A4000005 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				A2000010 /* StatsBarView.swift */,
+				A2000011 /* CreatureView.swift */,
+				A2000012 /* ControlsView.swift */,
+				A2000013 /* ChatBubbleView.swift */,
+				A2000014 /* ProgressBarView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A4000006 /* Overlays */ = {
+			isa = PBXGroup;
+			children = (
+				A2000015 /* MenuOverlay.swift */,
+				A2000016 /* StatsOverlay.swift */,
+				A2000017 /* DeathOverlay.swift */,
+				A2000018 /* EvolutionOverlay.swift */,
+				A2000019 /* ChatOverlay.swift */,
+			);
+			path = Overlays;
+			sourceTree = "<group>";
+		};
+		A4000007 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				A2000008 /* GameViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A4000008 /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				A2000020 /* CreatureAI.swift */,
+				A2000021 /* StagePrompts.swift */,
+				A2000022 /* VocabularyFilter.swift */,
+				A2000023 /* MemoryManager.swift */,
+			);
+			path = AI;
+			sourceTree = "<group>";
+		};
+		A4000009 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A2000024 /* LLMService.swift */,
+				A2000025 /* PersistenceManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A4000010 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				A2000026 /* Constants.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A5000001 /* PixelPet */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6000003 /* Build configuration list for PBXNativeTarget "PixelPet" */;
+			buildPhases = (
+				A3000002 /* Sources */,
+				A3000001 /* Frameworks */,
+				A3000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PixelPet;
+			productName = PixelPet;
+			productReference = A2000000 /* PixelPet.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A7000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					A5000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = A6000001 /* Build configuration list for PBXProject "PixelPet" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A4000000;
+			productRefGroup = A4000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A5000001 /* PixelPet */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A3000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000003 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A3000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000001 /* PixelPetApp.swift in Sources */,
+				A1000002 /* ContentView.swift in Sources */,
+				A1000004 /* GameState.swift in Sources */,
+				A1000005 /* Creature.swift in Sources */,
+				A1000006 /* CareHistory.swift in Sources */,
+				A1000007 /* CreatureMemory.swift in Sources */,
+				A1000008 /* GameViewModel.swift in Sources */,
+				A1000009 /* GameView.swift in Sources */,
+				A1000010 /* StatsBarView.swift in Sources */,
+				A1000011 /* CreatureView.swift in Sources */,
+				A1000012 /* ControlsView.swift in Sources */,
+				A1000013 /* ChatBubbleView.swift in Sources */,
+				A1000014 /* ProgressBarView.swift in Sources */,
+				A1000015 /* MenuOverlay.swift in Sources */,
+				A1000016 /* StatsOverlay.swift in Sources */,
+				A1000017 /* DeathOverlay.swift in Sources */,
+				A1000018 /* EvolutionOverlay.swift in Sources */,
+				A1000019 /* ChatOverlay.swift in Sources */,
+				A1000020 /* CreatureAI.swift in Sources */,
+				A1000021 /* StagePrompts.swift in Sources */,
+				A1000022 /* VocabularyFilter.swift in Sources */,
+				A1000023 /* MemoryManager.swift in Sources */,
+				A1000024 /* LLMService.swift in Sources */,
+				A1000025 /* PersistenceManager.swift in Sources */,
+				A1000026 /* Constants.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A6000002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = WC46K49VFA;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A6000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = WC46K49VFA;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A6000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pixelpet.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A6000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pixelpet.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A6000001 /* Build configuration list for PBXProject "PixelPet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6000002 /* Debug */,
+				A6000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A6000003 /* Build configuration list for PBXNativeTarget "PixelPet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6000005 /* Debug */,
+				A6000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A7000001 /* Project object */;
+}
