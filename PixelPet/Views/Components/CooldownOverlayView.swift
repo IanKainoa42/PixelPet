@@ -4,21 +4,21 @@ import SwiftUI
 struct CooldownOverlayView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
-    
+
     @State private var progress: Double = 0
     @State private var timer: Timer?
-    
+
     private var isActive: Bool {
         Date() < cooldownEnd
     }
-    
+
     var body: some View {
         ZStack {
             if isActive {
                 // Darkening overlay
                 Circle()
                     .fill(AppTheme.Colors.lcdDark.opacity(0.6))
-                
+
                 // Circular progress indicator (inverted - shows depleting)
                 Circle()
                     .trim(from: 0, to: progress)
@@ -28,10 +28,9 @@ struct CooldownOverlayView: View {
                     )
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 0.1), value: progress)
-                
-                // Hourglass icon
-                Text("⏳")
-                    .font(.system(size: 14))
+
+                // Timer icon
+                PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
                     .modifier(HourglassWiggle())
             }
         }
@@ -45,20 +44,20 @@ struct CooldownOverlayView: View {
             startTimer()
         }
     }
-    
+
     private func startTimer() {
         timer?.invalidate()
         updateProgress()
-        
+
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
             updateProgress()
         }
     }
-    
+
     private func updateProgress() {
         let now = Date()
         let remaining = cooldownEnd.timeIntervalSince(now)
-        
+
         if remaining <= 0 {
             progress = 0
             timer?.invalidate()
@@ -72,7 +71,7 @@ struct CooldownOverlayView: View {
 /// Wiggle animation for the hourglass
 struct HourglassWiggle: ViewModifier {
     @State private var isWiggling = false
-    
+
     func body(content: Content) -> some View {
         content
             .rotationEffect(.degrees(isWiggling ? 10 : -10))
@@ -89,21 +88,21 @@ struct CooldownOverlayRectView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
     let cornerRadius: CGFloat
-    
+
     @State private var progress: Double = 0
     @State private var timer: Timer?
-    
+
     private var isActive: Bool {
         Date() < cooldownEnd
     }
-    
+
     var body: some View {
         ZStack {
             if isActive {
                 // Darkening overlay
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .fill(AppTheme.Colors.lcdDark.opacity(0.6))
-                
+
                 // Progress bar at bottom
                 VStack {
                     Spacer()
@@ -112,7 +111,11 @@ struct CooldownOverlayRectView: View {
                             ForEach(0..<5, id: \.self) { index in
                                 let segmentThreshold = Double(index + 1) / 5.0
                                 Rectangle()
-                                    .fill(progress >= segmentThreshold ? AppTheme.Colors.lcdLight : AppTheme.Colors.lcdLight.opacity(0.3))
+                                    .fill(
+                                        progress >= segmentThreshold
+                                            ? AppTheme.Colors.lcdLight
+                                            : AppTheme.Colors.lcdLight.opacity(0.3)
+                                    )
                                     .frame(height: 4)
                             }
                         }
@@ -120,10 +123,9 @@ struct CooldownOverlayRectView: View {
                     }
                     .frame(height: 8)
                 }
-                
-                // Hourglass icon
-                Text("⏳")
-                    .font(.system(size: 12))
+
+                // Timer icon
+                PixelIcon(type: .timer, size: 12, color: AppTheme.Colors.lcdLight)
                     .modifier(HourglassWiggle())
             }
         }
@@ -137,20 +139,20 @@ struct CooldownOverlayRectView: View {
             startTimer()
         }
     }
-    
+
     private func startTimer() {
         timer?.invalidate()
         updateProgress()
-        
+
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
             updateProgress()
         }
     }
-    
+
     private func updateProgress() {
         let now = Date()
         let remaining = cooldownEnd.timeIntervalSince(now)
-        
+
         if remaining <= 0 {
             progress = 0
             timer?.invalidate()
@@ -167,24 +169,24 @@ struct CooldownOverlayRectView: View {
             Circle()
                 .fill(AppTheme.Colors.buttonPrimary)
                 .frame(width: 56, height: 56)
-            
+
             PixelIcon(type: .feed, size: 20, color: AppTheme.Colors.lcdDark)
-            
+
             CooldownOverlayView(
                 cooldownEnd: Date().addingTimeInterval(3),
                 duration: 3
             )
         }
         .frame(width: 56, height: 56)
-        
+
         // Square button preview with cooldown
         ZStack {
             RoundedRectangle(cornerRadius: 12)
                 .fill(AppTheme.Colors.buttonPrimary)
                 .frame(width: 56, height: 56)
-            
+
             PixelIcon(type: .play, size: 20, color: AppTheme.Colors.lcdDark)
-            
+
             CooldownOverlayRectView(
                 cooldownEnd: Date().addingTimeInterval(5),
                 duration: 5,

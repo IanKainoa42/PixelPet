@@ -3,164 +3,302 @@ import SwiftUI
 /// Main game view container with monochrome pixelated LCD aesthetic
 struct GameView: View {
     @EnvironmentObject var viewModel: GameViewModel
-    
+
     var body: some View {
-        ZStack {
-            // Monochrome background
-            AppTheme.Colors.lcdMid
-                .ignoresSafeArea()
-            
-            VStack(spacing: 12) {
-                // Device frame
-                VStack(spacing: 12) {
-                    // Stats bar
-                    StatsBarView()
-                    
-                    // Main screen
-                    ZStack {
-                        // LCD screen background
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(AppTheme.Colors.lcdBackground)
-                            .overlay(
-                                // Scanline effect for pixelated look
-                                VStack(spacing: 2) {
-                                    ForEach(0..<50, id: \.self) { _ in
-                                        Rectangle()
-                                            .fill(AppTheme.Colors.lcdDark.opacity(0.03))
-                                            .frame(height: 1)
-                                    }
-                                }
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                            )
-                        
-                        // Screen content
-                        VStack {
-                            // Status indicators
-                            HStack(spacing: 8) {
-                                Spacer()
-                                StatusIndicator(iconType: .hunger, active: viewModel.needsHungryIndicator)
-                                StatusIndicator(iconType: .sleep, active: viewModel.needsSleepyIndicator)
-                                StatusIndicator(iconType: .dirty, active: viewModel.needsDirtyIndicator)
-                                StatusIndicator(iconType: .sick, active: viewModel.needsSickIndicator)
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.top, 8)
-                            
-                            Spacer()
-                            
-                            // Creature
-                            CreatureView()
-                            
-                            Spacer()
-                            
-                            // Action feedback
-                            if let feedback = viewModel.actionFeedback {
-                                HStack(spacing: 4) {
-                                    if let iconType = feedback.iconType {
-                                        PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
-                                    }
-                                    Text(feedback.text)
-                                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                        .foregroundColor(AppTheme.Colors.lcdDark)
-                                }
-                                .padding(6)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(AppTheme.Colors.lcdLight)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 4)
-                                                .stroke(AppTheme.Colors.lcdDark, lineWidth: 1)
-                                        )
-                                )
-                                .transition(.scale.combined(with: .opacity))
-                            }
-                        }
-                        .padding(8)
-                        
-                        // Night mode overlay
-                        if viewModel.state.isSleeping {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(AppTheme.Colors.lcdDark.opacity(0.7))
-                            
-                            PixelIcon(type: .sleep, size: 24, color: AppTheme.Colors.lcdLight)
-                                .position(x: 30, y: 30)
-                        }
-                    }
-                    .aspectRatio(4/3, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
-                    )
-                    
-                    // Stat meters: hunger, hygiene, energy, training
-                    VStack(spacing: 8) {
-                        HStack(spacing: 16) {
-                            ProgressBarView(iconType: .hunger, value: viewModel.state.hunger)
-                            ProgressBarView(iconType: .clean, value: viewModel.state.hygiene)
-                        }
-                        HStack(spacing: 16) {
-                            ProgressBarView(iconType: .sleep, value: viewModel.state.energy)
-                            ProgressBarView(iconType: .train, value: viewModel.state.training)
-                        }
-                    }
-                    .padding(.horizontal, 8)
-                    
-                    // Controls
-                    ControlsView()
-                }
-                .padding(16)
-                .background(
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(AppTheme.Colors.lcdLight)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
-                        )
-                        .shadow(color: AppTheme.Colors.lcdDark.opacity(0.3), radius: 8, x: 0, y: 8)
+        GeometryReader { geometry in
+            ZStack {
+                // Background gradient for depth
+                LinearGradient(
+                    colors: [
+                        AppTheme.Colors.lcdMid,
+                        AppTheme.Colors.lcdDark.opacity(0.8),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
-                .frame(maxWidth: AppTheme.Sizing.deviceMaxWidth)
-                
-                // Age display
-                Text("Age: \(viewModel.state.formattedAge)")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(AppTheme.Colors.lcdLight)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(AppTheme.Colors.lcdDark)
-                    )
+                .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    Spacer(minLength: 20)
+
+                    // Device frame
+                    deviceFrame
+                        .frame(
+                            maxWidth: min(geometry.size.width - 32, AppTheme.Sizing.deviceMaxWidth))
+
+                    // Age badge - outside device, subtle
+                    ageBadge
+                        .padding(.top, 12)
+
+                    // Inline chat panel
+                    if viewModel.showingChat {
+                        inlineChatPanel
+                            .frame(
+                                maxWidth: min(
+                                    geometry.size.width - 32, AppTheme.Sizing.deviceMaxWidth)
+                            )
+                            .padding(.top, 16)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+
+                    Spacer(minLength: 20)
+                }
+                .padding(.horizontal, 16)
             }
-            .padding()
+            .animation(.spring(response: 0.35, dampingFraction: 0.75), value: viewModel.showingChat)
         }
-        .animation(.easeInOut(duration: 0.3), value: viewModel.state.isSleeping)
-        .animation(.spring(response: 0.4, dampingFraction: 0.6), value: viewModel.actionFeedback != nil)
-        
-        // Overlays
+        // Sheet overlays
         .sheet(isPresented: $viewModel.showingMenu) {
-            MenuOverlay()
-                .environmentObject(viewModel)
+            MenuOverlay().environmentObject(viewModel)
         }
         .sheet(isPresented: $viewModel.showingStats) {
-            StatsOverlay()
-                .environmentObject(viewModel)
-        }
-        .sheet(isPresented: $viewModel.showingChat) {
-            ChatOverlay()
-                .environmentObject(viewModel)
+            StatsOverlay().environmentObject(viewModel)
         }
         .fullScreenCover(isPresented: $viewModel.showingEvolution) {
-            EvolutionOverlay()
-                .environmentObject(viewModel)
+            EvolutionOverlay().environmentObject(viewModel)
         }
         .fullScreenCover(isPresented: $viewModel.showingDeath) {
-            DeathOverlay(isGameOver: false)
-                .environmentObject(viewModel)
+            DeathOverlay(isGameOver: false).environmentObject(viewModel)
         }
         .fullScreenCover(isPresented: $viewModel.showingGameOver) {
-            DeathOverlay(isGameOver: true)
-                .environmentObject(viewModel)
+            DeathOverlay(isGameOver: true).environmentObject(viewModel)
+        }
+    }
+
+    // MARK: - Device Frame
+
+    private var deviceFrame: some View {
+        VStack(spacing: 0) {
+            // LCD Screen Area
+            lcdScreen
+                .padding(12)
+
+            // Divider between screen and controls
+            Rectangle()
+                .fill(AppTheme.Colors.lcdDark)
+                .frame(height: 2)
+                .padding(.horizontal, 16)
+
+            // Control panel
+            ControlsView()
+                .padding(.vertical, 16)
+                .padding(.horizontal, 12)
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 24)
+                .fill(AppTheme.Colors.lcdLight)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(AppTheme.Colors.lcdDark, lineWidth: 4)
+        )
+        .shadow(color: AppTheme.Colors.lcdDark.opacity(0.4), radius: 12, x: 0, y: 8)
+    }
+
+    // MARK: - LCD Screen
+
+    private var lcdScreen: some View {
+        ZStack {
+            // Screen background with subtle texture
+            RoundedRectangle(cornerRadius: 8)
+                .fill(AppTheme.Colors.lcdBackground)
+
+            // Scanline overlay
+            RoundedRectangle(cornerRadius: 8)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            AppTheme.Colors.lcdDark.opacity(0.02),
+                            AppTheme.Colors.lcdDark.opacity(0.05),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+            // Screen content with proper spacing
+            VStack(spacing: 0) {
+                // Top bar: Stats on left, Status indicators on right
+                HStack(alignment: .center) {
+                    // Stats bar (lives, health)
+                    StatsBarView()
+
+                    Spacer()
+
+                    // Status warning indicators
+                    HStack(spacing: 6) {
+                        StatusIndicator(iconType: .hunger, active: viewModel.needsHungryIndicator)
+                        StatusIndicator(iconType: .sleep, active: viewModel.needsSleepyIndicator)
+                        StatusIndicator(iconType: .dirty, active: viewModel.needsDirtyIndicator)
+                        StatusIndicator(iconType: .sick, active: viewModel.needsSickIndicator)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 10)
+
+                Spacer(minLength: 8)
+
+                // Creature - centered and prominent
+                CreatureView()
+                    .frame(height: 110)
+
+                Spacer(minLength: 8)
+
+                // Progress bars in a clean 2x2 grid
+                progressBarsGrid
+                    .padding(.horizontal, 12)
+
+                Spacer(minLength: 8)
+
+                // Bottom area: Feedback or chat suggestions
+                bottomFeedbackArea
+                    .frame(height: 32)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 10)
+            }
+
+            // Night mode overlay
+            if viewModel.state.isSleeping {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(AppTheme.Colors.lcdDark.opacity(0.75))
+
+                VStack {
+                    HStack {
+                        PixelIcon(type: .sleep, size: 20, color: AppTheme.Colors.lcdLight)
+                            .padding(12)
+                        Spacer()
+                    }
+                    Spacer()
+                }
+            }
+        }
+        .aspectRatio(4 / 3.2, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
+        )
+        .animation(.easeInOut(duration: 0.3), value: viewModel.state.isSleeping)
+    }
+
+    // MARK: - Progress Bars Grid
+
+    private var progressBarsGrid: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 16) {
+                ProgressBarView(iconType: .hunger, value: viewModel.state.hunger)
+                ProgressBarView(iconType: .clean, value: viewModel.state.hygiene)
+            }
+            HStack(spacing: 16) {
+                ProgressBarView(iconType: .sleep, value: viewModel.state.energy)
+                ProgressBarView(iconType: .train, value: viewModel.state.training)
+            }
+        }
+    }
+
+    // MARK: - Bottom Feedback Area
+
+    private var bottomFeedbackArea: some View {
+        ZStack {
+            // Action feedback takes priority
+            if let feedback = viewModel.actionFeedback {
+                feedbackBubble(feedback)
+                    .transition(.scale.combined(with: .opacity))
+            } else if !viewModel.showingChat && viewModel.state.stage != .egg {
+                // Quick chat suggestions
+                QuickChatBubblesView()
+                    .transition(.opacity)
+            }
+        }
+        .animation(
+            .spring(response: 0.3, dampingFraction: 0.7), value: viewModel.actionFeedback != nil)
+    }
+
+    private func feedbackBubble(_ feedback: (iconType: PixelIconType?, text: String)) -> some View {
+        HStack(spacing: 6) {
+            if let iconType = feedback.iconType {
+                PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
+            }
+            Text(feedback.text)
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .foregroundColor(AppTheme.Colors.lcdDark)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(
+            Capsule()
+                .fill(AppTheme.Colors.lcdLight)
+                .overlay(
+                    Capsule()
+                        .stroke(AppTheme.Colors.lcdDark, lineWidth: 1.5)
+                )
+        )
+    }
+
+    // MARK: - Age Badge
+
+    private var ageBadge: some View {
+        Text("Age: \(viewModel.state.formattedAge)")
+            .font(.system(size: 11, weight: .medium, design: .monospaced))
+            .foregroundColor(AppTheme.Colors.lcdLight.opacity(0.9))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(
+                Capsule()
+                    .fill(AppTheme.Colors.lcdDark.opacity(0.8))
+            )
+    }
+
+    // MARK: - Inline Chat Panel
+
+    private var inlineChatPanel: some View {
+        InlineChatView()
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(AppTheme.Colors.lcdLight)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(AppTheme.Colors.lcdDark, lineWidth: 2)
+                    )
+                    .shadow(color: AppTheme.Colors.lcdDark.opacity(0.2), radius: 6, x: 0, y: 4)
+            )
+    }
+}
+
+// MARK: - Quick Chat Bubbles
+
+struct QuickChatBubblesView: View {
+    @EnvironmentObject var viewModel: GameViewModel
+
+    private var phrases: [String] {
+        switch viewModel.state.stage {
+        case .egg: return []
+        case .baby: return ["Hi!", "Love!", "Play?"]
+        case .child: return ["Hello!", "Play?", "Love you!"]
+        default: return ["Hey!", "Chat?", "Play!"]
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(phrases, id: \.self) { phrase in
+                Button(action: { viewModel.sendChat(phrase) }) {
+                    Text(phrase)
+                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .foregroundColor(AppTheme.Colors.lcdDark)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule()
+                                .fill(AppTheme.Colors.lcdBackground.opacity(0.5))
+                                .overlay(
+                                    Capsule()
+                                        .stroke(AppTheme.Colors.lcdDark.opacity(0.6), lineWidth: 1)
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 }
@@ -170,25 +308,15 @@ struct GameView: View {
 struct StatusIndicator: View {
     let iconType: PixelIconType
     let active: Bool
-    
+    @State private var isPulsing = false
+
     var body: some View {
         PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
-            .opacity(active ? 1 : 0)
-            .scaleEffect(active ? 1 : 0)
-            .animation(.spring(response: 0.4, dampingFraction: 0.6), value: active)
-            .modifier(PulseModifier(active: active))
-    }
-}
-
-struct PulseModifier: ViewModifier {
-    let active: Bool
-    @State private var isPulsing = false
-    
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(isPulsing ? 1.2 : 1.0)
-            .onChange(of: active) { _, newValue in
-                if newValue {
+            .opacity(active ? 1 : 0.15)
+            .scaleEffect(active && isPulsing ? 1.15 : 1.0)
+            .animation(.spring(response: 0.3), value: active)
+            .onChange(of: active) { _, isActive in
+                if isActive {
                     withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
                         isPulsing = true
                     }

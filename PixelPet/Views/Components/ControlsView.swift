@@ -3,17 +3,17 @@ import SwiftUI
 /// Control buttons matching the wireframe layout
 struct ControlsView: View {
     @EnvironmentObject var viewModel: GameViewModel
-    
+
     var body: some View {
         VStack(spacing: 12) {
-            // Top row: Menu, Select, Back, Status
+            // Top row: Menu, Chat, Clear, Status
             HStack(spacing: 12) {
                 CircleButton(iconType: .menu, action: { viewModel.showingMenu = true })
-                SmallButton(icon: "●", action: {})
+                CircleButton(iconType: .chat, action: { viewModel.showingChat.toggle() })
                 SmallButton(icon: "○", action: { viewModel.clearFeedback() })
                 OvalButton(iconType: .info, action: { viewModel.showingStats = true })
             }
-            
+
             // Bottom row: Feed, Play, Clean, Train
             HStack(spacing: 12) {
                 TriangleButton(
@@ -45,7 +45,7 @@ struct ControlsView: View {
                     cooldownDuration: AppTheme.Cooldowns.training
                 )
             }
-            
+
             // Special button: Sleep
             SpecialButton(
                 iconType: viewModel.state.isSleeping ? .wake : .sleep,
@@ -61,7 +61,7 @@ struct ControlsView: View {
 struct CircleButton: View {
     let iconType: PixelIconType
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             PixelIcon(type: iconType, size: 20, color: AppTheme.Colors.lcdDark)
@@ -83,7 +83,7 @@ struct CircleButton: View {
 struct SmallButton: View {
     let icon: String
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(icon)
@@ -106,7 +106,7 @@ struct SmallButton: View {
 struct OvalButton: View {
     let iconType: PixelIconType
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             PixelIcon(type: iconType, size: 20, color: AppTheme.Colors.lcdDark)
@@ -131,7 +131,7 @@ struct SquareButton: View {
     let action: () -> Void
     var cooldownEnd: Date = .distantPast
     var cooldownDuration: TimeInterval = 0
-    
+
     var body: some View {
         Button(action: action) {
             ZStack {
@@ -151,7 +151,7 @@ struct SquareButton: View {
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
                 )
-                
+
                 CooldownOverlayRectView(
                     cooldownEnd: cooldownEnd,
                     duration: cooldownDuration,
@@ -169,7 +169,7 @@ struct DiamondButton: View {
     let action: () -> Void
     var cooldownEnd: Date = .distantPast
     var cooldownDuration: TimeInterval = 0
-    
+
     var body: some View {
         Button(action: action) {
             ZStack {
@@ -192,7 +192,7 @@ struct DiamondButton: View {
                         .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
                 )
                 .rotationEffect(.degrees(45))
-                
+
                 CooldownOverlayRectView(
                     cooldownEnd: cooldownEnd,
                     duration: cooldownDuration,
@@ -211,7 +211,7 @@ struct TriangleButton: View {
     let action: () -> Void
     var cooldownEnd: Date = .distantPast
     var cooldownDuration: TimeInterval = 0
-    
+
     var body: some View {
         Button(action: action) {
             ZStack {
@@ -231,7 +231,7 @@ struct TriangleButton: View {
                     Triangle()
                         .stroke(AppTheme.Colors.deviceBorder, lineWidth: 3)
                 )
-                
+
                 CooldownOverlayView(
                     cooldownEnd: cooldownEnd,
                     duration: cooldownDuration
@@ -246,7 +246,7 @@ struct SpecialButton: View {
     let iconType: PixelIconType
     let label: String
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
@@ -255,7 +255,9 @@ struct SpecialButton: View {
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
                     .foregroundColor(AppTheme.Colors.lcdDark)
             }
-            .frame(width: AppTheme.Sizing.specialButtonSize, height: AppTheme.Sizing.specialButtonSize)
+            .frame(
+                width: AppTheme.Sizing.specialButtonSize, height: AppTheme.Sizing.specialButtonSize
+            )
             .background(
                 Circle()
                     .fill(AppTheme.Colors.lcdLight)

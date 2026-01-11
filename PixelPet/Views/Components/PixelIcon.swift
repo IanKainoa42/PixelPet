@@ -14,6 +14,8 @@ enum PixelIconType: String, CaseIterable {
     case info = "icon-info"
     case dirty = "icon-dirty"
     case sick = "icon-sick"
+    case timer = "icon-timer"
+    case chat = "icon-chat"
 }
 
 /// A reusable view for displaying pixel-style icons from the asset catalog
@@ -21,7 +23,7 @@ struct PixelIcon: View {
     let type: PixelIconType
     var size: CGFloat = 20
     var color: Color = AppTheme.Colors.lcdDark
-    
+
     var body: some View {
         Image(type.rawValue)
             .resizable()
