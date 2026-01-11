@@ -1,0 +1,17 @@
+# Xcode User State
+*.xcuserstate
+
+# Xcode User Data
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Build products
+build/
+DerivedData/
+
+# Swift Package Manager
+.swiftpm/
+.build/
+Packages/
