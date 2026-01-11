@@ -1,13 +1,22 @@
 import Foundation
 
+/// Protocol to allow mocking URLSession
+protocol URLSessionProtocol {
+    func data(for request: URLRequest) async throws -> (Data, URLResponse)
+}
+
+extension URLSession: URLSessionProtocol {}
+
 /// Service for communicating with local vLLM Gemma server
 actor LLMService {
     private let baseURL: String
     private let model: String
+    private let session: URLSessionProtocol
     
-    init(baseURL: String = LLMConfig.baseURL, model: String = LLMConfig.model) {
+    init(baseURL: String = LLMConfig.baseURL, model: String = LLMConfig.model, session: URLSessionProtocol = URLSession.shared) {
         self.baseURL = baseURL
         self.model = model
+        self.session = session
     }
     
     /// Generate a response from the LLM
@@ -33,7 +42,7 @@ actor LLMService {
         
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         
         guard let httpResponse = response as? HTTPURLResponse else {
             throw LLMError.invalidResponse
@@ -67,7 +76,7 @@ actor LLMService {
         do {
             var request = URLRequest(url: url)
             request.timeoutInterval = 5
-            let (_, response) = try await URLSession.shared.data(for: request)
+            let (_, response) = try await session.data(for: request)
             return (response as? HTTPURLResponse)?.statusCode == 200
         } catch {
             return false

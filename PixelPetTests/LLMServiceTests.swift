@@ -1,0 +1,116 @@
+import XCTest
+@testable import PixelPet
+
+class MockURLSession: URLSessionProtocol {
+    var nextData: Data?
+    var nextResponse: URLResponse?
+    var nextError: Error?
+
+    func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        if let error = nextError {
+            throw error
+        }
+        guard let data = nextData, let response = nextResponse else {
+            throw URLError(.badServerResponse)
+        }
+        return (data, response)
+    }
+}
+
+final class LLMServiceTests: XCTestCase {
+
+    var service: LLMService!
+    var mockSession: MockURLSession!
+
+    override func setUp() {
+        super.setUp()
+        mockSession = MockURLSession()
+        service = LLMService(session: mockSession)
+    }
+
+    override func tearDown() {
+        service = nil
+        mockSession = nil
+        super.tearDown()
+    }
+
+    func testGenerate_Success() async throws {
+        // Arrange
+        let expectedContent = "Hello from LLM"
+        let jsonString = """
+        {
+            "choices": [
+                {
+                    "message": {
+                        "content": "\(expectedContent)"
+                    }
+                }
+            ]
+        }
+        """
+        mockSession.nextData = jsonString.data(using: .utf8)
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 200,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act
+        let result = try await service.generate(system: "sys", user: "user")
+
+        // Assert
+        XCTAssertEqual(result, expectedContent)
+    }
+
+    func testGenerate_ServerError() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 500,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .serverError(let code) = error {
+                XCTAssertEqual(code, 500)
+            } else {
+                XCTFail("Wrong error type")
+            }
+        } catch {
+            XCTFail("Wrong error type")
+        }
+    }
+
+    func testIsAvailable_Success() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 200,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act
+        let isAvailable = await service.isAvailable()
+
+        // Assert
+        XCTAssertTrue(isAvailable)
+    }
+
+    func testIsAvailable_Failure() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 404,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act
+        let isAvailable = await service.isAvailable()
+
+        // Assert
+        XCTAssertFalse(isAvailable)
+    }
+}

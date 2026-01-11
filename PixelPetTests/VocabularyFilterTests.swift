@@ -1,0 +1,73 @@
+import XCTest
+@testable import PixelPet
+
+final class VocabularyFilterTests: XCTestCase {
+
+    // MARK: - Egg Stage Tests
+
+    func testFilter_EggStage_ReturnsEmptyString() {
+        let input = "Hello world"
+        let result = VocabularyFilter.filter(input, for: .egg)
+        XCTAssertEqual(result, "", "Egg stage should always return empty string")
+    }
+
+    // MARK: - Baby Stage Tests
+
+    func testFilter_BabyStage_SimpleBabyWords_ReturnsCleanedWords() {
+        let input = "Peep mama!"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertTrue(result.contains("Peep"), "Should contain allowed baby word")
+        XCTAssertTrue(result.contains("mama"), "Should contain allowed baby word")
+    }
+
+    func testFilter_BabyStage_ContextHungry_ReturnsHungryPhrase() {
+        let input = "I want food please"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Hungwy! 😫")
+    }
+
+    func testFilter_BabyStage_ContextPlay_ReturnsHappyPhrase() {
+        let input = "Let's play and have fun"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Yay yay! 🎉")
+    }
+
+    func testFilter_BabyStage_UnknownContext_ReturnsPeep() {
+        let input = "Complex philosophy discussion"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Peep peep! 🐣")
+    }
+
+    // MARK: - Child Stage Tests
+
+    func testFilter_ChildStage_SimplifiesComplexWords() {
+        let input = "However I am hungry"
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertTrue(result.lowercased().contains("but"), "Should replace 'However' with 'but'")
+    }
+
+    func testFilter_ChildStage_RemovesTooComplexWords() {
+        let input = "This is essentially good"
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertFalse(result.contains("essentially"), "Should remove 'essentially'")
+        XCTAssertTrue(result.contains("good"), "Should keep simple words")
+    }
+
+    // MARK: - Adult Stage Tests
+
+    func testFilter_AdultStage_ReturnsOriginalText() {
+        let input = "I am contemplating the universe."
+        let result = VocabularyFilter.filter(input, for: .adult)
+        XCTAssertEqual(result, input, "Adult stage should return text as is")
+    }
+
+    // MARK: - Babify Helper Tests
+
+    func testBabify_TransformsWords() {
+        let input = "I really love water"
+        let result = VocabularyFilter.babify(input)
+        XCTAssertTrue(result.contains("weally"))
+        XCTAssertTrue(result.contains("wuv"))
+        XCTAssertTrue(result.contains("wa-wa"))
+    }
+}
