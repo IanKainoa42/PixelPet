@@ -76,11 +76,17 @@ class GameViewModel: ObservableObject {
         
         // Apply reduced decay for offline time
         let ticks = Int(elapsed / AppTheme.GameTiming.tickInterval)
+
+        // Optimization: Batch updates to prevent excessive view refreshes
+        var tempState = state
+
         for _ in 0..<min(ticks, 100) { // Cap to prevent huge catch-up
-            applyDecay(multiplier: 0.3)
+            applyDecay(to: &tempState, multiplier: 0.3)
         }
         
-        state.age += elapsed
+        tempState.age += elapsed
+        state = tempState
+
         checkEvolution()
     }
     
@@ -106,7 +112,7 @@ class GameViewModel: ObservableObject {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
         state.age += AppTheme.GameTiming.tickInterval
-        applyDecay(multiplier: 1.0)
+        applyDecay(to: &state, multiplier: 1.0)
         
         // Track care history
         state.careHistory.recordStats(happiness: state.happiness, hunger: state.hunger)
@@ -127,7 +133,7 @@ class GameViewModel: ObservableObject {
         }
     }
     
-    private func applyDecay(multiplier: Double) {
+    private func applyDecay(to state: inout GameState, multiplier: Double) {
         state.hunger = max(0, state.hunger - AppTheme.GameTiming.decayHunger * multiplier)
         state.happiness = max(0, state.happiness - AppTheme.GameTiming.decayHappiness * multiplier)
         state.hygiene = max(0, state.hygiene - AppTheme.GameTiming.decayHygiene * multiplier)
