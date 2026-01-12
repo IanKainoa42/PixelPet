@@ -1,69 +1,41 @@
 import SwiftUI
 
 /// A pixelated cooldown overlay that shows remaining time with an animated circular progress
+// PERF: Uses TimelineView for smoother animation and less overhead
 struct CooldownOverlayView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
 
-    @State private var progress: Double = 0
-    @State private var timer: Timer?
-
-    private var isActive: Bool {
-        Date() < cooldownEnd
-    }
-
     var body: some View {
-        ZStack {
-            if isActive {
-                // Darkening overlay
-                Circle()
-                    .fill(AppTheme.Colors.lcdDark.opacity(0.6))
+        TimelineView(.animation) { context in
+            let now = context.date
+            let remaining = cooldownEnd.timeIntervalSince(now)
+            let isActive = remaining > 0
 
-                // Circular progress indicator (inverted - shows depleting)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        AppTheme.Colors.lcdLight,
-                        style: StrokeStyle(lineWidth: 3, lineCap: .butt, dash: [4, 2])
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(.linear(duration: 0.1), value: progress)
+            ZStack {
+                if isActive {
+                    // Darkening overlay
+                    Circle()
+                        .fill(AppTheme.Colors.lcdDark.opacity(0.6))
 
-                // Timer icon
-                PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
-                    .modifier(HourglassWiggle())
+                    // Progress from 1 (full cooldown) to 0 (ready)
+                    let progress = min(1, remaining / duration)
+
+                    // Circular progress indicator (inverted - shows depleting)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(
+                            AppTheme.Colors.lcdLight,
+                            style: StrokeStyle(lineWidth: 3, lineCap: .butt, dash: [4, 2])
+                        )
+                        .rotationEffect(.degrees(-90))
+                        // Note: .animation modifier on the shape is removed because TimelineView drives the update smoothly
+
+                    // Timer icon
+                    PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
+                        .modifier(HourglassWiggle())
+                }
             }
-        }
-        .onAppear {
-            startTimer()
-        }
-        .onDisappear {
-            timer?.invalidate()
-        }
-        .onChange(of: cooldownEnd) { _, _ in
-            startTimer()
-        }
-    }
-
-    private func startTimer() {
-        timer?.invalidate()
-        updateProgress()
-
-        timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
-            updateProgress()
-        }
-    }
-
-    private func updateProgress() {
-        let now = Date()
-        let remaining = cooldownEnd.timeIntervalSince(now)
-
-        if remaining <= 0 {
-            progress = 0
-            timer?.invalidate()
-        } else {
-            // Progress from 1 (full cooldown) to 0 (ready)
-            progress = min(1, remaining / duration)
         }
     }
 }
@@ -89,75 +61,46 @@ struct CooldownOverlayRectView: View {
     let duration: TimeInterval
     let cornerRadius: CGFloat
 
-    @State private var progress: Double = 0
-    @State private var timer: Timer?
-
-    private var isActive: Bool {
-        Date() < cooldownEnd
-    }
-
     var body: some View {
-        ZStack {
-            if isActive {
-                // Darkening overlay
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(AppTheme.Colors.lcdDark.opacity(0.6))
+        TimelineView(.animation) { context in
+            let now = context.date
+            let remaining = cooldownEnd.timeIntervalSince(now)
+            let isActive = remaining > 0
 
-                // Progress bar at bottom
-                VStack {
-                    Spacer()
-                    GeometryReader { geometry in
-                        HStack(spacing: 2) {
-                            ForEach(0..<5, id: \.self) { index in
-                                let segmentThreshold = Double(index + 1) / 5.0
-                                Rectangle()
-                                    .fill(
-                                        progress >= segmentThreshold
-                                            ? AppTheme.Colors.lcdLight
-                                            : AppTheme.Colors.lcdLight.opacity(0.3)
-                                    )
-                                    .frame(height: 4)
+            ZStack {
+                if isActive {
+                    // Darkening overlay
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .fill(AppTheme.Colors.lcdDark.opacity(0.6))
+
+                    // Progress bar at bottom
+                    VStack {
+                        Spacer()
+                        let progress = min(1, remaining / duration)
+
+                        GeometryReader { geometry in
+                            HStack(spacing: 2) {
+                                ForEach(0..<5, id: \.self) { index in
+                                    let segmentThreshold = Double(index + 1) / 5.0
+                                    Rectangle()
+                                        .fill(
+                                            progress >= segmentThreshold
+                                                ? AppTheme.Colors.lcdLight
+                                                : AppTheme.Colors.lcdLight.opacity(0.3)
+                                        )
+                                        .frame(height: 4)
+                                }
                             }
+                            .padding(.horizontal, 4)
                         }
-                        .padding(.horizontal, 4)
+                        .frame(height: 8)
                     }
-                    .frame(height: 8)
+
+                    // Timer icon
+                    PixelIcon(type: .timer, size: 12, color: AppTheme.Colors.lcdLight)
+                        .modifier(HourglassWiggle())
                 }
-
-                // Timer icon
-                PixelIcon(type: .timer, size: 12, color: AppTheme.Colors.lcdLight)
-                    .modifier(HourglassWiggle())
             }
-        }
-        .onAppear {
-            startTimer()
-        }
-        .onDisappear {
-            timer?.invalidate()
-        }
-        .onChange(of: cooldownEnd) { _, _ in
-            startTimer()
-        }
-    }
-
-    private func startTimer() {
-        timer?.invalidate()
-        updateProgress()
-
-        timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
-            updateProgress()
-        }
-    }
-
-    private func updateProgress() {
-        let now = Date()
-        let remaining = cooldownEnd.timeIntervalSince(now)
-
-        if remaining <= 0 {
-            progress = 0
-            timer?.invalidate()
-        } else {
-            progress = min(1, remaining / duration)
         }
     }
 }
