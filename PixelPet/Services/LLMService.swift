@@ -1,5 +1,12 @@
 import Foundation
 
+/// Protocol to allow mocking URLSession
+protocol URLSessionProtocol {
+    func data(for request: URLRequest) async throws -> (Data, URLResponse)
+}
+
+extension URLSession: URLSessionProtocol {}
+
 /// Service for communicating with local vLLM Gemma server
 actor LLMService {
     private let baseURL: String
