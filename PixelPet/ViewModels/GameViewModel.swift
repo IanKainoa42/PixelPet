@@ -70,7 +70,7 @@ class GameViewModel: ObservableObject {
         }
     }
     
-    private func processOfflineTime() {
+    func processOfflineTime() {
         let elapsed = Date().timeIntervalSince(state.lastUpdate)
         guard elapsed > 10 else { return }
         
@@ -108,7 +108,7 @@ class GameViewModel: ObservableObject {
         }
     }
     
-    private func tick() {
+    func tick() {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
         state.age += AppTheme.GameTiming.tickInterval
