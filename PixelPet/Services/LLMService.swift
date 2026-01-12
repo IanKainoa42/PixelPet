@@ -4,10 +4,20 @@ import Foundation
 actor LLMService {
     private let baseURL: String
     private let model: String
+    private let session: URLSession
     
-    init(baseURL: String = LLMConfig.baseURL, model: String = LLMConfig.model) {
+    init(baseURL: String = LLMConfig.baseURL, model: String = LLMConfig.model, session: URLSession? = nil) {
         self.baseURL = baseURL
         self.model = model
+
+        if let session = session {
+            self.session = session
+        } else {
+            let config = URLSessionConfiguration.default
+            config.timeoutIntervalForRequest = 30
+            config.timeoutIntervalForResource = 60
+            self.session = URLSession(configuration: config)
+        }
     }
     
     /// Generate a response from the LLM
@@ -19,7 +29,6 @@ actor LLMService {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.timeoutInterval = 30
         
         let body: [String: Any] = [
             "model": model,
@@ -33,7 +42,7 @@ actor LLMService {
         
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         
         guard let httpResponse = response as? HTTPURLResponse else {
             throw LLMError.invalidResponse
@@ -67,7 +76,7 @@ actor LLMService {
         do {
             var request = URLRequest(url: url)
             request.timeoutInterval = 5
-            let (_, response) = try await URLSession.shared.data(for: request)
+            let (_, response) = try await session.data(for: request)
             return (response as? HTTPURLResponse)?.statusCode == 200
         } catch {
             return false
