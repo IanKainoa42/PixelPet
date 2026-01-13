@@ -111,6 +111,8 @@ class GameViewModel: ObservableObject {
     private func tick() {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
+        // PERF: Batch state updates to avoid excessive objectWillChange triggers
+        // Current implementation modifies state multiple times, potentially causing multiple view updates per tick.
         state.age += AppTheme.GameTiming.tickInterval
         applyDecay(to: &state, multiplier: 1.0)
         
