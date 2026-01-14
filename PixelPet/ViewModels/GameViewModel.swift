@@ -112,25 +112,35 @@ class GameViewModel: ObservableObject {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
         // PERF: Batch state updates to avoid excessive objectWillChange triggers
-        // Current implementation modifies state multiple times, potentially causing multiple view updates per tick.
-        state.age += AppTheme.GameTiming.tickInterval
-        applyDecay(to: &state, multiplier: 1.0)
+        var tempState = state
+
+        tempState.age += AppTheme.GameTiming.tickInterval
+        applyDecay(to: &tempState, multiplier: 1.0)
         
         // Track care history
-        state.careHistory.recordStats(happiness: state.happiness, hunger: state.hunger)
+        tempState.careHistory.recordStats(happiness: tempState.happiness, hunger: tempState.hunger)
         
         // Random events
-        checkForPoop()
-        checkForSickness()
+        checkForPoop(state: &tempState)
+        checkForSickness(state: &tempState)
         
         // Check evolution
-        checkEvolution()
+        let shouldEvolve = checkEvolution(state: tempState)
         
         // Check death
-        checkDeath()
+        checkDeath(state: &tempState)
         
         // Spontaneous speech
-        if let speech = creatureAI.spontaneousSpeech(for: state) {
+        let speech = creatureAI.spontaneousSpeech(for: tempState)
+
+        // Apply batched updates
+        state = tempState
+
+        if shouldEvolve {
+            evolve()
+        }
+
+        if let speech = speech {
             showFeedback(iconType: nil, text: speech)
         }
     }
@@ -320,13 +330,17 @@ class GameViewModel: ObservableObject {
     // MARK: - Evolution
     
     private func checkEvolution() {
-        guard let duration = state.stage.duration else { return }
+        if checkEvolution(state: state) {
+            evolve()
+        }
+    }
+
+    private func checkEvolution(state: GameState) -> Bool {
+        guard let duration = state.stage.duration else { return false }
         
         let timeInStage = Date().timeIntervalSince(state.stageStartDate)
         
-        if timeInStage >= duration {
-            evolve()
-        }
+        return timeInStage >= duration
     }
     
     private func evolve() {
@@ -352,14 +366,14 @@ class GameViewModel: ObservableObject {
     
     // MARK: - Random Events
     
-    private func checkForPoop() {
+    private func checkForPoop(state: inout GameState) {
         if state.hunger < 80 && Double.random(in: 0...1) < 0.05 {
             state.poopCount += 1
             state.hygiene = max(0, state.hygiene - 10)
         }
     }
     
-    private func checkForSickness() {
+    private func checkForSickness(state: inout GameState) {
         guard !state.isSick else { return }
         
         var sickChance: Double = 0
@@ -376,7 +390,7 @@ class GameViewModel: ObservableObject {
     
     // MARK: - Death & Revival
     
-    private func checkDeath() {
+    private func checkDeath(state: inout GameState) {
         if state.health <= 0 {
             state.isDead = true
             
