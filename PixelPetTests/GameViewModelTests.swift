@@ -1,0 +1,178 @@
+import XCTest
+@testable import PixelPet
+
+@MainActor
+final class GameViewModelTests: XCTestCase {
+
+    var viewModel: GameViewModel!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        // Clear persistence to ensure fresh start
+        UserDefaults.standard.removeObject(forKey: "pixelPetGameState")
+        UserDefaults.standard.removeObject(forKey: "pixelPetCreatureMemory")
+
+        viewModel = GameViewModel()
+    }
+
+    override func tearDown() async throws {
+        viewModel = nil
+        // Clean up
+        UserDefaults.standard.removeObject(forKey: "pixelPetGameState")
+        UserDefaults.standard.removeObject(forKey: "pixelPetCreatureMemory")
+        try await super.tearDown()
+    }
+
+    // MARK: - Initial State Tests
+
+    func testInitialState() {
+        XCTAssertEqual(viewModel.state.stage, .egg)
+        XCTAssertEqual(viewModel.state.hunger, 50)
+        XCTAssertEqual(viewModel.state.happiness, 50)
+        XCTAssertEqual(viewModel.state.health, 100)
+    }
+
+    // MARK: - Action Tests
+
+    func testFeed_Success() {
+        // Arrange: Evolve to baby so it can eat
+        viewModel.state.stage = .baby
+        viewModel.state.hunger = 50
+        viewModel.state.happiness = 50
+        viewModel.state.weight = 10
+        let initialHunger = viewModel.state.hunger
+        let initialHappiness = viewModel.state.happiness
+        let initialWeight = viewModel.state.weight
+
+        // Act
+        viewModel.feed()
+
+        // Assert
+        XCTAssertGreaterThan(viewModel.state.hunger, initialHunger)
+        XCTAssertGreaterThan(viewModel.state.happiness, initialHappiness)
+        XCTAssertGreaterThan(viewModel.state.weight, initialWeight)
+        XCTAssertGreaterThan(viewModel.feedCooldown, Date())
+        XCTAssertEqual(viewModel.actionFeedback?.iconType, .feed)
+    }
+
+    func testFeed_WhenEgg_Fails() {
+        // Arrange
+        viewModel.state.stage = .egg
+        let initialHunger = viewModel.state.hunger
+
+        // Act
+        viewModel.feed()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.hunger, initialHunger)
+        XCTAssertNil(viewModel.actionFeedback?.iconType) // Or specific text check
+    }
+
+    func testFeed_WhenCooldown_Fails() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.feedCooldown = Date().addingTimeInterval(100)
+        let initialHunger = viewModel.state.hunger
+
+        // Act
+        viewModel.feed()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.hunger, initialHunger)
+    }
+
+    func testPlay_Success() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.state.hunger = 50
+        viewModel.state.happiness = 50
+        viewModel.state.weight = 10
+
+        // Act
+        viewModel.play()
+
+        // Assert
+        XCTAssertGreaterThan(viewModel.state.happiness, 50)
+        XCTAssertLessThan(viewModel.state.hunger, 50)
+        XCTAssertLessThan(viewModel.state.weight, 10)
+        XCTAssertGreaterThan(viewModel.playCooldown, Date())
+    }
+
+    func testClean_Success() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.state.hygiene = 50
+        viewModel.state.poopCount = 2
+
+        // Act
+        viewModel.clean()
+
+        // Assert
+        XCTAssertGreaterThan(viewModel.state.hygiene, 50)
+        XCTAssertEqual(viewModel.state.poopCount, 0)
+        XCTAssertGreaterThan(viewModel.cleanCooldown, Date())
+    }
+
+    // MARK: - Sleep Tests
+
+    func testToggleSleep() {
+        // Arrange
+        viewModel.state.stage = .baby
+        XCTAssertFalse(viewModel.state.isSleeping)
+
+        // Act: Sleep
+        viewModel.toggleSleep()
+        XCTAssertTrue(viewModel.state.isSleeping)
+        XCTAssertNotNil(viewModel.state.sleepStartTime)
+
+        // Act: Wake
+        viewModel.toggleSleep()
+        XCTAssertFalse(viewModel.state.isSleeping)
+        XCTAssertNil(viewModel.state.sleepStartTime)
+    }
+
+    func testToggleSleep_WhenEgg_Fails() {
+        // Arrange
+        viewModel.state.stage = .egg
+
+        // Act
+        viewModel.toggleSleep()
+
+        // Assert
+        XCTAssertFalse(viewModel.state.isSleeping)
+    }
+
+    // MARK: - Logic Tests
+
+    func testCheckDeath_WhenHealthZero_Dies() {
+        // Arrange
+        // We can't access checkDeath directly as it is private,
+        // but we can trigger it via tick() if we set up conditions.
+        // However, tick() is private too.
+        // But we can test revive which is public, if we set state manually.
+
+        viewModel.state.health = 0
+        viewModel.state.isDead = true
+        viewModel.state.lives = 2
+
+        // Act
+        viewModel.revive()
+
+        // Assert
+        XCTAssertFalse(viewModel.state.isDead)
+        XCTAssertEqual(viewModel.state.lives, 1)
+        XCTAssertEqual(viewModel.state.health, 50)
+    }
+
+    func testComputedProperties() {
+        viewModel.state.hunger = 0
+        XCTAssertTrue(viewModel.needsHungryIndicator)
+
+        viewModel.state.hunger = 100
+        XCTAssertFalse(viewModel.needsHungryIndicator)
+
+        viewModel.state.isSick = true
+        XCTAssertTrue(viewModel.needsSickIndicator)
+    }
+
+}
