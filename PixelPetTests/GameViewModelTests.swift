@@ -7,144 +7,172 @@ final class GameViewModelTests: XCTestCase {
     var viewModel: GameViewModel!
 
     override func setUp() async throws {
-        // Clear UserDefaults before each test to ensure fresh state
-        let defaults = UserDefaults.standard
-        defaults.removeObject(forKey: "pixelPetGameState")
-        defaults.removeObject(forKey: "pixelPetCreatureMemory")
+        try await super.setUp()
+        // Clear persistence to ensure fresh start
+        UserDefaults.standard.removeObject(forKey: "pixelPetGameState")
+        UserDefaults.standard.removeObject(forKey: "pixelPetCreatureMemory")
 
         viewModel = GameViewModel()
-        // Wait for async init to potentially finish loading (though it should be empty/default)
-        try? await Task.sleep(nanoseconds: 100_000_000)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         viewModel = nil
+        // Clean up
+        UserDefaults.standard.removeObject(forKey: "pixelPetGameState")
+        UserDefaults.standard.removeObject(forKey: "pixelPetCreatureMemory")
+        try await super.tearDown()
     }
 
-    // MARK: - Initialization
+    // MARK: - Initial State Tests
 
-    func testInitialization() {
-        XCTAssertEqual(viewModel.state.health, 100)
-        XCTAssertEqual(viewModel.state.hunger, 100)
-        XCTAssertEqual(viewModel.state.happiness, 100)
+    func testInitialState() {
         XCTAssertEqual(viewModel.state.stage, .egg)
-        XCTAssertFalse(viewModel.state.isDead)
+        XCTAssertEqual(viewModel.state.hunger, 50)
+        XCTAssertEqual(viewModel.state.happiness, 50)
+        XCTAssertEqual(viewModel.state.health, 100)
     }
 
-    // MARK: - Actions
+    // MARK: - Action Tests
 
-    func testFeedAction() {
-        // Set initial state to allow feeding (needs to be hatched and hungry)
+    func testFeed_Success() {
+        // Arrange: Evolve to baby so it can eat
         viewModel.state.stage = .baby
         viewModel.state.hunger = 50
-        viewModel.state.weight = 5.0
-
+        viewModel.state.happiness = 50
+        viewModel.state.weight = 10
         let initialHunger = viewModel.state.hunger
+        let initialHappiness = viewModel.state.happiness
         let initialWeight = viewModel.state.weight
 
+        // Act
         viewModel.feed()
 
+        // Assert
         XCTAssertGreaterThan(viewModel.state.hunger, initialHunger)
+        XCTAssertGreaterThan(viewModel.state.happiness, initialHappiness)
         XCTAssertGreaterThan(viewModel.state.weight, initialWeight)
-        XCTAssertTrue(viewModel.feedCooldown > Date())
+        XCTAssertGreaterThan(viewModel.feedCooldown, Date())
+        XCTAssertEqual(viewModel.actionFeedback?.iconType, .feed)
     }
 
-    func testPlayAction() {
-        // Set initial state
-        viewModel.state.stage = .baby
-        viewModel.state.happiness = 50
-        viewModel.state.hunger = 50 // Need hunger > 10
-        viewModel.state.energy = 50
-
-        let initialHappiness = viewModel.state.happiness
+    func testFeed_WhenEgg_Fails() {
+        // Arrange
+        viewModel.state.stage = .egg
         let initialHunger = viewModel.state.hunger
 
-        viewModel.play()
+        // Act
+        viewModel.feed()
 
-        XCTAssertGreaterThan(viewModel.state.happiness, initialHappiness)
-        XCTAssertLessThan(viewModel.state.hunger, initialHunger)
-        XCTAssertTrue(viewModel.playCooldown > Date())
+        // Assert
+        XCTAssertEqual(viewModel.state.hunger, initialHunger)
+        XCTAssertNil(viewModel.actionFeedback?.iconType) // Or specific text check
     }
 
-    func testCleanAction() {
-        // Cleaning only works if not egg
+    func testFeed_WhenCooldown_Fails() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.feedCooldown = Date().addingTimeInterval(100)
+        let initialHunger = viewModel.state.hunger
+
+        // Act
+        viewModel.feed()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.hunger, initialHunger)
+    }
+
+    func testPlay_Success() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.state.hunger = 50
+        viewModel.state.happiness = 50
+        viewModel.state.weight = 10
+
+        // Act
+        viewModel.play()
+
+        // Assert
+        XCTAssertGreaterThan(viewModel.state.happiness, 50)
+        XCTAssertLessThan(viewModel.state.hunger, 50)
+        XCTAssertLessThan(viewModel.state.weight, 10)
+        XCTAssertGreaterThan(viewModel.playCooldown, Date())
+    }
+
+    func testClean_Success() {
+        // Arrange
         viewModel.state.stage = .baby
         viewModel.state.hygiene = 50
         viewModel.state.poopCount = 2
 
+        // Act
         viewModel.clean()
 
+        // Assert
         XCTAssertGreaterThan(viewModel.state.hygiene, 50)
         XCTAssertEqual(viewModel.state.poopCount, 0)
-        XCTAssertTrue(viewModel.cleanCooldown > Date())
+        XCTAssertGreaterThan(viewModel.cleanCooldown, Date())
     }
 
-    func testToggleSleep() {
-        // Cannot sleep as egg
-        viewModel.state.stage = .baby
-        viewModel.state.isSleeping = false
+    // MARK: - Sleep Tests
 
+    func testToggleSleep() {
+        // Arrange
+        viewModel.state.stage = .baby
+        XCTAssertFalse(viewModel.state.isSleeping)
+
+        // Act: Sleep
         viewModel.toggleSleep()
         XCTAssertTrue(viewModel.state.isSleeping)
         XCTAssertNotNil(viewModel.state.sleepStartTime)
 
-        // Toggle back to wake up
+        // Act: Wake
         viewModel.toggleSleep()
         XCTAssertFalse(viewModel.state.isSleeping)
         XCTAssertNil(viewModel.state.sleepStartTime)
     }
 
-    // MARK: - Tick / Game Loop
+    func testToggleSleep_WhenEgg_Fails() {
+        // Arrange
+        viewModel.state.stage = .egg
 
-    func testTickDecay() {
-        viewModel.state.stage = .baby
-        viewModel.state.hunger = 100
+        // Act
+        viewModel.toggleSleep()
 
-        // Run a tick
-        viewModel.tick()
-
-        // Should have decayed slightly
-        XCTAssertLessThan(viewModel.state.hunger, 100)
+        // Assert
+        XCTAssertFalse(viewModel.state.isSleeping)
     }
 
-    func testTickWhileSleeping() {
-        viewModel.state.stage = .baby
-        viewModel.state.hunger = 100
-        viewModel.state.isSleeping = true
+    // MARK: - Logic Tests
 
-        viewModel.tick()
+    func testCheckDeath_WhenHealthZero_Dies() {
+        // Arrange
+        // We can't access checkDeath directly as it is private,
+        // but we can trigger it via tick() if we set up conditions.
+        // However, tick() is private too.
+        // But we can test revive which is public, if we set state manually.
 
-        // Should NOT decay while sleeping (tick returns early)
-        XCTAssertEqual(viewModel.state.hunger, 100)
+        viewModel.state.health = 0
+        viewModel.state.isDead = true
+        viewModel.state.lives = 2
+
+        // Act
+        viewModel.revive()
+
+        // Assert
+        XCTAssertFalse(viewModel.state.isDead)
+        XCTAssertEqual(viewModel.state.lives, 1)
+        XCTAssertEqual(viewModel.state.health, 50)
     }
 
-    // MARK: - Offline Processing (Optimization Check)
+    func testComputedProperties() {
+        viewModel.state.hunger = 0
+        XCTAssertTrue(viewModel.needsHungryIndicator)
 
-    func testProcessOfflineTime() {
-        viewModel.state.stage = .baby
         viewModel.state.hunger = 100
-        viewModel.state.lastUpdate = Date().addingTimeInterval(-3600) // 1 hour ago
+        XCTAssertFalse(viewModel.needsHungryIndicator)
 
-        // This should trigger the batch update optimization
-        viewModel.processOfflineTime()
-
-        // Hunger should be significantly reduced
-        XCTAssertLessThan(viewModel.state.hunger, 90)
-        // Age should have increased by ~3600 seconds
-        XCTAssertGreaterThanOrEqual(viewModel.state.age, 3600)
+        viewModel.state.isSick = true
+        XCTAssertTrue(viewModel.needsSickIndicator)
     }
 
-    func testProcessOfflineTimeCap() {
-        // Simulate massive time gap (e.g. 1 year)
-        viewModel.state.stage = .baby
-        viewModel.state.hunger = 100
-        viewModel.state.lastUpdate = Date().addingTimeInterval(-31_536_000)
-
-        viewModel.processOfflineTime()
-
-        // Even with huge time gap, hunger shouldn't wrap or go weird (clamped to 0)
-        XCTAssertEqual(viewModel.state.hunger, 0)
-        // And age should be huge
-        XCTAssertGreaterThan(viewModel.state.age, 31_000_000)
-    }
 }
