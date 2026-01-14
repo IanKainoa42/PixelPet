@@ -98,6 +98,8 @@ struct CooldownOverlayRectView: View {
 
                                 context.fill(Path(rect), with: .color(color))
                             }
+                            .padding(.horizontal, 4)
+                            .padding(.bottom, 2)
                         }
                         .frame(height: 8)
                         .padding(.horizontal, 4)
