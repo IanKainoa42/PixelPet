@@ -134,7 +134,16 @@ class GameViewModel: ObservableObject {
         state = tempState
         
         // Spontaneous speech
-        if let speech = creatureAI.spontaneousSpeech(for: state) {
+        let speech = creatureAI.spontaneousSpeech(for: tempState)
+
+        // Apply batched updates
+        state = tempState
+
+        if shouldEvolve {
+            evolve()
+        }
+
+        if let speech = speech {
             showFeedback(iconType: nil, text: speech)
         }
     }
