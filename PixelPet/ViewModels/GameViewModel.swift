@@ -87,7 +87,7 @@ class GameViewModel: ObservableObject {
         tempState.age += elapsed
         state = tempState
 
-        checkEvolution()
+        checkEvolution(state: state)
     }
     
     // MARK: - Game Loops
@@ -125,10 +125,13 @@ class GameViewModel: ObservableObject {
         checkForSickness(state: &tempState)
         
         // Check evolution
-        let shouldEvolve = checkEvolution(state: tempState)
+        checkEvolution(state: tempState)
         
         // Check death
         checkDeath(state: &tempState)
+
+        // Apply updates
+        state = tempState
         
         // Spontaneous speech
         let speech = creatureAI.spontaneousSpeech(for: tempState)
@@ -329,27 +332,23 @@ class GameViewModel: ObservableObject {
     
     // MARK: - Evolution
     
-    private func checkEvolution() {
-        if checkEvolution(state: state) {
-            evolve()
-        }
-    }
-
-    private func checkEvolution(state: GameState) -> Bool {
-        guard let duration = state.stage.duration else { return false }
+    private func checkEvolution(state: GameState) {
+        guard let duration = state.stage.duration else { return }
         
         let timeInStage = Date().timeIntervalSince(state.stageStartDate)
         
-        return timeInStage >= duration
+        if timeInStage >= duration {
+            evolve(from: state)
+        }
     }
     
-    private func evolve() {
-        evolutionOldStage = state.stage
-        evolutionNewStage = state.stage.nextStage(careHistory: state.careHistory)
+    private func evolve(from currentState: GameState) {
+        evolutionOldStage = currentState.stage
+        evolutionNewStage = currentState.stage.nextStage(careHistory: currentState.careHistory)
         
         // Record in memory
         creatureAI.memoryManager.recordEvolution(from: evolutionOldStage, to: evolutionNewStage)
-        creatureAI.memoryManager.updatePersonality(from: state.careHistory)
+        creatureAI.memoryManager.updatePersonality(from: currentState.careHistory)
         
         showingEvolution = true
     }
