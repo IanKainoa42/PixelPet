@@ -78,22 +78,29 @@ struct CooldownOverlayRectView: View {
                         Spacer()
                         let progress = min(1, remaining / duration)
 
-                        GeometryReader { geometry in
-                            HStack(spacing: 2) {
-                                ForEach(0..<5, id: \.self) { index in
-                                    let segmentThreshold = Double(index + 1) / 5.0
-                                    Rectangle()
-                                        .fill(
-                                            progress >= segmentThreshold
-                                                ? AppTheme.Colors.lcdLight
-                                                : AppTheme.Colors.lcdLight.opacity(0.3)
-                                        )
-                                        .frame(height: 4)
-                                }
+                        // PERF: Use Canvas instead of HStack/ForEach for high-frequency updates
+                        Canvas { context, size in
+                            let segmentCount = 5
+                            let spacing: CGFloat = 2.0
+                            let totalSpacing = CGFloat(segmentCount - 1) * spacing
+                            let segmentWidth = (size.width - totalSpacing) / CGFloat(segmentCount)
+                            let segmentHeight: CGFloat = 4.0
+                            let yOffset = (size.height - segmentHeight) / 2.0
+
+                            for index in 0..<segmentCount {
+                                let segmentThreshold = Double(index + 1) / 5.0
+                                let xOffset = CGFloat(index) * (segmentWidth + spacing)
+                                let rect = CGRect(x: xOffset, y: yOffset, width: segmentWidth, height: segmentHeight)
+
+                                let color = progress >= segmentThreshold
+                                    ? AppTheme.Colors.lcdLight
+                                    : AppTheme.Colors.lcdLight.opacity(0.3)
+
+                                context.fill(Path(rect), with: .color(color))
                             }
-                            .padding(.horizontal, 4)
                         }
                         .frame(height: 8)
+                        .padding(.horizontal, 4)
                     }
 
                     // Timer icon

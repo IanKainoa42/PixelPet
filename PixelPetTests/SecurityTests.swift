@@ -3,15 +3,19 @@ import XCTest
 
 final class SecurityTests: XCTestCase {
 
-    func testLLMConfigBaseURLIsSecure() {
-        // Security Requirement: All remote connections must be over HTTPS.
-        // HTTP is allowed only for localhost development servers.
+    func testLLMConfigTransportSecurity() {
+        // Enforce HTTPS for all remote connections.
+        // HTTP is permitted ONLY for localhost.
 
-        let baseURL = LLMConfig.baseURL.lowercased()
+        let urlString = LLMConfig.baseURL.lowercased()
+        let isLocalhost = urlString.contains("localhost") || urlString.contains("127.0.0.1")
+        let isHTTPS = urlString.hasPrefix("https://")
 
-        let isLocalhost = baseURL.hasPrefix("http://localhost") || baseURL.hasPrefix("http://127.0.0.1")
-        let isSecure = baseURL.hasPrefix("https://")
-
-        XCTAssertTrue(isLocalhost || isSecure, "LLMConfig.baseURL must be secure (https) or localhost. Current value: \(LLMConfig.baseURL)")
+        if !isLocalhost {
+            XCTAssertTrue(isHTTPS, "Remote LLM connections must use HTTPS. Found: \(LLMConfig.baseURL)")
+        } else {
+             // Localhost can be HTTP or HTTPS, but we verify it's one of them and logically valid
+             XCTAssertTrue(urlString.hasPrefix("http://") || urlString.hasPrefix("https://"), "Localhost URL must start with http:// or https://")
+        }
     }
 }

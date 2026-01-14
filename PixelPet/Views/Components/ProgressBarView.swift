@@ -16,12 +16,23 @@ struct ProgressBarView: View {
         HStack(spacing: 4) {
             PixelIcon(type: iconType, size: 12, color: AppTheme.Colors.lcdDark)
             
-            HStack(spacing: 2) {
-                ForEach(0..<segments, id: \.self) { index in
+            Canvas { context, size in
+                let segmentWidth = 6.0
+                let segmentHeight = 10.0
+                let spacing = 2.0
+
+                for index in 0..<segments {
                     let threshold = Double(index + 1) / Double(segments) * 100
-                    PixelSegment(filled: value >= threshold)
+                    let isFilled = value >= threshold
+                    let color = isFilled ? AppTheme.Colors.lcdDark : AppTheme.Colors.lcdLight.opacity(0.3)
+
+                    let xOffset = Double(index) * (segmentWidth + spacing)
+                    let rect = CGRect(x: xOffset, y: 0, width: segmentWidth, height: segmentHeight)
+
+                    context.fill(Path(rect), with: .color(color))
                 }
             }
+            .frame(width: CGFloat(segments * 8 - 2), height: 10)
             .padding(2)
             .background(
                 RoundedRectangle(cornerRadius: 2)
@@ -32,16 +43,6 @@ struct ProgressBarView: View {
                     )
             )
         }
-    }
-}
-
-struct PixelSegment: View {
-    let filled: Bool
-    
-    var body: some View {
-        Rectangle()
-            .fill(filled ? AppTheme.Colors.lcdDark : AppTheme.Colors.lcdLight.opacity(0.3))
-            .frame(width: 6, height: 10)
     }
 }
 
