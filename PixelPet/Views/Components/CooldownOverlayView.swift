@@ -78,7 +78,6 @@ struct CooldownOverlayRectView: View {
                         Spacer()
                         let progress = min(1, remaining / duration)
 
-                        // PERF: Use Canvas instead of HStack/ForEach for high-frequency updates
                         Canvas { context, size in
                             let segmentCount = 5
                             let spacing: CGFloat = 2.0
@@ -98,11 +97,10 @@ struct CooldownOverlayRectView: View {
 
                                 context.fill(Path(rect), with: .color(color))
                             }
-                            .padding(.horizontal, 4)
-                            .padding(.bottom, 2)
                         }
                         .frame(height: 8)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 8)
+                        .padding(.bottom, 2)
                     }
 
                     // Timer icon
