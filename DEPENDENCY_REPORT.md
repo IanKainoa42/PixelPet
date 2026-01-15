@@ -41,7 +41,18 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 4.  **Major Version Bumps:**
     - Not applicable as there are no dependencies.
 
+5.  **Test Enforcement:**
+    - **Finding:** `PixelPetTests/SecurityTests.swift` exists but is **not linked to the PixelPetTests target** in `PixelPet.xcodeproj`.
+    - **Implication:** Security tests are not running during standard test execution.
+    - **Recommendation:** Manually add `SecurityTests.swift` to the test target in Xcode.
+
 ### Actions Taken
 
 - Created `PixelPetTests/SecurityTests.swift` to prevent regression on secure network configuration.
 - Verified codebase is clean of common low-hanging security fruits.
+
+## Audit Log
+
+| Date | Auditor | Notes |
+| :--- | :--- | :--- |
+| **Current** | Jules (AI Agent) | Verified no external dependencies. Confirmed no secrets. Noted disconnected SecurityTests. Verified performance budget script runs. |
