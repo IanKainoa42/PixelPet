@@ -7,10 +7,11 @@ class CreatureAI: ObservableObject {
     @Published var isThinking: Bool = false
     @Published var isLLMAvailable: Bool = false
     
-    private let llmService = LLMService()
+    private let llmService: LLMServiceProtocol
     let memoryManager = MemoryManager()
     
-    init() {
+    init(llmService: LLMServiceProtocol = LLMService()) {
+        self.llmService = llmService
         Task {
             await checkLLMAvailability()
         }

@@ -7,8 +7,14 @@ protocol URLSessionProtocol {
 
 extension URLSession: URLSessionProtocol {}
 
+/// Protocol for LLM Service interactions
+protocol LLMServiceProtocol: Sendable {
+    func generate(system: String, user: String) async throws -> String
+    func isAvailable() async -> Bool
+}
+
 /// Service for communicating with local vLLM Gemma server
-actor LLMService {
+actor LLMService: LLMServiceProtocol {
     private let baseURL: String
     private let model: String
     private let session: URLSession
