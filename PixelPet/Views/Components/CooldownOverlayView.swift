@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A pixelated cooldown overlay that shows remaining time with an animated circular progress
-// PERF: Uses TimelineView for smoother animation and less overhead
+// Note: Uses TimelineView for smoother animation and less overhead
 struct CooldownOverlayView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
@@ -78,7 +78,7 @@ struct CooldownOverlayRectView: View {
                         Spacer()
                         let progress = min(1, remaining / duration)
 
-                        // PERF: Use Canvas instead of HStack/ForEach for high-frequency updates
+                        // Note: Use Canvas instead of HStack/ForEach for high-frequency updates
                         Canvas { context, size in
                             let segmentCount = 5
                             let spacing: CGFloat = 2.0
