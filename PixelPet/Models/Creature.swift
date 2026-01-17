@@ -158,14 +158,17 @@ enum Mood: String, Codable {
     }
     
     /// Determine mood based on current stats
-    static func from(state: GameState) -> Mood {
+    static func from(state: GameState, randomRoll: Double? = nil) -> Mood {
         if state.isSleeping { return .sleeping }
         if state.isSick { return .sick }
         if state.hunger < 20 { return .hungry }
         if state.happiness < 20 { return .sad }
         if state.happiness > 90 { return .excited }
         if state.happiness > 70 && state.hunger > 60 { return .happy }
-        if state.discipline < 20 && Double.random(in: 0...1) > 0.7 { return .angry }
+
+        let roll = randomRoll ?? Double.random(in: 0...1)
+        if state.discipline < 20 && roll > 0.7 { return .angry }
+
         return .neutral
     }
 }
