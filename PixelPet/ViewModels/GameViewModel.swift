@@ -111,7 +111,7 @@ class GameViewModel: ObservableObject {
     func tick() {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
-        // PERF: Batch state updates to avoid excessive objectWillChange triggers
+        // Note: Batch state updates to avoid excessive objectWillChange triggers
         var tempState = state
 
         tempState.age += AppTheme.GameTiming.tickInterval
