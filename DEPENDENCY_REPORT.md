@@ -32,7 +32,7 @@ After a comprehensive scan of the repository, **no external dependencies were fo
     - **Result:**
         - `LLMConfig.baseURL` is set to `http://localhost:8000/v1` (Acceptable for local development).
         - No other insecure remote URLs found in source code.
-        - Added `PixelPetTests/SecurityTests.swift` to enforce that `LLMConfig.baseURL` must be either `localhost` or `https://` to prevent accidental production configuration issues.
+        - `PixelPetTests/SecurityTests.swift` enforces that `LLMConfig.baseURL` must be either `localhost` or `https://`.
 
 3.  **Data Persistence:**
     - Reviewed `PersistenceManager.swift`.
@@ -45,3 +45,9 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 
 - Created `PixelPetTests/SecurityTests.swift` to prevent regression on secure network configuration.
 - Verified codebase is clean of common low-hanging security fruits.
+
+## Audit History
+
+| Date       | Auditor | Findings                                      | Actions                  |
+| :--------- | :------ | :-------------------------------------------- | :----------------------- |
+| 2026-01-17 | Jules   | No external dependencies. No security issues. | Verified existing state. |
