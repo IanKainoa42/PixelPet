@@ -81,7 +81,7 @@ struct CooldownOverlayRectView: View {
                             Spacer()
                             let progress = min(1, remaining / duration)
 
-                            // PERF: Use Canvas instead of HStack/ForEach for high-frequency updates
+                            // Note: Using Canvas instead of HStack/ForEach for high-frequency updates
                             Canvas { context, size in
                                 let segmentCount = 5
                                 let spacing: CGFloat = 2.0
