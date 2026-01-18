@@ -1,8 +1,25 @@
 import SwiftUI
 
 /// Control buttons matching the wireframe layout
-struct ControlsView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct ControlsView: View, Equatable {
+    // Explicit dependencies to enable Equatable conformance and prevent unnecessary re-renders
+    let isSleeping: Bool
+    let feedCooldown: Date
+    let playCooldown: Date
+    let cleanCooldown: Date
+    let trainingCooldown: Date
+
+    // Actions are passed via viewModel reference (not observed)
+    let viewModel: GameViewModel
+
+    static func == (lhs: ControlsView, rhs: ControlsView) -> Bool {
+        return lhs.isSleeping == rhs.isSleeping &&
+               lhs.feedCooldown == rhs.feedCooldown &&
+               lhs.playCooldown == rhs.playCooldown &&
+               lhs.cleanCooldown == rhs.cleanCooldown &&
+               lhs.trainingCooldown == rhs.trainingCooldown &&
+               lhs.viewModel === rhs.viewModel
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -20,36 +37,36 @@ struct ControlsView: View {
                     iconType: .feed,
                     label: "FEED",
                     action: { viewModel.feed() },
-                    cooldownEnd: viewModel.feedCooldown,
+                    cooldownEnd: feedCooldown,
                     cooldownDuration: AppTheme.Cooldowns.feed
                 )
                 SquareButton(
                     iconType: .play,
                     label: "PLAY",
                     action: { viewModel.play() },
-                    cooldownEnd: viewModel.playCooldown,
+                    cooldownEnd: playCooldown,
                     cooldownDuration: AppTheme.Cooldowns.play
                 )
                 DiamondButton(
                     iconType: .clean,
                     label: "CLEAN",
                     action: { viewModel.clean() },
-                    cooldownEnd: viewModel.cleanCooldown,
+                    cooldownEnd: cleanCooldown,
                     cooldownDuration: AppTheme.Cooldowns.clean
                 )
                 TriangleButton(
                     iconType: .train,
                     label: "TRAIN",
                     action: { viewModel.train() },
-                    cooldownEnd: viewModel.trainingCooldown,
+                    cooldownEnd: trainingCooldown,
                     cooldownDuration: AppTheme.Cooldowns.training
                 )
             }
 
             // Special button: Sleep
             SpecialButton(
-                iconType: viewModel.state.isSleeping ? .wake : .sleep,
-                label: viewModel.state.isSleeping ? "WAKE" : "SLEEP",
+                iconType: isSleeping ? .wake : .sleep,
+                label: isSleeping ? "WAKE" : "SLEEP",
                 action: { viewModel.toggleSleep() }
             )
         }
@@ -299,7 +316,13 @@ struct BounceButtonStyle: ButtonStyle {
 #Preview {
     ZStack {
         AppTheme.Colors.deviceBackground
-        ControlsView()
-            .environmentObject(GameViewModel())
+        ControlsView(
+            isSleeping: false,
+            feedCooldown: .distantPast,
+            playCooldown: .distantPast,
+            cleanCooldown: .distantPast,
+            trainingCooldown: .distantPast,
+            viewModel: GameViewModel()
+        )
     }
 }
