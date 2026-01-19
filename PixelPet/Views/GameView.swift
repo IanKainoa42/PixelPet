@@ -80,9 +80,19 @@ struct GameView: View {
                 .padding(.horizontal, 16)
 
             // Control panel
-            ControlsView()
-                .padding(.vertical, 16)
-                .padding(.horizontal, 12)
+            ControlsView(
+                viewModel: viewModel,
+                state: ControlsViewState(
+                    isSleeping: viewModel.state.isSleeping,
+                    feedCooldown: viewModel.feedCooldown,
+                    playCooldown: viewModel.playCooldown,
+                    cleanCooldown: viewModel.cleanCooldown,
+                    trainingCooldown: viewModel.trainingCooldown
+                )
+            )
+            .equatable()
+            .padding(.vertical, 16)
+            .padding(.horizontal, 12)
         }
         .background(
             RoundedRectangle(cornerRadius: 24)
