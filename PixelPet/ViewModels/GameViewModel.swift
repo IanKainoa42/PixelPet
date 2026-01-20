@@ -133,9 +133,6 @@ class GameViewModel: ObservableObject {
         // Check death
         checkDeath(state: &tempState)
 
-        // Apply updates
-        state = tempState
-        
         // Spontaneous speech
         let speech = creatureAI.spontaneousSpeech(for: tempState)
 
