@@ -149,8 +149,19 @@ struct GameView: View {
                 Spacer(minLength: 8)
 
                 // Creature - centered and prominent
-                CreatureView()
-                    .frame(height: 110)
+                CreatureView(
+                    viewModel: viewModel,
+                    state: CreatureViewState(
+                        speech: viewModel.creatureAI.currentSpeech,
+                        stage: viewModel.state.stage,
+                        mood: viewModel.currentMood,
+                        isSleeping: viewModel.state.isSleeping,
+                        isDead: viewModel.state.isDead,
+                        isSick: viewModel.state.isSick
+                    )
+                )
+                .equatable()
+                .frame(height: 110)
 
                 Spacer(minLength: 8)
 
