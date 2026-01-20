@@ -32,6 +32,9 @@ struct GameState: Codable, Equatable {
     var lastUpdate: Date = Date()
     var sleepStartTime: Date?
     
+    // Random entropy for deterministic mood calculation between ticks
+    var moodEntropy: Double?
+
     // MARK: - Computed Properties
     
     var isAlive: Bool {

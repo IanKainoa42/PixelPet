@@ -114,6 +114,9 @@ class GameViewModel: ObservableObject {
         // Note: Batch state updates to avoid excessive objectWillChange triggers
         var tempState = state
 
+        // Update entropy for stable mood rendering until next tick
+        tempState.moodEntropy = Double.random(in: 0...1)
+
         tempState.age += AppTheme.GameTiming.tickInterval
         applyDecay(to: &tempState, multiplier: 1.0)
         

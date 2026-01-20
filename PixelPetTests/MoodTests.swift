@@ -87,4 +87,28 @@ final class MoodTests: XCTestCase {
         state.happiness = 10
         XCTAssertEqual(Mood.from(state: state), .hungry)
     }
+
+    func testMood_EntropyStability() {
+        var state = GameState()
+        state.happiness = 50
+        state.hunger = 50
+        state.discipline = 10 // Low discipline, prone to random anger
+
+        // Case 1: High entropy -> Angry
+        state.moodEntropy = 0.8
+        XCTAssertEqual(Mood.from(state: state), .angry)
+
+        // Verify it stays angry if entropy is same (simulating re-renders within same tick)
+        XCTAssertEqual(Mood.from(state: state), .angry)
+
+        // Case 2: Low entropy -> Neutral
+        state.moodEntropy = 0.5
+        XCTAssertEqual(Mood.from(state: state), .neutral)
+
+        // Verify it stays neutral
+        XCTAssertEqual(Mood.from(state: state), .neutral)
+
+        // Case 3: Explicit override still works
+        XCTAssertEqual(Mood.from(state: state, randomRoll: 0.9), .angry)
+    }
 }
