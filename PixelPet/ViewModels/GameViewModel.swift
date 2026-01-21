@@ -64,9 +64,13 @@ class GameViewModel: ObservableObject {
     }
     
     func save() {
+        // Optimization: Create a local copy with the updated timestamp to avoid
+        // triggering an unnecessary view re-render via @Published state.
+        var stateToSave = state
+        stateToSave.lastUpdate = Date()
+
         Task {
-            state.lastUpdate = Date()
-            await persistence.saveGameState(state)
+            await persistence.saveGameState(stateToSave)
         }
     }
     
