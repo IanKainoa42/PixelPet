@@ -64,9 +64,13 @@ class GameViewModel: ObservableObject {
     }
     
     func save() {
+        // Optimization: Create a local copy with the updated timestamp to avoid
+        // triggering an unnecessary view re-render via @Published state.
+        var stateToSave = state
+        stateToSave.lastUpdate = Date()
+
         Task {
-            state.lastUpdate = Date()
-            await persistence.saveGameState(state)
+            await persistence.saveGameState(stateToSave)
         }
     }
     
@@ -114,6 +118,9 @@ class GameViewModel: ObservableObject {
         // Note: Batch state updates to avoid excessive objectWillChange triggers
         var tempState = state
 
+        // Update entropy for stable mood rendering until next tick
+        tempState.moodEntropy = Double.random(in: 0...1)
+
         tempState.age += AppTheme.GameTiming.tickInterval
         applyDecay(to: &tempState, multiplier: 1.0)
         
@@ -130,9 +137,6 @@ class GameViewModel: ObservableObject {
         // Check death
         checkDeath(state: &tempState)
 
-        // Apply updates
-        state = tempState
-        
         // Spontaneous speech
         let speech = creatureAI.spontaneousSpeech(for: tempState)
 
@@ -163,10 +167,12 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.hunger = min(100, state.hunger + AppTheme.ActionEffects.feedHungerGain)
-        state.weight += AppTheme.ActionEffects.feedWeightGain
-        state.happiness = min(100, state.happiness + AppTheme.ActionEffects.feedHappinessGain)
-        state.careHistory.recordFeeding()
+        var tempState = state
+        tempState.hunger = min(100, tempState.hunger + AppTheme.ActionEffects.feedHungerGain)
+        tempState.weight += AppTheme.ActionEffects.feedWeightGain
+        tempState.happiness = min(100, tempState.happiness + AppTheme.ActionEffects.feedHappinessGain)
+        tempState.careHistory.recordFeeding()
+        state = tempState
         
         feedCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.feed)
         showFeedback(iconType: .feed, text: "+\(Int(AppTheme.ActionEffects.feedHungerGain))")
@@ -185,10 +191,12 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.happiness = min(100, state.happiness + AppTheme.ActionEffects.playHappinessGain)
-        state.hunger = max(0, state.hunger - AppTheme.ActionEffects.playHungerLoss)
-        state.weight = max(1, state.weight - AppTheme.ActionEffects.playWeightLoss)
-        state.careHistory.recordPlay()
+        var tempState = state
+        tempState.happiness = min(100, tempState.happiness + AppTheme.ActionEffects.playHappinessGain)
+        tempState.hunger = max(0, tempState.hunger - AppTheme.ActionEffects.playHungerLoss)
+        tempState.weight = max(1, tempState.weight - AppTheme.ActionEffects.playWeightLoss)
+        tempState.careHistory.recordPlay()
+        state = tempState
         
         playCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.play)
         showFeedback(iconType: .play, text: "+\(Int(AppTheme.ActionEffects.playHappinessGain))")
@@ -202,10 +210,12 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.hygiene = min(100, state.hygiene + AppTheme.ActionEffects.cleanHygieneGain)
-        state.happiness = min(100, state.happiness + AppTheme.ActionEffects.cleanHappinessGain)
-        state.poopCount = 0
-        state.careHistory.recordCleaning()
+        var tempState = state
+        tempState.hygiene = min(100, tempState.hygiene + AppTheme.ActionEffects.cleanHygieneGain)
+        tempState.happiness = min(100, tempState.happiness + AppTheme.ActionEffects.cleanHappinessGain)
+        tempState.poopCount = 0
+        tempState.careHistory.recordCleaning()
+        state = tempState
         
         cleanCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.clean)
         showFeedback(iconType: .clean, text: "Clean!")
@@ -218,24 +228,26 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.isSleeping.toggle()
+        var tempState = state
+        tempState.isSleeping.toggle()
         
-        if state.isSleeping {
-            state.sleepStartTime = Date()
+        if tempState.isSleeping {
+            tempState.sleepStartTime = Date()
             showFeedback(iconType: .sleep, text: "Good night!")
         } else {
             // Calculate health and energy restored during sleep
-            if let sleepStart = state.sleepStartTime {
+            if let sleepStart = tempState.sleepStartTime {
                 let duration = Date().timeIntervalSince(sleepStart)
                 let ticks = duration / AppTheme.GameTiming.tickInterval
                 let healthRestored = ticks * AppTheme.ActionEffects.sleepHealthGain
                 let energyRestored = ticks * AppTheme.ActionEffects.sleepEnergyGain
-                state.health = min(100, state.health + healthRestored)
-                state.energy = min(100, state.energy + energyRestored)
+                tempState.health = min(100, tempState.health + healthRestored)
+                tempState.energy = min(100, tempState.energy + energyRestored)
             }
-            state.sleepStartTime = nil
+            tempState.sleepStartTime = nil
             showFeedback(iconType: .wake, text: "Good morning!")
         }
+        state = tempState
         
         save()
     }
@@ -252,10 +264,12 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.training = min(100, state.training + AppTheme.ActionEffects.trainingGain)
-        state.energy = max(0, state.energy - AppTheme.ActionEffects.trainingEnergyLoss)
-        state.happiness = min(100, state.happiness + AppTheme.ActionEffects.trainingHappinessGain)
-        state.careHistory.recordTraining()
+        var tempState = state
+        tempState.training = min(100, tempState.training + AppTheme.ActionEffects.trainingGain)
+        tempState.energy = max(0, tempState.energy - AppTheme.ActionEffects.trainingEnergyLoss)
+        tempState.happiness = min(100, tempState.happiness + AppTheme.ActionEffects.trainingHappinessGain)
+        tempState.careHistory.recordTraining()
+        state = tempState
         
         trainingCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.training)
         showFeedback(iconType: .train, text: "+\(Int(AppTheme.ActionEffects.trainingGain))")
@@ -269,9 +283,11 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.discipline = min(100, state.discipline + AppTheme.ActionEffects.disciplineGain)
-        state.happiness = max(0, state.happiness - AppTheme.ActionEffects.disciplineHappinessLoss)
-        state.careHistory.recordDiscipline()
+        var tempState = state
+        tempState.discipline = min(100, tempState.discipline + AppTheme.ActionEffects.disciplineGain)
+        tempState.happiness = max(0, tempState.happiness - AppTheme.ActionEffects.disciplineHappinessLoss)
+        tempState.careHistory.recordDiscipline()
+        state = tempState
         
         disciplineCooldown = Date().addingTimeInterval(AppTheme.Cooldowns.discipline)
         showFeedback(iconType: nil, text: "+Discipline")
@@ -284,8 +300,11 @@ class GameViewModel: ObservableObject {
             return
         }
         
-        state.isSick = false
-        state.health = min(100, state.health + 30)
+        var tempState = state
+        tempState.isSick = false
+        tempState.health = min(100, tempState.health + 30)
+        state = tempState
+
         showFeedback(iconType: .sick, text: "Cured!")
         save()
     }
@@ -397,12 +416,14 @@ class GameViewModel: ObservableObject {
     func revive() {
         guard state.lives > 1 else { return }
         
-        state.lives -= 1
-        state.isDead = false
-        state.health = 50
-        state.hunger = 50
-        state.happiness = 50
-        state.isSick = false
+        var tempState = state
+        tempState.lives -= 1
+        tempState.isDead = false
+        tempState.health = 50
+        tempState.hunger = 50
+        tempState.happiness = 50
+        tempState.isSick = false
+        state = tempState
         
         showingDeath = false
         showFeedback(iconType: nil, text: "Revived!")
