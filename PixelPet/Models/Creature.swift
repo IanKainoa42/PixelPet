@@ -166,7 +166,7 @@ enum Mood: String, Codable {
         if state.happiness > 90 { return .excited }
         if state.happiness > 70 && state.hunger > 60 { return .happy }
 
-        let roll = randomRoll ?? Double.random(in: 0...1)
+        let roll = randomRoll ?? state.moodEntropy ?? Double.random(in: 0...1)
         if state.discipline < 20 && roll > 0.7 { return .angry }
         return .neutral
     }

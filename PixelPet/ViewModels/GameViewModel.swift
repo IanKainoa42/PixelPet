@@ -64,9 +64,13 @@ class GameViewModel: ObservableObject {
     }
     
     func save() {
+        // Optimization: Create a local copy with the updated timestamp to avoid
+        // triggering an unnecessary view re-render via @Published state.
+        var stateToSave = state
+        stateToSave.lastUpdate = Date()
+
         Task {
-            state.lastUpdate = Date()
-            await persistence.saveGameState(state)
+            await persistence.saveGameState(stateToSave)
         }
     }
     
@@ -114,6 +118,9 @@ class GameViewModel: ObservableObject {
         // Note: Batch state updates to avoid excessive objectWillChange triggers
         var tempState = state
 
+        // Update entropy for stable mood rendering until next tick
+        tempState.moodEntropy = Double.random(in: 0...1)
+
         tempState.age += AppTheme.GameTiming.tickInterval
         applyDecay(to: &tempState, multiplier: 1.0)
         
@@ -130,9 +137,6 @@ class GameViewModel: ObservableObject {
         // Check death
         checkDeath(state: &tempState)
 
-        // Apply updates
-        state = tempState
-        
         // Spontaneous speech
         let speech = creatureAI.spontaneousSpeech(for: tempState)
 
