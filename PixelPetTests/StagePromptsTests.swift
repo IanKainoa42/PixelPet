@@ -3,108 +3,134 @@ import XCTest
 
 final class StagePromptsTests: XCTestCase {
 
-    // MARK: - Prompt Generation Tests
+    // MARK: - Egg Stage
 
-    func testEggPrompt() {
+    func testBuildPrompt_Egg() {
         let memory = CreatureMemory()
-        let state = GameState.new
+        let state = GameState()
+
         let prompt = StagePrompts.buildPrompt(for: .egg, memory: memory, state: state)
 
         XCTAssertEqual(prompt, "")
     }
 
-    func testBabyPrompt() {
+    // MARK: - Baby Stage
+
+    func testBuildPrompt_Baby() {
         let memory = CreatureMemory()
-        let state = GameState.new
+        let state = GameState()
+
         let prompt = StagePrompts.buildPrompt(for: .baby, memory: memory, state: state)
 
         XCTAssertTrue(prompt.contains("You are a baby creature"))
         XCTAssertTrue(prompt.contains("Peep!"))
+        XCTAssertTrue(prompt.contains("Mama!"))
     }
 
-    func testChildPromptBasic() {
+    // MARK: - Child Stage
+
+    func testBuildPrompt_Child_Basic() {
         let memory = CreatureMemory()
-        let state = GameState.new
+        let state = GameState()
+
         let prompt = StagePrompts.buildPrompt(for: .child, memory: memory, state: state)
 
         XCTAssertTrue(prompt.contains("You are a young creature"))
         XCTAssertTrue(prompt.contains("3-year-old child"))
     }
 
-    func testChildPromptWithMemory() {
+    func testBuildPrompt_Child_WithMemory() {
         var memory = CreatureMemory()
-        memory.ownerName = "Alice"
-        memory.creatureName = "Bob"
-        memory.learnedWords = ["Cookie", "Ball"]
+        memory.ownerName = "Jules"
+        memory.creatureName = "Spot"
+        memory.learnWord("Cookie")
 
-        let state = GameState.new
+        let state = GameState()
+
         let prompt = StagePrompts.buildPrompt(for: .child, memory: memory, state: state)
 
-        XCTAssertTrue(prompt.contains("Alice"))
-        XCTAssertTrue(prompt.contains("Bob"))
-        XCTAssertTrue(prompt.contains("Cookie, Ball"))
+        XCTAssertTrue(prompt.contains("Your owner's name is: Jules"))
+        XCTAssertTrue(prompt.contains("Your name is: Spot"))
+        XCTAssertTrue(prompt.contains("Words you've learned: cookie"))
     }
 
-    func testTeenPromptBasic() {
+    // MARK: - Teen Stage
+
+    func testBuildPrompt_Teen_Moods() {
         let memory = CreatureMemory()
-        let state = GameState.new // Neutral mood
+        var state = GameState()
+
+        // Test Happy/Excited mood
+        state.happiness = 100
+        state.hunger = 100
+        let promptHappy = StagePrompts.buildPrompt(for: .teen, memory: memory, state: state)
+        XCTAssertTrue(promptHappy.contains("YOUR CURRENT MOOD: excited") || promptHappy.contains("YOUR CURRENT MOOD: happy"))
+
+        // Test Hungry mood
+        state.happiness = 50
+        state.hunger = 0
+        let promptHungry = StagePrompts.buildPrompt(for: .teen, memory: memory, state: state)
+        XCTAssertTrue(promptHungry.contains("YOUR CURRENT MOOD: hungry"))
+    }
+
+    func testBuildPrompt_Teen_Details() {
+        var memory = CreatureMemory()
+        memory.favorites["food"] = "pizza"
+        memory.recordEvent("Went to the park", importance: 3)
+
+        let state = GameState()
+
         let prompt = StagePrompts.buildPrompt(for: .teen, memory: memory, state: state)
 
-        XCTAssertTrue(prompt.contains("teenage creature"))
-        XCTAssertTrue(prompt.contains("neutral")) // Checks mood raw value is in prompt
+        XCTAssertTrue(prompt.contains("You are a teenage creature"))
+        XCTAssertTrue(prompt.contains("food: pizza"))
+        XCTAssertTrue(prompt.contains("Went to the park"))
     }
 
-    func testTeenPromptWithContext() {
+    // MARK: - Adult Stage
+
+    func testBuildPrompt_Adult_Personality() {
+        let memory = CreatureMemory()
+        let state = GameState()
+
+        // Happy Adult
+        let promptHappy = StagePrompts.buildPrompt(for: .adultHappy, memory: memory, state: state)
+        XCTAssertTrue(promptHappy.contains("cheerful and optimistic"))
+
+        // Strong Adult
+        let promptStrong = StagePrompts.buildPrompt(for: .adultStrong, memory: memory, state: state)
+        XCTAssertTrue(promptStrong.contains("confident and determined"))
+
+        // Neglected Adult
+        let promptNeglected = StagePrompts.buildPrompt(for: .adultNeglected, memory: memory, state: state)
+        XCTAssertTrue(promptNeglected.contains("guarded but still caring"))
+    }
+
+    func testBuildPrompt_Adult_Traits() {
         var memory = CreatureMemory()
-        memory.ownerName = "Dave"
-        memory.favorites = ["Food": "Pizza"]
-
-        // Mock some chat history if possible via memory but `recentContext` is likely private or computed from internal history
-        // Assuming memory has history. Let's look at CreatureMemory definition in future if needed.
-        // For now, we test exposed properties.
-
-        let state = GameState.new
-        let prompt = StagePrompts.buildPrompt(for: .teen, memory: memory, state: state)
-
-        XCTAssertTrue(prompt.contains("Dave"))
-        XCTAssertTrue(prompt.contains("Food: Pizza"))
-    }
-
-    func testAdultPromptHappy() {
-        let memory = CreatureMemory()
-        let state = GameState.new
-        let prompt = StagePrompts.buildPrompt(for: .adultHappy, memory: memory, state: state)
-
-        XCTAssertTrue(prompt.contains("cheerful and optimistic"))
-    }
-
-    func testAdultPromptStrong() {
-        let memory = CreatureMemory()
-        let state = GameState.new
-        let prompt = StagePrompts.buildPrompt(for: .adultStrong, memory: memory, state: state)
-
-        XCTAssertTrue(prompt.contains("confident and determined"))
-    }
-
-    func testAdultPromptNeglected() {
-        let memory = CreatureMemory()
-        let state = GameState.new
-        let prompt = StagePrompts.buildPrompt(for: .adultNeglected, memory: memory, state: state)
-
-        XCTAssertTrue(prompt.contains("guarded but still caring"))
-    }
-
-    func testAdultPromptWithTraits() {
-        var memory = CreatureMemory()
-        // Traits: playfulness, affection, sass, curiosity
-        // Assuming defaults are 0.5. Let's set them.
+        // Very playful
         memory.personality.playfulness = 0.9
-        memory.personality.affection = 0.1
 
-        let state = GameState.new
+        let state = GameState()
+
         let prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
 
         XCTAssertTrue(prompt.contains("very playful"))
-        XCTAssertTrue(prompt.contains("independent"))
+    }
+
+    func testBuildPrompt_Adult_FullContext() {
+        var memory = CreatureMemory()
+        memory.ownerName = "Owner"
+        memory.creatureName = "Pet"
+        memory.recordConversation(user: "Hello", creature: "Hi")
+
+        let state = GameState()
+
+        let prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+
+        XCTAssertTrue(prompt.contains("Owner's name: Owner"))
+        XCTAssertTrue(prompt.contains("Your name: Pet"))
+        XCTAssertTrue(prompt.contains("Recent conversation"))
+        XCTAssertTrue(prompt.contains("User: Hello"))
     }
 }

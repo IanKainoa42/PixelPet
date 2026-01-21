@@ -105,48 +105,52 @@ class CreatureAI: ObservableObject {
     
     private func babySpontaneousSpeech(state: GameState) -> String {
         if state.hunger < 30 {
-            return ["Hungwy! 😫", "Food? 🥺", "Hungwy hungwy! 😭"].randomElement()!
+            return Phrases.Baby.hungry.randomElement()!
         } else if state.happiness < 30 {
-            return ["Wuv? 🥺", "Mama? 😢", "Peep... 😔"].randomElement()!
+            return Phrases.Baby.sad.randomElement()!
         } else if state.happiness > 70 {
-            return ["Yay! ✨", "Hehe! 🐣", "Wuv! 💕"].randomElement()!
+            return Phrases.Baby.happy.randomElement()!
         }
-        return ["Peep! 🐣", "Oooh! 👀", "Hehe! 😊"].randomElement()!
+        return Phrases.Baby.neutral.randomElement()!
     }
     
     private func childSpontaneousSpeech(state: GameState) -> String {
         if state.hunger < 30 {
-            return ["I'm hungry! Can I have food? 🥺", "My tummy is rumbly! 😫", "Food please? 🍔"].randomElement()!
+            return Phrases.Child.hungry.randomElement()!
         } else if state.happiness < 30 {
-            return ["Play with me? 🥺", "I'm bored... 😔", "Why no play? 😢"].randomElement()!
+            return Phrases.Child.sad.randomElement()!
         } else if state.happiness > 70 {
-            return ["This is fun! 🎉", "I love you! 💕", "Yay yay yay! ✨", "What we do now? 🤔"].randomElement()!
+            return Phrases.Child.happy.randomElement()!
         }
-        return ["Hi hi! 👋", "What's that? 🤔", "Look look! 👀", "Ooh pretty! ✨"].randomElement()!
+        return Phrases.Child.neutral.randomElement()!
     }
     
     private func teenSpontaneousSpeech(state: GameState) -> String {
         if state.hunger < 30 {
-            return ["Ugh, I'm literally starving 🙄", "Can we like, get some food? 😤", "Sooo hungry right now..."].randomElement()!
+            return Phrases.Teen.hungry.randomElement()!
         } else if state.happiness < 30 {
-            return ["This is boring... 😒", "Whatever I guess 🙄", "Can we do something fun? 😔"].randomElement()!
+            return Phrases.Teen.sad.randomElement()!
         } else if state.happiness > 70 {
-            return ["Today's actually pretty good! 😊", "You're like, the best 💕", "This is lowkey awesome ✨"].randomElement()!
+            return Phrases.Teen.happy.randomElement()!
         }
-        return ["Sup 😎", "So anyway... 💭", "Hey! 👋", "What's going on? 🤔"].randomElement()!
+        return Phrases.Teen.neutral.randomElement()!
     }
     
     private func adultSpontaneousSpeech(state: GameState) -> String {
         let name = memoryManager.memory.ownerName ?? "friend"
         
+        let phrase: String
         if state.hunger < 30 {
-            return ["Hey \(name), I could really use a snack! 🍔", "Getting a bit hungry over here!", "Food would be amazing right about now 😋"].randomElement()!
+            phrase = Phrases.Adult.hungry.randomElement()!
         } else if state.happiness < 30 {
-            return ["I miss hanging out with you, \(name) 💙", "Could use some company!", "Feeling a bit lonely... 🥺"].randomElement()!
+            phrase = Phrases.Adult.sad.randomElement()!
         } else if state.happiness > 70 {
-            return ["Life is good! 😊", "Thanks for taking such good care of me, \(name)! 💕", "I'm so lucky to have you ✨", "What a great day! 🌟"].randomElement()!
+            phrase = Phrases.Adult.happy.randomElement()!
+        } else {
+            phrase = Phrases.Adult.neutral.randomElement()!
         }
-        return ["Hey \(name)! 👋", "What's on your mind? 💭", "Nice to see you! 😊", "How's it going? 🙂"].randomElement()!
+
+        return phrase.replacingOccurrences(of: "%@", with: name)
     }
     
     // MARK: - Fallback Responses
@@ -198,5 +202,55 @@ class CreatureAI: ObservableObject {
     
     func clearSpeech() {
         currentSpeech = nil
+    }
+
+    // MARK: - Constants
+
+    private struct Phrases {
+        struct Baby {
+            static let hungry = ["Hungwy! 😫", "Food? 🥺", "Hungwy hungwy! 😭"]
+            static let sad = ["Wuv? 🥺", "Mama? 😢", "Peep... 😔"]
+            static let happy = ["Yay! ✨", "Hehe! 🐣", "Wuv! 💕"]
+            static let neutral = ["Peep! 🐣", "Oooh! 👀", "Hehe! 😊"]
+        }
+
+        struct Child {
+            static let hungry = ["I'm hungry! Can I have food? 🥺", "My tummy is rumbly! 😫", "Food please? 🍔"]
+            static let sad = ["Play with me? 🥺", "I'm bored... 😔", "Why no play? 😢"]
+            static let happy = ["This is fun! 🎉", "I love you! 💕", "Yay yay yay! ✨", "What we do now? 🤔"]
+            static let neutral = ["Hi hi! 👋", "What's that? 🤔", "Look look! 👀", "Ooh pretty! ✨"]
+        }
+
+        struct Teen {
+            static let hungry = ["Ugh, I'm literally starving 🙄", "Can we like, get some food? 😤", "Sooo hungry right now..."]
+            static let sad = ["This is boring... 😒", "Whatever I guess 🙄", "Can we do something fun? 😔"]
+            static let happy = ["Today's actually pretty good! 😊", "You're like, the best 💕", "This is lowkey awesome ✨"]
+            static let neutral = ["Sup 😎", "So anyway... 💭", "Hey! 👋", "What's going on? 🤔"]
+        }
+
+        struct Adult {
+            static let hungry = [
+                "Hey %@, I could really use a snack! 🍔",
+                "Getting a bit hungry over here!",
+                "Food would be amazing right about now 😋"
+            ]
+            static let sad = [
+                "I miss hanging out with you, %@ 💙",
+                "Could use some company!",
+                "Feeling a bit lonely... 🥺"
+            ]
+            static let happy = [
+                "Life is good! 😊",
+                "Thanks for taking such good care of me, %@! 💕",
+                "I'm so lucky to have you ✨",
+                "What a great day! 🌟"
+            ]
+            static let neutral = [
+                "Hey %@! 👋",
+                "What's on your mind? 💭",
+                "Nice to see you! 😊",
+                "How's it going? 🙂"
+            ]
+        }
     }
 }

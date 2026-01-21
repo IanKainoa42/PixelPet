@@ -1,16 +1,32 @@
 import SwiftUI
 
+/// State for CreatureView to enable Equatable conformance
+struct CreatureViewState: Equatable {
+    let speech: String?
+    let stage: EvolutionStage
+    let mood: Mood
+    let isSleeping: Bool
+    let isDead: Bool
+    let isSick: Bool
+}
+
 /// Animated creature display
-struct CreatureView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct CreatureView: View, Equatable {
+    let viewModel: GameViewModel
+    let state: CreatureViewState
+
     @State private var bounceOffset: CGFloat = 0
     @State private var isAnimating = false
     
+    static func == (lhs: CreatureView, rhs: CreatureView) -> Bool {
+        return lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // Chat bubble
-            if let speech = viewModel.creatureAI.currentSpeech {
-                ChatBubbleView(text: speech, stage: viewModel.state.stage)
+            if let speech = state.speech {
+                ChatBubbleView(text: speech, stage: state.stage)
                     .transition(.scale.combined(with: .opacity))
                     .onTapGesture {
                         viewModel.creatureAI.clearSpeech()
@@ -20,21 +36,21 @@ struct CreatureView: View {
             // Creature sprite
             ZStack {
                 // Creature
-                Text(viewModel.state.stage.sprite)
+                Text(state.stage.sprite)
                     .font(.system(size: 80))
                     .offset(y: bounceOffset)
-                    .modifier(CreatureStateModifier(state: viewModel.state))
+                    .modifier(CreatureStateModifier(isDead: state.isDead, isSick: state.isSick))
                 
                 // Mood indicator (small, to the side)
-                if !viewModel.state.isSleeping {
-                    Text(viewModel.currentMood.emoji)
+                if !state.isSleeping {
+                    Text(state.mood.emoji)
                         .font(.system(size: 20))
                         .offset(x: 50, y: -30)
                         .opacity(0.8)
                 }
                 
                 // Sleep zzz's
-                if viewModel.state.isSleeping {
+                if state.isSleeping {
                     FloatingZZZ()
                         .offset(x: 40, y: -40)
                 }
@@ -52,8 +68,8 @@ struct CreatureView: View {
                     )
                 )
                 .frame(width: 80, height: 20)
-                .scaleEffect(x: viewModel.state.isSleeping ? 0.8 : (1 - bounceOffset / 100))
-                .opacity(viewModel.state.isSleeping ? 0.2 : 0.3)
+                .scaleEffect(x: state.isSleeping ? 0.8 : (1 - bounceOffset / 100))
+                .opacity(state.isSleeping ? 0.2 : 0.3)
         }
         .onAppear {
             startBouncing()
@@ -64,7 +80,7 @@ struct CreatureView: View {
     }
     
     private func startBouncing() {
-        guard !viewModel.state.isSleeping && !viewModel.state.isDead else { return }
+        guard !state.isSleeping && !state.isDead else { return }
         
         withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
             bounceOffset = -10
@@ -73,9 +89,9 @@ struct CreatureView: View {
     
     private func handleTap() {
         // Show chat or make creature speak
-        if viewModel.state.stage.canTalk {
+        if state.stage.canTalk {
             viewModel.showingChat = true
-        } else if viewModel.state.stage == .egg {
+        } else if state.stage == .egg {
             // Egg wiggles
             withAnimation(.easeInOut(duration: 0.1).repeatCount(5, autoreverses: true)) {
                 bounceOffset = -5
@@ -87,15 +103,16 @@ struct CreatureView: View {
 // MARK: - Creature State Modifier
 
 struct CreatureStateModifier: ViewModifier {
-    let state: GameState
+    let isDead: Bool
+    let isSick: Bool
     
     func body(content: Content) -> some View {
         content
-            .grayscale(state.isDead ? 1 : 0)
-            .opacity(state.isDead ? 0.5 : 1)
-            .rotationEffect(.degrees(state.isDead ? 90 : 0))
-            .saturation(state.isSick ? 0.5 : 1)
-            .modifier(SickWobbleModifier(isSick: state.isSick))
+            .grayscale(isDead ? 1 : 0)
+            .opacity(isDead ? 0.5 : 1)
+            .rotationEffect(.degrees(isDead ? 90 : 0))
+            .saturation(isSick ? 0.5 : 1)
+            .modifier(SickWobbleModifier(isSick: isSick))
     }
 }
 
@@ -149,7 +166,16 @@ struct FloatingZZZ: View {
 #Preview {
     ZStack {
         AppTheme.Colors.lcdBackground
-        CreatureView()
-            .environmentObject(GameViewModel())
+        CreatureView(
+            viewModel: GameViewModel(),
+            state: CreatureViewState(
+                speech: "Hello!",
+                stage: .baby,
+                mood: .happy,
+                isSleeping: false,
+                isDead: false,
+                isSick: false
+            )
+        )
     }
 }
