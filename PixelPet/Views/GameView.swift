@@ -80,9 +80,19 @@ struct GameView: View {
                 .padding(.horizontal, 16)
 
             // Control panel
-            ControlsView()
-                .padding(.vertical, 16)
-                .padding(.horizontal, 12)
+            ControlsView(
+                viewModel: viewModel,
+                state: ControlsViewState(
+                    isSleeping: viewModel.state.isSleeping,
+                    feedCooldown: viewModel.feedCooldown,
+                    playCooldown: viewModel.playCooldown,
+                    cleanCooldown: viewModel.cleanCooldown,
+                    trainingCooldown: viewModel.trainingCooldown
+                )
+            )
+            .equatable()
+            .padding(.vertical, 16)
+            .padding(.horizontal, 12)
         }
         .background(
             RoundedRectangle(cornerRadius: 24)
@@ -139,8 +149,19 @@ struct GameView: View {
                 Spacer(minLength: 8)
 
                 // Creature - centered and prominent
-                CreatureView()
-                    .frame(height: 110)
+                CreatureView(
+                    viewModel: viewModel,
+                    state: CreatureViewState(
+                        speech: viewModel.creatureAI.currentSpeech,
+                        stage: viewModel.state.stage,
+                        mood: viewModel.currentMood,
+                        isSleeping: viewModel.state.isSleeping,
+                        isDead: viewModel.state.isDead,
+                        isSick: viewModel.state.isSick
+                    )
+                )
+                .equatable()
+                .frame(height: 110)
 
                 Spacer(minLength: 8)
 

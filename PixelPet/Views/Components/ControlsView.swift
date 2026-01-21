@@ -1,8 +1,22 @@
 import SwiftUI
 
+/// State for ControlsView to enable Equatable conformance
+struct ControlsViewState: Equatable {
+    let isSleeping: Bool
+    let feedCooldown: Date
+    let playCooldown: Date
+    let cleanCooldown: Date
+    let trainingCooldown: Date
+}
+
 /// Control buttons matching the wireframe layout
-struct ControlsView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct ControlsView: View, Equatable {
+    let viewModel: GameViewModel
+    let state: ControlsViewState
+
+    static func == (lhs: ControlsView, rhs: ControlsView) -> Bool {
+        return lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -20,36 +34,36 @@ struct ControlsView: View {
                     iconType: .feed,
                     label: "FEED",
                     action: { viewModel.feed() },
-                    cooldownEnd: viewModel.feedCooldown,
+                    cooldownEnd: state.feedCooldown,
                     cooldownDuration: AppTheme.Cooldowns.feed
                 )
                 SquareButton(
                     iconType: .play,
                     label: "PLAY",
                     action: { viewModel.play() },
-                    cooldownEnd: viewModel.playCooldown,
+                    cooldownEnd: state.playCooldown,
                     cooldownDuration: AppTheme.Cooldowns.play
                 )
                 DiamondButton(
                     iconType: .clean,
                     label: "CLEAN",
                     action: { viewModel.clean() },
-                    cooldownEnd: viewModel.cleanCooldown,
+                    cooldownEnd: state.cleanCooldown,
                     cooldownDuration: AppTheme.Cooldowns.clean
                 )
                 TriangleButton(
                     iconType: .train,
                     label: "TRAIN",
                     action: { viewModel.train() },
-                    cooldownEnd: viewModel.trainingCooldown,
+                    cooldownEnd: state.trainingCooldown,
                     cooldownDuration: AppTheme.Cooldowns.training
                 )
             }
 
             // Special button: Sleep
             SpecialButton(
-                iconType: viewModel.state.isSleeping ? .wake : .sleep,
-                label: viewModel.state.isSleeping ? "WAKE" : "SLEEP",
+                iconType: state.isSleeping ? .wake : .sleep,
+                label: state.isSleeping ? "WAKE" : "SLEEP",
                 action: { viewModel.toggleSleep() }
             )
         }
@@ -297,9 +311,18 @@ struct BounceButtonStyle: ButtonStyle {
 }
 
 #Preview {
-    ZStack {
+    let vm = GameViewModel()
+    return ZStack {
         AppTheme.Colors.deviceBackground
-        ControlsView()
-            .environmentObject(GameViewModel())
+        ControlsView(
+            viewModel: vm,
+            state: ControlsViewState(
+                isSleeping: false,
+                feedCooldown: .distantPast,
+                playCooldown: .distantPast,
+                cleanCooldown: .distantPast,
+                trainingCooldown: .distantPast
+            )
+        )
     }
 }

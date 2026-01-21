@@ -25,7 +25,6 @@ final class PersistenceManagerTests: XCTestCase {
         var state = GameState.new
         state.happiness = 99
         state.hunger = 11
-        state.name = "TestPet"
 
         // Act
         await persistence.saveGameState(state)
@@ -35,7 +34,6 @@ final class PersistenceManagerTests: XCTestCase {
         XCTAssertNotNil(loadedState)
         XCTAssertEqual(loadedState?.happiness, 99)
         XCTAssertEqual(loadedState?.hunger, 11)
-        XCTAssertEqual(loadedState?.name, "TestPet")
     }
 
     func testLoadGameState_WhenEmpty_ReturnsNil() async {
@@ -63,11 +61,11 @@ final class PersistenceManagerTests: XCTestCase {
 
     func testSaveAndLoadCreatureMemory() async {
         // Arrange
-        let memory = CreatureMemory(
-            interactions: 5,
-            favoriteFood: "Apple",
-            learnedWords: ["Hello", "World"]
-        )
+        var memory = CreatureMemory()
+        memory.ownerName = "Jules"
+        memory.setFavorite("Apple", category: "food")
+        memory.learnWord("Hello")
+        memory.learnWord("World")
 
         // Act
         await persistence.saveCreatureMemory(memory)
@@ -75,14 +73,17 @@ final class PersistenceManagerTests: XCTestCase {
 
         // Assert
         XCTAssertNotNil(loadedMemory)
-        XCTAssertEqual(loadedMemory?.interactions, 5)
-        XCTAssertEqual(loadedMemory?.favoriteFood, "Apple")
-        XCTAssertEqual(loadedMemory?.learnedWords, ["Hello", "World"])
+        XCTAssertEqual(loadedMemory?.ownerName, "Jules")
+        XCTAssertEqual(loadedMemory?.favorites["food"], "Apple")
+        // learnedWords are lowercased by learnWord
+        XCTAssertTrue(loadedMemory?.learnedWords.contains("hello") ?? false)
+        XCTAssertTrue(loadedMemory?.learnedWords.contains("world") ?? false)
     }
 
     func testDeleteCreatureMemory() async {
         // Arrange
-        let memory = CreatureMemory(interactions: 1)
+        var memory = CreatureMemory()
+        memory.recordEvent("Test event")
         await persistence.saveCreatureMemory(memory)
 
         // Act
