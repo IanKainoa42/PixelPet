@@ -115,42 +115,63 @@ final class CreatureAITests: XCTestCase {
 
     func testSpontaneousSpeech_Egg() {
         state.stage = .egg
-        let speech = creatureAI.spontaneousSpeech(for: state)
+        // Even with forced roll, eggs don't speak
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
         XCTAssertNil(speech)
     }
 
     func testSpontaneousSpeech_Sleeping() {
         state.stage = .baby
         state.isSleeping = true
-        let speech = creatureAI.spontaneousSpeech(for: state)
+        // Even with forced roll, sleeping creatures don't speak
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
         XCTAssertNil(speech)
     }
 
-    // Since spontaneous speech has a random factor (30% chance), we might need to loop or force it if possible.
-    // But the code `Double.random(in: 0...1) < 0.3` is hardcoded.
-    // For unit tests, we can't easily control `Double.random` without dependency injection for RNG.
-    // However, we can call it multiple times until we get a result, or just accept that sometimes it returns nil.
-    // A better approach is to mock the RNG or just test the logic inside the private methods if we could access them.
-    // Since we can't easily access private methods, we will try calling it enough times to hit the probability, or inspect the code.
-    // Actually, `spontaneousSpeech` is deterministic given the random check passes.
+    func testSpontaneousSpeech_NoTrigger() {
+        state.stage = .baby
+        // Roll above 0.3 should return nil
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.5)
+        XCTAssertNil(speech)
+    }
 
     func testSpontaneousSpeech_Baby_Hungry() {
         state.stage = .baby
         state.hunger = 0 // Very hungry
         state.happiness = 50
 
-        // Try to trigger speech
-        var speech: String?
-        for _ in 0..<20 {
-            if let s = creatureAI.spontaneousSpeech(for: state) {
-                speech = s
-                break
-            }
-        }
+        // Force speech with roll 0.0
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
 
-        // If we got speech, it should be about hunger
+        XCTAssertNotNil(speech)
         if let speech = speech {
-            XCTAssertTrue(speech.contains("Hungwy") || speech.contains("Food"))
+            XCTAssertTrue(speech.contains("Hungwy") || speech.contains("Food"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Baby_Sad() {
+        state.stage = .baby
+        state.hunger = 50
+        state.happiness = 0 // Very sad
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("Wuv") || speech.contains("Mama") || speech.contains("Peep"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Baby_Happy() {
+        state.stage = .baby
+        state.hunger = 50
+        state.happiness = 100 // Very happy
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("Yay") || speech.contains("Hehe") || speech.contains("Wuv"), "Speech was: \(speech)")
         }
     }
 
@@ -159,17 +180,23 @@ final class CreatureAITests: XCTestCase {
         state.hunger = 100 // Not hungry
         state.happiness = 0 // Very bored/unhappy
 
-        var speech: String?
-        for _ in 0..<20 {
-            if let s = creatureAI.spontaneousSpeech(for: state) {
-                speech = s
-                break
-            }
-        }
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
 
+        XCTAssertNotNil(speech)
         if let speech = speech {
-            XCTAssertTrue(speech.contains("boring") || speech.contains("Whatever") || speech.contains("fun"))
+            XCTAssertTrue(speech.contains("boring") || speech.contains("Whatever") || speech.contains("fun"), "Speech was: \(speech)")
         }
+    }
+
+    func testSpontaneousSpeech_Adult_Named() {
+        state.stage = .adult
+        state.hunger = 100
+        state.happiness = 50
+        creatureAI.memoryManager.setOwnerName("Jules")
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+        XCTAssertNotNil(speech)
+        // Adult neutral phrases *might* contain name, but not always.
     }
 }
 

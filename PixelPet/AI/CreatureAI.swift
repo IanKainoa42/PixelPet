@@ -74,7 +74,10 @@ class CreatureAI: ObservableObject {
     // MARK: - Spontaneous Speech
     
     /// Generate spontaneous speech based on current state (when bored, hungry, etc.)
-    func spontaneousSpeech(for state: GameState) -> String? {
+    /// - Parameters:
+    ///   - state: The current game state
+    ///   - randomRoll: Optional deterministic value 0-1 for testing. If nil, uses random.
+    func spontaneousSpeech(for state: GameState, randomRoll: Double? = nil) -> String? {
         let stage = state.stage
         
         // Eggs don't talk
@@ -83,8 +86,9 @@ class CreatureAI: ObservableObject {
         // Don't speak while sleeping
         guard !state.isSleeping else { return nil }
         
-        // Random chance to speak
-        guard Double.random(in: 0...1) < 0.3 else { return nil }
+        // Random chance to speak (30% chance)
+        let roll = randomRoll ?? Double.random(in: 0...1)
+        guard roll < 0.3 else { return nil }
         
         let response: String
         
