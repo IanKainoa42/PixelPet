@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A pixelated cooldown overlay that shows remaining time with an animated circular progress
-// PERF: Uses TimelineView for smoother animation and less overhead
+// Note: Uses TimelineView for smoother animation and less overhead
 struct CooldownOverlayView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
@@ -30,7 +30,7 @@ struct CooldownOverlayView: View {
                                 style: StrokeStyle(lineWidth: 3, lineCap: .butt, dash: [4, 2])
                             )
                             .rotationEffect(.degrees(-90))
-                            // Note: .animation modifier on the shape is removed because TimelineView drives the update smoothly
+                        // Note: .animation modifier on the shape is removed because TimelineView drives the update smoothly
 
                         // Timer icon
                         PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
@@ -81,7 +81,7 @@ struct CooldownOverlayRectView: View {
                             Spacer()
                             let progress = min(1, remaining / duration)
 
-                            // PERF: Use Canvas instead of HStack/ForEach for high-frequency updates
+                            // Note: Using Canvas instead of HStack/ForEach for high-frequency updates
                             Canvas { context, size in
                                 let segmentCount = 5
                                 let spacing: CGFloat = 2.0

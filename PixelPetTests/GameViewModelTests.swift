@@ -175,4 +175,65 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.needsSickIndicator)
     }
 
+    // MARK: - Offline Processing Tests
+
+    func testProcessOfflineTime_ShortDuration_NoDecay() {
+        // Arrange
+        // Simulate just updated
+        viewModel.state.lastUpdate = Date()
+        viewModel.state.hunger = 100
+
+        // Act
+        // Move clock forward by 5 seconds (just below 10s threshold)
+        viewModel.state.lastUpdate = Date().addingTimeInterval(-5)
+
+        viewModel.processOfflineTime()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.hunger, 100)
+    }
+
+    func testProcessOfflineTime_LongDuration_Decays() {
+        // Arrange
+        viewModel.state.hunger = 100
+        viewModel.state.happiness = 100
+        // 200 ticks * 5s = 1000s ago
+        viewModel.state.lastUpdate = Date().addingTimeInterval(-1000)
+
+        // Act
+        viewModel.processOfflineTime()
+
+        // Assert
+        // Logic: min(200, 100) = 100 iterations.
+        // Each iteration: hunger -= decayHunger(5) * 0.3 = 1.5
+        // Total hunger lost = 100 * 1.5 = 150.
+        // Hunger = max(0, 100 - 150) = 0.
+        XCTAssertEqual(viewModel.state.hunger, 0)
+
+        // Happiness check:
+        // decayHappiness(3) * 0.3 = 0.9.
+        // Total happiness lost = 100 * 0.9 = 90.
+        // Happiness = 100 - 90 = 10.
+        XCTAssertEqual(viewModel.state.happiness, 10, accuracy: 0.1)
+    }
+
+    func testProcessOfflineTime_CapsAt100Loops() {
+        // Arrange
+        viewModel.state.hunger = 100
+        viewModel.state.hygiene = 100
+        // Huge time passed: 10,000 seconds (2000 ticks)
+        viewModel.state.lastUpdate = Date().addingTimeInterval(-10000)
+
+        // Act
+        viewModel.processOfflineTime()
+
+        // Assert
+        // Should process max 100 loops.
+        // Hygiene starts at 100. Decay is 2 * 0.3 = 0.6 per tick.
+        // 100 loops * 0.6 = 60 lost.
+        // Hygiene should be 100 - 60 = 40.
+        // If it processed more loops, hygiene would be lower.
+        XCTAssertEqual(viewModel.state.hygiene, 40, accuracy: 0.1)
+    }
+
 }
