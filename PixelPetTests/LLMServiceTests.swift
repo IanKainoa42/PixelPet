@@ -113,4 +113,50 @@ final class LLMServiceTests: XCTestCase {
         // Assert
         XCTAssertFalse(isAvailable)
     }
+
+    func testGenerate_MissingFields() async {
+        // Arrange: valid JSON but missing structure
+        let jsonString = """
+        {
+            "choices": []
+        }
+        """
+        mockSession.nextData = jsonString.data(using: .utf8)
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 200,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .parseError = error {
+                // Success
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
+
+    func testGenerate_MalformedJSON() async {
+        // Arrange: Invalid JSON
+        mockSession.nextData = "Invalid JSON".data(using: .utf8)
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 200,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch {
+            // Should throw some error (likely JSONSerialization error)
+            // We just verify it throws
+        }
+    }
 }
