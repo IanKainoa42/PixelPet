@@ -1,15 +1,22 @@
 import SwiftUI
 
+struct StatsBarViewState: Equatable {
+    let lives: Int
+    let energy: Int
+    let training: Int
+    let health: Int
+}
+
 /// Top stats bar showing lives, energy, and HP with pixelated monochrome style
-struct StatsBarView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct StatsBarView: View, Equatable {
+    let state: StatsBarViewState
     
     var body: some View {
         HStack(spacing: 8) {
             // Lives
             StatItem(
                 iconType: .health,
-                value: "\(viewModel.state.lives)"
+                value: "\(state.lives)"
             )
             
             Spacer()
@@ -17,7 +24,7 @@ struct StatsBarView: View {
             // Energy (Sleep meter)
             StatItem(
                 label: "ZZ",
-                value: "\(Int(viewModel.state.energy))"
+                value: "\(state.energy)"
             )
             
             Spacer()
@@ -25,7 +32,7 @@ struct StatsBarView: View {
             // Training
             StatItem(
                 label: "TR",
-                value: "\(Int(viewModel.state.training))"
+                value: "\(state.training)"
             )
             
             Spacer()
@@ -33,7 +40,7 @@ struct StatsBarView: View {
             // Health
             StatItem(
                 label: "HP",
-                value: "\(Int(viewModel.state.health))"
+                value: "\(state.health)"
             )
         }
         .padding(.horizontal, 4)
@@ -78,8 +85,7 @@ struct StatItem: View {
 #Preview {
     ZStack {
         AppTheme.Colors.lcdBackground
-        StatsBarView()
-            .environmentObject(GameViewModel())
+        StatsBarView(state: StatsBarViewState(lives: 3, energy: 80, training: 20, health: 90))
             .padding()
     }
 }
