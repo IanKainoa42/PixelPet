@@ -143,6 +143,9 @@ class GameViewModel: ObservableObject {
         if let speech = speech {
             showFeedback(iconType: nil, text: speech)
         }
+
+        // Apply batched updates
+        state = tempState
     }
     
     private func applyDecay(to state: inout GameState, multiplier: Double) {

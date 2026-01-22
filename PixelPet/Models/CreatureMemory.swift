@@ -49,6 +49,9 @@ struct CreatureMemory: Codable, Equatable {
         
         // Keep only most important 20 events
         if importantEvents.count > 20 {
+            // PERF: Sorting the entire array is O(N log N). Since we only need the top 20,
+            // we could use a min-heap or simply partition. However, for N=20, sort is fine,
+            // but let's mark it as a potential optimization if history grows.
             importantEvents.sort { $0.importance > $1.importance }
             importantEvents = Array(importantEvents.prefix(20))
         }
