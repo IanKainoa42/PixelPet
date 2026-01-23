@@ -131,7 +131,13 @@ struct GameView: View {
                 // Top bar: Stats on left, Status indicators on right
                 HStack(alignment: .center) {
                     // Stats bar (lives, health)
-                    StatsBarView()
+                    StatsBarView(state: StatsBarViewState(
+                        lives: viewModel.state.lives,
+                        energy: Int(viewModel.state.energy),
+                        training: Int(viewModel.state.training),
+                        health: Int(viewModel.state.health)
+                    ))
+                    .equatable()
 
                     Spacer()
 
