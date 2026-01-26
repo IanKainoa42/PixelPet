@@ -4,6 +4,7 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
+| 2026-01-26 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs using `security_check.py`. |
 | 2026-01-21 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
 | 2026-01-20 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
 | 2026-01-19 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
@@ -29,7 +30,7 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 
 ## Security Sweep
 
-**Tool(s) used:** Manual Code Review, Grep, Static Analysis
+**Tool(s) used:** `security_check.py`, Manual Code Review, Grep, Static Analysis
 
 ### Findings
 
