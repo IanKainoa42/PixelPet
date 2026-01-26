@@ -1,0 +1,118 @@
+import XCTest
+@testable import PixelPet
+
+final class ViewStateTests: XCTestCase {
+
+    // MARK: - ControlsViewState Tests
+
+    func testControlsViewState_Equality() {
+        let date1 = Date(timeIntervalSince1970: 1000)
+        let date2 = Date(timeIntervalSince1970: 2000)
+
+        let state1 = ControlsViewState(
+            isSleeping: false,
+            feedCooldown: date1,
+            playCooldown: date1,
+            cleanCooldown: date1,
+            trainingCooldown: date1
+        )
+
+        // Identical
+        let state2 = ControlsViewState(
+            isSleeping: false,
+            feedCooldown: date1,
+            playCooldown: date1,
+            cleanCooldown: date1,
+            trainingCooldown: date1
+        )
+        XCTAssertEqual(state1, state2)
+
+        // Different isSleeping
+        let state3 = ControlsViewState(
+            isSleeping: true,
+            feedCooldown: date1,
+            playCooldown: date1,
+            cleanCooldown: date1,
+            trainingCooldown: date1
+        )
+        XCTAssertNotEqual(state1, state3)
+
+        // Different cooldown
+        let state4 = ControlsViewState(
+            isSleeping: false,
+            feedCooldown: date2,
+            playCooldown: date1,
+            cleanCooldown: date1,
+            trainingCooldown: date1
+        )
+        XCTAssertNotEqual(state1, state4)
+    }
+
+    // MARK: - CreatureViewState Tests
+
+    func testCreatureViewState_Equality() {
+        let state1 = CreatureViewState(
+            speech: "Hello",
+            stage: .baby,
+            mood: .happy,
+            isSleeping: false,
+            isDead: false,
+            isSick: false
+        )
+
+        // Identical
+        let state2 = CreatureViewState(
+            speech: "Hello",
+            stage: .baby,
+            mood: .happy,
+            isSleeping: false,
+            isDead: false,
+            isSick: false
+        )
+        XCTAssertEqual(state1, state2)
+
+        // Different speech
+        let state3 = CreatureViewState(
+            speech: "Hi",
+            stage: .baby,
+            mood: .happy,
+            isSleeping: false,
+            isDead: false,
+            isSick: false
+        )
+        XCTAssertNotEqual(state1, state3)
+
+        // Different stage
+        let state4 = CreatureViewState(
+            speech: "Hello",
+            stage: .child,
+            mood: .happy,
+            isSleeping: false,
+            isDead: false,
+            isSick: false
+        )
+        XCTAssertNotEqual(state1, state4)
+
+        // Different mood
+        let state5 = CreatureViewState(
+            speech: "Hello",
+            stage: .baby,
+            mood: .sad,
+            isSleeping: false,
+            isDead: false,
+            isSick: false
+        )
+        XCTAssertNotEqual(state1, state5)
+
+        // Different flags
+        let state6 = CreatureViewState(
+            speech: "Hello",
+            stage: .baby,
+            mood: .happy,
+            isSleeping: true,
+            isDead: false,
+            isSick: false
+        )
+        XCTAssertNotEqual(state1, state6)
+    }
+}
