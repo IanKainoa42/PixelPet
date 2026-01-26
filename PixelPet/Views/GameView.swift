@@ -227,8 +227,12 @@ struct GameView: View {
                     .transition(.scale.combined(with: .opacity))
             } else if !viewModel.showingChat && viewModel.state.stage != .egg {
                 // Quick chat suggestions
-                QuickChatBubblesView()
-                    .transition(.opacity)
+                QuickChatBubblesView(
+                    viewModel: viewModel,
+                    state: QuickChatBubblesViewState(stage: viewModel.state.stage)
+                )
+                .equatable()
+                .transition(.opacity)
             }
         }
         .animation(
@@ -288,11 +292,20 @@ struct GameView: View {
 
 // MARK: - Quick Chat Bubbles
 
-struct QuickChatBubblesView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct QuickChatBubblesViewState: Equatable {
+    let stage: EvolutionStage
+}
+
+struct QuickChatBubblesView: View, Equatable {
+    let viewModel: GameViewModel
+    let state: QuickChatBubblesViewState
+
+    static func == (lhs: QuickChatBubblesView, rhs: QuickChatBubblesView) -> Bool {
+        return lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
+    }
 
     private var phrases: [String] {
-        switch viewModel.state.stage {
+        switch state.stage {
         case .egg: return []
         case .baby: return ["Hi!", "Love!", "Play?"]
         case .child: return ["Hello!", "Play?", "Love you!"]
