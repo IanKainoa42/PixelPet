@@ -227,8 +227,12 @@ struct GameView: View {
                     .transition(.scale.combined(with: .opacity))
             } else if !viewModel.showingChat && viewModel.state.stage != .egg {
                 // Quick chat suggestions
-                QuickChatBubblesView()
-                    .transition(.opacity)
+                QuickChatBubblesView(
+                    state: QuickChatBubblesViewState(stage: viewModel.state.stage),
+                    onChat: viewModel.sendChat
+                )
+                .equatable()
+                .transition(.opacity)
             }
         }
         .animation(
@@ -288,11 +292,22 @@ struct GameView: View {
 
 // MARK: - Quick Chat Bubbles
 
-struct QuickChatBubblesView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct QuickChatBubblesViewState: Equatable {
+    let stage: EvolutionStage
+}
+
+struct QuickChatBubblesView: View, Equatable {
+    let state: QuickChatBubblesViewState
+    let onChat: (String) -> Void
+
+    static func == (lhs: QuickChatBubblesView, rhs: QuickChatBubblesView) -> Bool {
+        // Functions are not equatable, so we ignore them for equality check
+        // This is safe because the action usually comes from the same ViewModel instance
+        return lhs.state == rhs.state
+    }
 
     private var phrases: [String] {
-        switch viewModel.state.stage {
+        switch state.stage {
         case .egg: return []
         case .baby: return ["Hi!", "Love!", "Play?"]
         case .child: return ["Hello!", "Play?", "Love you!"]
@@ -303,7 +318,7 @@ struct QuickChatBubblesView: View {
     var body: some View {
         HStack(spacing: 8) {
             ForEach(phrases, id: \.self) { phrase in
-                Button(action: { viewModel.sendChat(phrase) }) {
+                Button(action: { onChat(phrase) }) {
                     Text(phrase)
                         .font(.system(size: 9, weight: .medium, design: .monospaced))
                         .foregroundColor(AppTheme.Colors.lcdDark)
