@@ -50,7 +50,7 @@ struct CreatureMemory: Codable, Equatable {
         // Keep only most important 20 events
         if importantEvents.count > 20 {
             importantEvents.sort { $0.importance > $1.importance }
-            importantEvents = Array(importantEvents.prefix(20))
+            importantEvents.removeSubrange(20...)
         }
     }
     
