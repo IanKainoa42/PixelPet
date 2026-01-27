@@ -87,7 +87,8 @@ struct GameView: View {
                     feedCooldown: viewModel.feedCooldown,
                     playCooldown: viewModel.playCooldown,
                     cleanCooldown: viewModel.cleanCooldown,
-                    trainingCooldown: viewModel.trainingCooldown
+                    trainingCooldown: viewModel.trainingCooldown,
+                    disciplineCooldown: viewModel.disciplineCooldown
                 )
             )
             .equatable()

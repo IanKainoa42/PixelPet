@@ -7,6 +7,7 @@ struct ControlsViewState: Equatable {
     let playCooldown: Date
     let cleanCooldown: Date
     let trainingCooldown: Date
+    let disciplineCooldown: Date
 }
 
 /// Control buttons matching the wireframe layout
@@ -28,7 +29,7 @@ struct ControlsView: View, Equatable {
                 OvalButton(iconType: .info, action: { viewModel.showingStats = true })
             }
 
-            // Bottom row: Feed, Play, Clean, Train
+            // Bottom row: Feed, Play, Clean, Train, Discipline
             HStack(spacing: 12) {
                 TriangleButton(
                     iconType: .feed,
@@ -57,6 +58,13 @@ struct ControlsView: View, Equatable {
                     action: { viewModel.train() },
                     cooldownEnd: state.trainingCooldown,
                     cooldownDuration: AppTheme.Cooldowns.training
+                )
+                SquareButton(
+                    iconType: .train,
+                    label: "DISCIPLINE",
+                    action: { viewModel.discipline() },
+                    cooldownEnd: state.disciplineCooldown,
+                    cooldownDuration: AppTheme.Cooldowns.discipline
                 )
             }
 
@@ -321,7 +329,8 @@ struct BounceButtonStyle: ButtonStyle {
                 feedCooldown: .distantPast,
                 playCooldown: .distantPast,
                 cleanCooldown: .distantPast,
-                trainingCooldown: .distantPast
+                trainingCooldown: .distantPast,
+                disciplineCooldown: .distantPast
             )
         )
     }
