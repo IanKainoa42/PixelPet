@@ -11,6 +11,24 @@ struct ProgressBarView: View, Equatable {
         self.value = value
         self.segments = segments
     }
+
+    static func == (lhs: ProgressBarView, rhs: ProgressBarView) -> Bool {
+        guard lhs.iconType == rhs.iconType, lhs.segments == rhs.segments else { return false }
+        return lhs.filledSegmentCount == rhs.filledSegmentCount
+    }
+
+    private var filledSegmentCount: Int {
+        var count = 0
+        for index in 0..<segments {
+            let threshold = Double(index + 1) / Double(segments) * 100
+            if value >= threshold {
+                count += 1
+            } else {
+                break
+            }
+        }
+        return count
+    }
     
     static func == (lhs: ProgressBarView, rhs: ProgressBarView) -> Bool {
         guard lhs.iconType == rhs.iconType && lhs.segments == rhs.segments else {

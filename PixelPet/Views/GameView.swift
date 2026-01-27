@@ -217,11 +217,15 @@ struct GameView: View {
         VStack(spacing: 6) {
             HStack(spacing: 16) {
                 ProgressBarView(iconType: .hunger, value: viewModel.state.hunger)
+                    .equatable()
                 ProgressBarView(iconType: .clean, value: viewModel.state.hygiene)
+                    .equatable()
             }
             HStack(spacing: 16) {
                 ProgressBarView(iconType: .sleep, value: viewModel.state.energy)
+                    .equatable()
                 ProgressBarView(iconType: .train, value: viewModel.state.training)
+                    .equatable()
             }
         }
     }
