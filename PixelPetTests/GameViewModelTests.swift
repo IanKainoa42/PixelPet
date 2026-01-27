@@ -236,4 +236,97 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.state.hygiene, 40, accuracy: 0.1)
     }
 
+    // MARK: - Training Tests
+
+    func testTrain_Success() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.state.training = 0
+        viewModel.state.energy = 50
+        viewModel.state.happiness = 50
+
+        // Act
+        viewModel.train()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.training, 15)
+        XCTAssertEqual(viewModel.state.energy, 30) // 50 - 20
+        XCTAssertEqual(viewModel.state.happiness, 55) // 50 + 5
+        XCTAssertGreaterThan(viewModel.trainingCooldown, Date())
+        XCTAssertEqual(viewModel.actionFeedback?.iconType, .train)
+    }
+
+    func testTrain_WhenTooTired_Fails() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.state.training = 0
+        viewModel.state.energy = 10 // Less than 20
+
+        // Act
+        viewModel.train()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.training, 0)
+    }
+
+    // MARK: - Discipline Tests
+
+    func testDiscipline_Success() {
+        // Arrange
+        viewModel.state.stage = .child // Baby cannot be disciplined
+        viewModel.state.discipline = 0
+        viewModel.state.happiness = 50
+
+        // Act
+        viewModel.discipline()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.discipline, 10)
+        XCTAssertEqual(viewModel.state.happiness, 45) // 50 - 5
+        XCTAssertGreaterThan(viewModel.disciplineCooldown, Date())
+    }
+
+    func testDiscipline_WhenBaby_Fails() {
+        // Arrange
+        viewModel.state.stage = .baby
+        viewModel.state.discipline = 0
+
+        // Act
+        viewModel.discipline()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.discipline, 0)
+    }
+
+    // MARK: - Medicine Tests
+
+    func testGiveMedicine_WhenSick_Success() {
+        // Arrange
+        viewModel.state.isSick = true
+        viewModel.state.health = 50
+
+        // Act
+        viewModel.giveMedicine()
+
+        // Assert
+        XCTAssertFalse(viewModel.state.isSick)
+        XCTAssertEqual(viewModel.state.health, 80) // 50 + 30
+        XCTAssertEqual(viewModel.actionFeedback?.iconType, .sick)
+    }
+
+    func testGiveMedicine_WhenNotSick_Fails() {
+        // Arrange
+        viewModel.state.isSick = false
+        viewModel.state.health = 50
+
+        // Act
+        viewModel.giveMedicine()
+
+        // Assert
+        XCTAssertFalse(viewModel.state.isSick)
+        XCTAssertEqual(viewModel.state.health, 50)
+        XCTAssertEqual(viewModel.actionFeedback?.iconType, .sick)
+        XCTAssertEqual(viewModel.actionFeedback?.text, "Not sick!")
+    }
+
 }
