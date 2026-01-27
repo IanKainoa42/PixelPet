@@ -115,7 +115,7 @@ class GameViewModel: ObservableObject {
     func tick() {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
-        // Note: Batch state updates to avoid excessive objectWillChange triggers
+        // PERF: Batch state updates to avoid excessive objectWillChange triggers
         var tempState = state
 
         // Update entropy for stable mood rendering until next tick
@@ -141,7 +141,7 @@ class GameViewModel: ObservableObject {
         state = tempState
 
         // Spontaneous speech
-        let speech = creatureAI.spontaneousSpeech(for: tempState)
+        let speech = creatureAI.spontaneousSpeech(for: state)
 
         if let speech = speech {
             showFeedback(iconType: nil, text: speech)
