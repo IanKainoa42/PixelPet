@@ -1,90 +1,120 @@
 import os
 import sys
 
-def check_security(root_dir):
-    secrets = ['API_KEY', 'PASSWORD', 'SECRET']
+def check_dependencies(root_dir):
+    print("Checking for dependencies...")
+    forbidden_files = ['package.json', 'yarn.lock', 'Podfile', 'Cartfile', 'Package.swift', 'requirements.txt']
+    found_issues = []
 
-    insecure_url_marker = 'http://'
+    # Check for forbidden files
+    for root, dirs, files in os.walk(root_dir):
+        if '.git' in dirs: dirs.remove('.git')
+        if 'Assets.xcassets' in dirs: dirs.remove('Assets.xcassets')
 
-    ignore_dirs = {'.git', '.build', 'build', 'dist', '.xcodeproj', 'Assets.xcassets'}
+        for file in files:
+            if file in forbidden_files:
+                found_issues.append(f"Found forbidden dependency file: {os.path.join(root, file)}")
 
-    allowlist_secrets = {
-        'DEPENDENCY_REPORT.md',
-        'security_check.py'
-    }
+    # Check Xcode project for Swift Packages
+    pbxproj_path = os.path.join(root_dir, 'PixelPet.xcodeproj', 'project.pbxproj')
+    if os.path.exists(pbxproj_path):
+        try:
+            with open(pbxproj_path, 'r', encoding='utf-8', errors='ignore') as f:
+                content = f.read()
+                if 'XCRemoteSwiftPackageReference' in content:
+                    found_issues.append(f"Found Swift Package reference in {pbxproj_path}")
+        except Exception as e:
+            found_issues.append(f"Could not read project file: {e}")
 
-    allowlist_http = {
-        'DEPENDENCY_REPORT.md',
-        'PixelPetTests/SecurityTests.swift',
-        'PixelPetTests/LLMServiceTests.swift',
-        'PixelPet/Utilities/Constants.swift',
-        'performance_budget.py',
-        'security_check.py'
-    }
+    return found_issues
 
-    issues = []
+def check_secrets(root_dir):
+    print("Checking for secrets...")
+    keywords = ['API_KEY', 'SECRET', 'PASSWORD', 'TOKEN']
+    # Files to explicitly ignore
+    ignore_files = ['security_check.py', 'DEPENDENCY_REPORT.md', 'SECURITY.md']
+    # Directories to ignore
+    ignore_dirs = {'.git', 'Assets.xcassets', 'streamline-pixel---free--32x32-SVG', 'streamline-pixel---free--32x32-SVG v2'}
 
-    for dirpath, dirnames, filenames in os.walk(root_dir):
-        dirnames[:] = [d for d in dirnames if d not in ignore_dirs]
+    found_issues = []
 
-        for filename in filenames:
-            filepath = os.path.join(dirpath, filename)
+    for root, dirs, files in os.walk(root_dir):
+        # Filter directories
+        dirs[:] = [d for d in dirs if d not in ignore_dirs and not d.endswith('.zip')]
 
-            # Skip binary files/archives/images by extension
-            if filename.lower().endswith(('.zip', '.png', '.jpg', '.jpeg', '.svg', '.app', '.dSYM', '.pdf', '.DS_Store')):
+        for file in files:
+            if file in ignore_files or file.endswith('.zip') or file.endswith('.DS_Store'):
                 continue
 
-            # Skip self
-            if os.path.abspath(filepath) == os.path.abspath(__file__):
-                continue
-
+            filepath = os.path.join(root, file)
             try:
                 with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
-                    for line_num, line in enumerate(f, 1):
-                        # Check for secrets
-                        for secret in secrets:
-                            if secret in line:
-                                # Check allowlist
-                                is_allowed_secret = False
-                                for allowed in allowlist_secrets:
-                                    if filepath.endswith(allowed):
-                                        is_allowed_secret = True
-                                        break
+                    for i, line in enumerate(f, 1):
+                        for keyword in keywords:
+                            if keyword in line:
+                                # Simple heuristic: if it looks like an assignment or value
+                                # This is a very basic check.
+                                found_issues.append(f"Potential secret '{keyword}' in {filepath}:{i}")
+            except Exception as e:
+                # Binary files or others might fail
+                pass
 
-                                if not is_allowed_secret:
-                                    issues.append(f"[SECRET CANDIDATE] {filepath}:{line_num}: {line.strip()}")
+    return found_issues
 
-                        # Check for insecure http
-                        if insecure_url_marker in line:
-                            # Check if file is allowlisted
-                            # We check if the filepath ends with any of the allowlisted paths
+def check_insecure_urls(root_dir):
+    print("Checking for insecure URLs...")
+    found_issues = []
+    ignore_dirs = {'.git', 'Assets.xcassets', 'streamline-pixel---free--32x32-SVG', 'streamline-pixel---free--32x32-SVG v2'}
+    ignore_files = ['security_check.py', 'DEPENDENCY_REPORT.md', 'SECURITY.md']
+
+    allowed_hosts = ['localhost', '127.0.0.1', 'test.com']
+
+    for root, dirs, files in os.walk(root_dir):
+        dirs[:] = [d for d in dirs if d not in ignore_dirs and not d.endswith('.zip')]
+
+        for file in files:
+            if file in ignore_files or file.endswith('.zip') or file.endswith('.DS_Store'):
+                continue
+
+            filepath = os.path.join(root, file)
+            try:
+                with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
+                    for i, line in enumerate(f, 1):
+                        if 'http://' in line:
+                            # Check if it's allowed
                             is_allowed = False
-                            for allowed in allowlist_http:
-                                if filepath.endswith(allowed):
+                            for host in allowed_hosts:
+                                if f"http://{host}" in line:
                                     is_allowed = True
                                     break
 
+                            # Allow checks for http:// string literals (e.g. in tests)
+                            if 'hasPrefix("http://")' in line or 'hasPrefix("https://")' in line:
+                                is_allowed = True
+
                             if not is_allowed:
-                                # Localhost exception
-                                if 'localhost' in line or '127.0.0.1' in line:
-                                    pass
-                                # SVG namespace exception
-                                elif 'www.w3.org/2000/svg' in line:
-                                    pass
-                                else:
-                                     issues.append(f"[INSECURE URL] {filepath}:{line_num}: {line.strip()}")
-
+                                found_issues.append(f"Insecure URL 'http://' in {filepath}:{i} -> {line.strip()}")
             except Exception as e:
-                print(f"Error scanning {filepath}: {e}")
+                pass
 
-    return issues
+    return found_issues
 
-if __name__ == "__main__":
-    issues = check_security(".")
-    if issues:
-        print("Security issues found:")
-        for issue in issues:
-            print(issue)
+def main():
+    root_dir = "."
+    all_issues = []
+
+    all_issues.extend(check_dependencies(root_dir))
+    all_issues.extend(check_secrets(root_dir))
+    all_issues.extend(check_insecure_urls(root_dir))
+
+    if all_issues:
+        print("\n❌ Security/Dependency Issues Found:")
+        for issue in all_issues:
+            print(f"  - {issue}")
         sys.exit(1)
     else:
-        print("Security check passed. No secrets or insecure URLs found.")
+        print("\n✅ No issues found. Clean sweep!")
+        sys.exit(0)
+
+if __name__ == "__main__":
+    main()
