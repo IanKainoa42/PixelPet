@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Top stats bar showing lives, energy, and HP with pixelated monochrome style
 struct StatsBarView: View {
+    // PERF: Use StatsBarViewState to avoid unnecessary re-renders
     @EnvironmentObject var viewModel: GameViewModel
     
     var body: some View {

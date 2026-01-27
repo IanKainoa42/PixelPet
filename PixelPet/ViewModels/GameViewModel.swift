@@ -146,6 +146,8 @@ class GameViewModel: ObservableObject {
         if let speech = speech {
             showFeedback(iconType: nil, text: speech)
         }
+
+        state = tempState
     }
     
     private func applyDecay(to state: inout GameState, multiplier: Double) {
