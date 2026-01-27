@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Pixelated progress bar for stats display
-struct ProgressBarView: View {
+struct ProgressBarView: View, Equatable {
     let iconType: PixelIconType
     let value: Double
     let segments: Int
@@ -12,6 +12,24 @@ struct ProgressBarView: View {
         self.segments = segments
     }
     
+    static func == (lhs: ProgressBarView, rhs: ProgressBarView) -> Bool {
+        guard lhs.iconType == rhs.iconType && lhs.segments == rhs.segments else {
+            return false
+        }
+
+        let lhsFilled = (0..<lhs.segments).filter { index in
+            let threshold = Double(index + 1) / Double(lhs.segments) * 100
+            return lhs.value >= threshold
+        }.count
+
+        let rhsFilled = (0..<rhs.segments).filter { index in
+            let threshold = Double(index + 1) / Double(rhs.segments) * 100
+            return rhs.value >= threshold
+        }.count
+
+        return lhsFilled == rhsFilled
+    }
+
     var body: some View {
         HStack(spacing: 4) {
             PixelIcon(type: iconType, size: 12, color: AppTheme.Colors.lcdDark)
