@@ -9,9 +9,8 @@ struct StatsBarViewState: Equatable {
 }
 
 /// Top stats bar showing lives, energy, and HP with pixelated monochrome style
-struct StatsBarView: View {
-    // PERF: Use StatsBarViewState to avoid unnecessary re-renders
-    @EnvironmentObject var viewModel: GameViewModel
+struct StatsBarView: View, Equatable {
+    let state: StatsBarViewState
     
     var body: some View {
         HStack(spacing: 8) {
