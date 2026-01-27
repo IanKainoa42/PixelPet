@@ -115,4 +115,60 @@ final class ViewStateTests: XCTestCase {
         )
         XCTAssertNotEqual(state1, state6)
     }
+
+    // MARK: - StatsBarViewState Tests
+
+    func testStatsBarViewState_Equality() {
+        let state1 = StatsBarViewState(
+            lives: 3,
+            energy: 80,
+            training: 50,
+            health: 90
+        )
+
+        // Identical
+        let state2 = StatsBarViewState(
+            lives: 3,
+            energy: 80,
+            training: 50,
+            health: 90
+        )
+        XCTAssertEqual(state1, state2)
+
+        // Different lives
+        let state3 = StatsBarViewState(
+            lives: 2,
+            energy: 80,
+            training: 50,
+            health: 90
+        )
+        XCTAssertNotEqual(state1, state3)
+
+        // Different energy
+        let state4 = StatsBarViewState(
+            lives: 3,
+            energy: 79,
+            training: 50,
+            health: 90
+        )
+        XCTAssertNotEqual(state1, state4)
+
+        // Different training
+        let state5 = StatsBarViewState(
+            lives: 3,
+            energy: 80,
+            training: 51,
+            health: 90
+        )
+        XCTAssertNotEqual(state1, state5)
+
+        // Different health
+        let state6 = StatsBarViewState(
+            lives: 3,
+            energy: 80,
+            training: 50,
+            health: 0
+        )
+        XCTAssertNotEqual(state1, state6)
+    }
 }
