@@ -1,5 +1,13 @@
 import SwiftUI
 
+/// State for StatsBarView to enable Equatable conformance
+struct StatsBarViewState: Equatable {
+    let lives: Int
+    let energy: Int
+    let training: Int
+    let health: Int
+}
+
 /// Top stats bar showing lives, energy, and HP with pixelated monochrome style
 struct StatsBarView: View {
     // PERF: Use StatsBarViewState to avoid unnecessary re-renders
@@ -10,7 +18,7 @@ struct StatsBarView: View {
             // Lives
             StatItem(
                 iconType: .health,
-                value: "\(viewModel.state.lives)"
+                value: "\(state.lives)"
             )
             
             Spacer()
@@ -18,7 +26,7 @@ struct StatsBarView: View {
             // Energy (Sleep meter)
             StatItem(
                 label: "ZZ",
-                value: "\(Int(viewModel.state.energy))"
+                value: "\(state.energy)"
             )
             
             Spacer()
@@ -26,7 +34,7 @@ struct StatsBarView: View {
             // Training
             StatItem(
                 label: "TR",
-                value: "\(Int(viewModel.state.training))"
+                value: "\(state.training)"
             )
             
             Spacer()
@@ -34,7 +42,7 @@ struct StatsBarView: View {
             // Health
             StatItem(
                 label: "HP",
-                value: "\(Int(viewModel.state.health))"
+                value: "\(state.health)"
             )
         }
         .padding(.horizontal, 4)
@@ -79,8 +87,14 @@ struct StatItem: View {
 #Preview {
     ZStack {
         AppTheme.Colors.lcdBackground
-        StatsBarView()
-            .environmentObject(GameViewModel())
-            .padding()
+        StatsBarView(
+            state: StatsBarViewState(
+                lives: 3,
+                energy: 100,
+                training: 0,
+                health: 100
+            )
+        )
+        .padding()
     }
 }
