@@ -87,7 +87,8 @@ struct GameView: View {
                     feedCooldown: viewModel.feedCooldown,
                     playCooldown: viewModel.playCooldown,
                     cleanCooldown: viewModel.cleanCooldown,
-                    trainingCooldown: viewModel.trainingCooldown
+                    trainingCooldown: viewModel.trainingCooldown,
+                    disciplineCooldown: viewModel.disciplineCooldown
                 )
             )
             .equatable()
@@ -228,8 +229,8 @@ struct GameView: View {
             } else if !viewModel.showingChat && viewModel.state.stage != .egg {
                 // Quick chat suggestions
                 QuickChatBubblesView(
-                    viewModel: viewModel,
-                    state: QuickChatBubblesViewState(stage: viewModel.state.stage)
+                    state: QuickChatBubblesViewState(stage: viewModel.state.stage),
+                    onChat: viewModel.sendChat
                 )
                 .equatable()
                 .transition(.opacity)
@@ -297,11 +298,13 @@ struct QuickChatBubblesViewState: Equatable {
 }
 
 struct QuickChatBubblesView: View, Equatable {
-    let viewModel: GameViewModel
     let state: QuickChatBubblesViewState
+    let onChat: (String) -> Void
 
     static func == (lhs: QuickChatBubblesView, rhs: QuickChatBubblesView) -> Bool {
-        return lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
+        // Functions are not equatable, so we ignore them for equality check
+        // This is safe because the action usually comes from the same ViewModel instance
+        return lhs.state == rhs.state
     }
 
     private var phrases: [String] {
@@ -316,7 +319,7 @@ struct QuickChatBubblesView: View, Equatable {
     var body: some View {
         HStack(spacing: 8) {
             ForEach(phrases, id: \.self) { phrase in
-                Button(action: { viewModel.sendChat(phrase) }) {
+                Button(action: { onChat(phrase) }) {
                     Text(phrase)
                         .font(.system(size: 9, weight: .medium, design: .monospaced))
                         .foregroundColor(AppTheme.Colors.lcdDark)
