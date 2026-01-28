@@ -14,7 +14,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
 
         // Identical
@@ -23,7 +24,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertEqual(state1, state2)
 
@@ -33,7 +35,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertNotEqual(state1, state3)
 
@@ -43,9 +46,21 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date2,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertNotEqual(state1, state4)
+
+        // Different discipline cooldown
+        let state5 = ControlsViewState(
+            isSleeping: false,
+            feedCooldown: date1,
+            playCooldown: date1,
+            cleanCooldown: date1,
+            trainingCooldown: date1,
+            disciplineCooldown: date2
+        )
+        XCTAssertNotEqual(state1, state5)
     }
 
     // MARK: - CreatureViewState Tests
