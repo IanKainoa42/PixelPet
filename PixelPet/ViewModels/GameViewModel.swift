@@ -115,7 +115,6 @@ class GameViewModel: ObservableObject {
     func tick() {
         guard !state.isDead && !state.isSleeping && !showingEvolution else { return }
         
-        // PERF: Batch state updates to avoid excessive objectWillChange triggers
         var tempState = state
 
         // Update entropy for stable mood rendering until next tick
@@ -146,8 +145,6 @@ class GameViewModel: ObservableObject {
         if let speech = speech {
             showFeedback(iconType: nil, text: speech)
         }
-
-        state = tempState
     }
     
     private func applyDecay(to state: inout GameState, multiplier: Double) {
