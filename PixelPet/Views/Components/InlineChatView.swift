@@ -1,10 +1,22 @@
 import SwiftUI
 
+/// State for InlineChatView to enable Equatable conformance
+struct InlineChatViewState: Equatable {
+    let stage: EvolutionStage
+}
+
 /// Inline chat input panel with clean composition
-struct InlineChatView: View {
-    @EnvironmentObject var viewModel: GameViewModel
+struct InlineChatView: View, Equatable {
+    let state: InlineChatViewState
+    let onSend: (String) -> Void
+    let onClose: () -> Void
+
     @State private var messageText = ""
     @FocusState private var isInputFocused: Bool
+
+    static func == (lhs: InlineChatView, rhs: InlineChatView) -> Bool {
+        return lhs.state == rhs.state
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -16,7 +28,7 @@ struct InlineChatView: View {
 
                 Spacer()
 
-                Button(action: { viewModel.showingChat = false }) {
+                Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(AppTheme.Colors.lcdDark)
@@ -101,7 +113,7 @@ struct InlineChatView: View {
     }
 
     private var quickPhrases: [String] {
-        switch viewModel.state.stage {
+        switch state.stage {
         case .baby:
             return ["Hi!", "Love you!", "Hungry?", "Sleepy?", "Play!"]
         case .child:
@@ -116,20 +128,23 @@ struct InlineChatView: View {
     private func sendMessage(_ message: String) {
         guard !message.isEmpty else { return }
         messageText = ""
-        viewModel.sendChat(message)
+        onSend(message)
     }
 }
 
 #Preview {
     VStack {
         Spacer()
-        InlineChatView()
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(AppTheme.Colors.lcdLight)
-            )
-            .padding()
-            .environmentObject(GameViewModel())
+        InlineChatView(
+            state: InlineChatViewState(stage: .child),
+            onSend: { _ in },
+            onClose: {}
+        )
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(AppTheme.Colors.lcdLight)
+        )
+        .padding()
     }
     .background(AppTheme.Colors.lcdMid)
 }

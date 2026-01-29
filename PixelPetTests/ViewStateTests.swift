@@ -14,7 +14,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
 
         // Identical
@@ -23,7 +24,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertEqual(state1, state2)
 
@@ -33,7 +35,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertNotEqual(state1, state3)
 
@@ -43,9 +46,24 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date2,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertNotEqual(state1, state4)
+    }
+
+    // MARK: - InlineChatViewState Tests
+
+    func testInlineChatViewState_Equality() {
+        let state1 = InlineChatViewState(stage: .baby)
+
+        // Identical
+        let state2 = InlineChatViewState(stage: .baby)
+        XCTAssertEqual(state1, state2)
+
+        // Different stage
+        let state3 = InlineChatViewState(stage: .child)
+        XCTAssertNotEqual(state1, state3)
     }
 
     // MARK: - CreatureViewState Tests
