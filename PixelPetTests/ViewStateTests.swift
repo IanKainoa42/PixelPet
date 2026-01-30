@@ -116,6 +116,62 @@ final class ViewStateTests: XCTestCase {
         XCTAssertNotEqual(state1, state6)
     }
 
+    // MARK: - StatusIndicatorsViewState Tests
+
+    func testStatusIndicatorsViewState_Equality() {
+        let state1 = StatusIndicatorsViewState(
+            needsHungryIndicator: false,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: false,
+            needsSickIndicator: false
+        )
+
+        // Identical
+        let state2 = StatusIndicatorsViewState(
+            needsHungryIndicator: false,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: false,
+            needsSickIndicator: false
+        )
+        XCTAssertEqual(state1, state2)
+
+        // Different hunger
+        let state3 = StatusIndicatorsViewState(
+            needsHungryIndicator: true,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: false,
+            needsSickIndicator: false
+        )
+        XCTAssertNotEqual(state1, state3)
+
+        // Different sleep
+        let state4 = StatusIndicatorsViewState(
+            needsHungryIndicator: false,
+            needsSleepyIndicator: true,
+            needsDirtyIndicator: false,
+            needsSickIndicator: false
+        )
+        XCTAssertNotEqual(state1, state4)
+
+        // Different dirty
+        let state5 = StatusIndicatorsViewState(
+            needsHungryIndicator: false,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: true,
+            needsSickIndicator: false
+        )
+        XCTAssertNotEqual(state1, state5)
+
+        // Different sick
+        let state6 = StatusIndicatorsViewState(
+            needsHungryIndicator: false,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: false,
+            needsSickIndicator: true
+        )
+        XCTAssertNotEqual(state1, state6)
+    }
+
     // MARK: - StatsBarViewState Tests
 
     func testStatsBarViewState_Equality() {
