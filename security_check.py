@@ -99,6 +99,27 @@ def check_insecure_urls(root_dir):
 
     return found_issues
 
+def check_unlinked_tests(root_dir):
+    print("Checking for unlinked tests...")
+    found_issues = []
+    pbxproj_path = os.path.join(root_dir, 'PixelPet.xcodeproj', 'project.pbxproj')
+
+    if not os.path.exists(pbxproj_path):
+        return [f"Project file not found: {pbxproj_path}"]
+
+    try:
+        with open(pbxproj_path, 'r', encoding='utf-8', errors='ignore') as f:
+            content = f.read()
+
+            # Critical check: Ensure SecurityTests.swift is linked
+            if 'SecurityTests.swift' not in content:
+                found_issues.append("CRITICAL: PixelPetTests/SecurityTests.swift is NOT linked in the Xcode project. Security tests are not running!")
+
+    except Exception as e:
+        found_issues.append(f"Could not read project file: {e}")
+
+    return found_issues
+
 def main():
     root_dir = "."
     all_issues = []
@@ -106,6 +127,7 @@ def main():
     all_issues.extend(check_dependencies(root_dir))
     all_issues.extend(check_secrets(root_dir))
     all_issues.extend(check_insecure_urls(root_dir))
+    all_issues.extend(check_unlinked_tests(root_dir))
 
     if all_issues:
         print("\n❌ Security/Dependency Issues Found:")

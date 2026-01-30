@@ -4,6 +4,7 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
+| 2026-01-30 | Jules | No external dependencies. Clean security sweep. | Updated `security_check.py` to catch unlinked tests. |
 | 2026-01-22 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-21 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
 | 2026-01-20 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
@@ -56,11 +57,13 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 
 5.  **Test Enforcement:**
     - **Finding:** `PixelPetTests/SecurityTests.swift` exists but is **not linked to the PixelPetTests target** in `PixelPet.xcodeproj`.
+    - **Status:** Detected by `security_check.py` as a CRITICAL issue.
     - **Implication:** Security tests are not running during standard test execution.
     - **Recommendation:** Manually add `SecurityTests.swift` to the test target in Xcode.
 
 ### Actions Taken
 
+- Updated `security_check.py` to automatically detect unlinked test files in the project.
 - Created `security_check.py` to automate dependency and security audits.
 - Verified codebase is clean of common low-hanging security fruits.
 - Confirmed strict transport security tests are in place.
