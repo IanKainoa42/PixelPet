@@ -145,12 +145,15 @@ struct GameView: View {
                     Spacer()
 
                     // Status warning indicators
-                    HStack(spacing: 6) {
-                        StatusIndicator(iconType: .hunger, active: viewModel.needsHungryIndicator)
-                        StatusIndicator(iconType: .sleep, active: viewModel.needsSleepyIndicator)
-                        StatusIndicator(iconType: .dirty, active: viewModel.needsDirtyIndicator)
-                        StatusIndicator(iconType: .sick, active: viewModel.needsSickIndicator)
-                    }
+                    StatusIndicatorsView(
+                        state: StatusIndicatorsViewState(
+                            needsHungryIndicator: viewModel.needsHungryIndicator,
+                            needsSleepyIndicator: viewModel.needsSleepyIndicator,
+                            needsDirtyIndicator: viewModel.needsDirtyIndicator,
+                            needsSickIndicator: viewModel.needsSickIndicator
+                        )
+                    )
+                    .equatable()
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 10)
@@ -349,30 +352,6 @@ struct QuickChatBubblesView: View, Equatable {
                 .buttonStyle(.plain)
             }
         }
-    }
-}
-
-// MARK: - Status Indicator
-
-struct StatusIndicator: View {
-    let iconType: PixelIconType
-    let active: Bool
-    @State private var isPulsing = false
-
-    var body: some View {
-        PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
-            .opacity(active ? 1 : 0.15)
-            .scaleEffect(active && isPulsing ? 1.15 : 1.0)
-            .animation(.spring(response: 0.3), value: active)
-            .onChange(of: active) { _, isActive in
-                if isActive {
-                    withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
-                        isPulsing = true
-                    }
-                } else {
-                    isPulsing = false
-                }
-            }
     }
 }
 
