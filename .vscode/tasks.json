@@ -1,0 +1,21 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Show Suggested Tasks",
+            "type": "shell",
+            "command": "python3 suggested_tasks.py",
+            "problemMatcher": {
+                "owner": "suggested-tasks",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "pattern": {
+                    "regexp": "^\\[(\\w+)\\] (.*):(\\d+)$",
+                    "severity": 1,
+                    "file": 2,
+                    "line": 3,
+                    "message": 1
+                }
+            }
+        }
+    ]
+}
