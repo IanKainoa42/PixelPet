@@ -30,7 +30,7 @@ struct ChatBubbleView: View {
         .padding(.bottom, 8)
     }
     
-    private var fontForStage: Font {
+    internal var fontForStage: Font {
         switch stage {
         case .egg:
             return .system(size: 14)
