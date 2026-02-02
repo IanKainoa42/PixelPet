@@ -293,16 +293,21 @@ struct GameView: View {
     // MARK: - Inline Chat Panel
 
     private var inlineChatPanel: some View {
-        InlineChatView()
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(AppTheme.Colors.lcdLight)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(AppTheme.Colors.lcdDark, lineWidth: 2)
-                    )
-                    .shadow(color: AppTheme.Colors.lcdDark.opacity(0.2), radius: 6, x: 0, y: 4)
-            )
+        InlineChatView(
+            state: InlineChatViewState(stage: viewModel.state.stage),
+            onSend: viewModel.sendChat,
+            onClose: { viewModel.showingChat = false }
+        )
+        .equatable()
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(AppTheme.Colors.lcdLight)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(AppTheme.Colors.lcdDark, lineWidth: 2)
+                )
+                .shadow(color: AppTheme.Colors.lcdDark.opacity(0.2), radius: 6, x: 0, y: 4)
+        )
     }
 }
 
