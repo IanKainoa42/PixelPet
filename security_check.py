@@ -3,7 +3,10 @@ import sys
 
 def check_dependencies(root_dir):
     print("Checking for dependencies...")
-    forbidden_files = ['package.json', 'yarn.lock', 'Podfile', 'Cartfile', 'Package.swift', 'requirements.txt']
+    forbidden_files = [
+        'package.json', 'yarn.lock', 'Podfile', 'Cartfile', 'Package.swift', 'requirements.txt',
+        'Gemfile', 'Gemfile.lock', 'go.mod', 'go.sum', 'Cargo.toml', 'Cargo.lock'
+    ]
     found_issues = []
 
     # Check for forbidden files
@@ -90,6 +93,11 @@ def check_insecure_urls(root_dir):
 
                             # Allow checks for http:// string literals (e.g. in tests)
                             if 'hasPrefix("http://")' in line or 'hasPrefix("https://")' in line:
+                                is_allowed = True
+
+                            # Allow comments and test assertions
+                            stripped = line.strip()
+                            if stripped.startswith('//') or 'XCTAssert' in stripped or 'expect(' in stripped:
                                 is_allowed = True
 
                             if not is_allowed:
