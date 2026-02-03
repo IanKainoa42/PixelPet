@@ -143,4 +143,37 @@ final class MemoryManagerTests: XCTestCase {
         // Assert
         XCTAssertGreaterThan(memoryManager.memory.personality.playfulness, initialPlayfulness)
     }
+
+    // MARK: - Edge Case Tests
+
+    func testExtractName_EdgeCases() {
+        // Too short name
+        memoryManager.recordConversation(user: "My name is A", creature: "Hi")
+        XCTAssertNil(memoryManager.memory.ownerName, "Should ignore names shorter than 2 chars")
+
+        // Too long name
+        let longName = String(repeating: "A", count: 21)
+        memoryManager.recordConversation(user: "My name is \(longName)", creature: "Hi")
+        XCTAssertNil(memoryManager.memory.ownerName, "Should ignore names longer than 20 chars")
+
+        // Punctuation handling
+        memoryManager.recordConversation(user: "My name is Jules!", creature: "Hi")
+        XCTAssertEqual(memoryManager.memory.ownerName, "Jules", "Should strip punctuation")
+
+        // Empty string check (after stripping punctuation)
+        // "My name is ." -> "." -> stripped to "" -> ignored.
+        // Current name should remain "Jules".
+        memoryManager.recordConversation(user: "My name is .", creature: "Hi")
+        XCTAssertEqual(memoryManager.memory.ownerName, "Jules", "Should not update to empty name")
+    }
+
+    func testExtractName_MultiplePatterns() {
+        // "I am [Name]" pattern
+        memoryManager.recordConversation(user: "I am Tester", creature: "Hi")
+        XCTAssertEqual(memoryManager.memory.ownerName, "Tester")
+
+        // "I'm called [Name]" pattern
+        memoryManager.recordConversation(user: "I'm called Bob", creature: "Hi")
+        XCTAssertEqual(memoryManager.memory.ownerName, "Bob")
+    }
 }

@@ -255,7 +255,7 @@ struct GameView: View {
             .spring(response: 0.3, dampingFraction: 0.7), value: viewModel.actionFeedback != nil)
     }
 
-    private func feedbackBubble(_ feedback: (iconType: PixelIconType?, text: String)) -> some View {
+    private func feedbackBubble(_ feedback: GameViewModel.ActionFeedback) -> some View {
         HStack(spacing: 6) {
             if let iconType = feedback.iconType {
                 PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
@@ -295,12 +295,8 @@ struct GameView: View {
     private var inlineChatPanel: some View {
         InlineChatView(
             state: InlineChatViewState(stage: viewModel.state.stage),
-            onSend: { message in
-                viewModel.sendChat(message)
-            },
-            onClose: {
-                viewModel.showingChat = false
-            }
+            onSend: viewModel.sendChat,
+            onClose: { viewModel.showingChat = false }
         )
         .equatable()
         .background(
