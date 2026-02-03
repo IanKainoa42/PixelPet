@@ -4,7 +4,7 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
-| 2026-02-04 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
+| 2026-02-03 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-28 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-22 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-21 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
@@ -12,6 +12,10 @@
 | 2026-01-19 | Jules | No external dependencies. Clean security sweep. | Verified no secrets or insecure URLs. |
 | 2024-05-21 | Jules | No external dependencies. Clean security sweep. | Updated report. |
 | [Previous Date] | [Previous Auditor] | Initial audit. | Created SecurityTests. |
+
+## Dependency Policy
+
+Major version bumps must be flagged for manual review instead of auto-merge.
 
 ## Dependency Audit
 
