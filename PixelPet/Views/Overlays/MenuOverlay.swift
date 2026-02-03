@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 /// Menu overlay sheet
@@ -6,6 +5,38 @@ struct MenuOverlay: View {
     @EnvironmentObject var viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
     
+    var body: some View {
+        MenuContentView(
+            onStats: {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    viewModel.showingStats = true
+                }
+            },
+            onChat: {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    viewModel.showingChat = true
+                }
+            },
+            onSave: { viewModel.save() },
+            onRestart: { viewModel.restart() },
+            onDismiss: { dismiss() }
+        )
+        .equatable()
+    }
+}
+
+/// Extracted content view to prevent re-renders via Equatable
+struct MenuContentView: View, Equatable {
+    let onStats: () -> Void
+    let onChat: () -> Void
+    let onSave: () -> Void
+    let onRestart: () -> Void
+    let onDismiss: () -> Void
+
+    static func == (lhs: MenuContentView, rhs: MenuContentView) -> Bool {
+        true
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -20,27 +51,23 @@ struct MenuOverlay: View {
                     
                     VStack(spacing: 12) {
                         MenuButton(icon: "📊", text: "Stats") {
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                viewModel.showingStats = true
-                            }
+                            onDismiss()
+                            onStats()
                         }
                         
                         MenuButton(icon: "💬", text: "Chat") {
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                viewModel.showingChat = true
-                            }
+                            onDismiss()
+                            onChat()
                         }
                         
                         MenuButton(icon: "💾", text: "Save") {
-                            viewModel.save()
-                            dismiss()
+                            onSave()
+                            onDismiss()
                         }
                         
                         MenuButton(icon: "🔄", text: "Restart") {
-                            viewModel.restart()
-                            dismiss()
+                            onRestart()
+                            onDismiss()
                         }
                     }
                     .padding()
@@ -49,7 +76,7 @@ struct MenuOverlay: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Close") {
-                        dismiss()
+                        onDismiss()
                     }
                     .foregroundColor(AppTheme.Colors.screenText)
                 }
