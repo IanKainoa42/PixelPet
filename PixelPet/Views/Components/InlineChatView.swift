@@ -136,7 +136,7 @@ struct InlineChatView: View, Equatable {
     VStack {
         Spacer()
         InlineChatView(
-            state: InlineChatViewState(stage: .child),
+            state: InlineChatViewState(stage: .baby),
             onSend: { _ in },
             onClose: {}
         )

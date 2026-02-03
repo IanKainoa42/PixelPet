@@ -83,7 +83,7 @@ final class RenderingOptimizationTests: XCTestCase {
     func testInlineChatView_Equality() {
         let state = InlineChatViewState(stage: .baby)
         let view1 = InlineChatView(state: state, onSend: { _ in }, onClose: {})
-        let view2 = InlineChatView(state: state, onSend: { _ in print("Different") }, onClose: {})
+        let view2 = InlineChatView(state: state, onSend: { _ in print("diff") }, onClose: { print("diff") })
 
         XCTAssertTrue(view1 == view2)
 
