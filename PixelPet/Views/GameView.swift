@@ -115,29 +115,74 @@ struct GameView: View {
         } else {
             actionFeedback = nil
         }
+        .aspectRatio(4 / 3.2, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
+        )
+        .animation(.easeInOut(duration: 0.3), value: viewModel.state.isSleeping)
+    }
 
-        return LCDView(
-            state: LCDViewState(
-                lives: viewModel.state.lives,
-                energy: Int(viewModel.state.energy),
-                training: Int(viewModel.state.training),
-                health: Int(viewModel.state.health),
-                hunger: Int(viewModel.state.hunger),
-                hygiene: Int(viewModel.state.hygiene),
-                needsHungryIndicator: viewModel.needsHungryIndicator,
-                needsSleepyIndicator: viewModel.needsSleepyIndicator,
-                needsDirtyIndicator: viewModel.needsDirtyIndicator,
-                needsSickIndicator: viewModel.needsSickIndicator,
-                stage: viewModel.state.stage,
-                mood: viewModel.currentMood,
-                speech: viewModel.creatureAI.currentSpeech,
-                isSleeping: viewModel.state.isSleeping,
-                isDead: viewModel.state.isDead,
-                isSick: viewModel.state.isSick,
-                actionFeedback: actionFeedback,
-                showingChat: viewModel.showingChat
-            ),
-            viewModel: viewModel
+    // MARK: - Progress Bars Grid
+
+    private var progressBarsGrid: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 16) {
+                ProgressBarView(iconType: .hunger, value: viewModel.state.hunger)
+                    .equatable()
+                ProgressBarView(iconType: .clean, value: viewModel.state.hygiene)
+                    .equatable()
+            }
+            HStack(spacing: 16) {
+                ProgressBarView(iconType: .sleep, value: viewModel.state.energy)
+                    .equatable()
+                ProgressBarView(iconType: .train, value: viewModel.state.training)
+                    .equatable()
+            }
+        }
+    }
+
+    // MARK: - Bottom Feedback Area
+
+    private var bottomFeedbackArea: some View {
+        ZStack {
+            // Action feedback takes priority
+            if let feedback = viewModel.actionFeedback {
+                feedbackBubble(feedback)
+                    .transition(.scale.combined(with: .opacity))
+            } else if !viewModel.showingChat && viewModel.state.stage != .egg {
+                // Quick chat suggestions
+                QuickChatBubblesView(
+                    state: QuickChatBubblesViewState(stage: viewModel.state.stage),
+                    onChat: viewModel.sendChat
+                )
+                .equatable()
+                .transition(.opacity)
+            }
+        }
+        .animation(
+            .spring(response: 0.3, dampingFraction: 0.7), value: viewModel.actionFeedback != nil)
+    }
+
+    private func feedbackBubble(_ feedback: GameViewModel.ActionFeedback) -> some View {
+        HStack(spacing: 6) {
+            if let iconType = feedback.iconType {
+                PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
+            }
+            Text(feedback.text)
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .foregroundColor(AppTheme.Colors.lcdDark)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(
+            Capsule()
+                .fill(AppTheme.Colors.lcdLight)
+                .overlay(
+                    Capsule()
+                        .stroke(AppTheme.Colors.lcdDark, lineWidth: 1.5)
+                )
         )
         .equatable()
     }
@@ -159,16 +204,21 @@ struct GameView: View {
     // MARK: - Inline Chat Panel
 
     private var inlineChatPanel: some View {
-        InlineChatView()
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(AppTheme.Colors.lcdLight)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(AppTheme.Colors.lcdDark, lineWidth: 2)
-                    )
-                    .shadow(color: AppTheme.Colors.lcdDark.opacity(0.2), radius: 6, x: 0, y: 4)
-            )
+        InlineChatView(
+            state: InlineChatViewState(stage: viewModel.state.stage),
+            onSend: viewModel.sendChat,
+            onClose: { viewModel.showingChat = false }
+        )
+        .equatable()
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(AppTheme.Colors.lcdLight)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(AppTheme.Colors.lcdDark, lineWidth: 2)
+                )
+                .shadow(color: AppTheme.Colors.lcdDark.opacity(0.2), radius: 6, x: 0, y: 4)
+        )
     }
 }
 

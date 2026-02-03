@@ -6,15 +6,18 @@
             "type": "shell",
             "command": "python3 suggested_tasks.py",
             "problemMatcher": {
-                "owner": "suggested-tasks",
+                "owner": "python",
                 "fileLocation": ["relative", "${workspaceFolder}"],
                 "pattern": {
                     "regexp": "^\\[(\\w+)\\] (.*):(\\d+)$",
-                    "severity": 1,
                     "file": 2,
                     "line": 3,
                     "message": 1
                 }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
             }
         }
     ]
