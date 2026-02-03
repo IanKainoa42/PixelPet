@@ -70,8 +70,41 @@ struct GameView: View {
     private var deviceFrame: some View {
         VStack(spacing: 0) {
             // LCD Screen Area
-            lcdScreen
-                .padding(12)
+            LCDView(
+                viewModel: viewModel,
+                state: LCDViewState(
+                    stats: StatsBarViewState(
+                        lives: viewModel.state.lives,
+                        energy: Int(viewModel.state.energy),
+                        training: Int(viewModel.state.training),
+                        health: Int(viewModel.state.health)
+                    ),
+                    indicators: StatusIndicatorsViewState(
+                        needsHungryIndicator: viewModel.needsHungryIndicator,
+                        needsSleepyIndicator: viewModel.needsSleepyIndicator,
+                        needsDirtyIndicator: viewModel.needsDirtyIndicator,
+                        needsSickIndicator: viewModel.needsSickIndicator
+                    ),
+                    creature: CreatureViewState(
+                        speech: viewModel.creatureAI.currentSpeech,
+                        stage: viewModel.state.stage,
+                        mood: viewModel.currentMood,
+                        isSleeping: viewModel.state.isSleeping,
+                        isDead: viewModel.state.isDead,
+                        isSick: viewModel.state.isSick
+                    ),
+                    hunger: Int(viewModel.state.hunger),
+                    hygiene: Int(viewModel.state.hygiene),
+                    energy: Int(viewModel.state.energy),
+                    training: Int(viewModel.state.training),
+                    feedbackIcon: viewModel.actionFeedback?.iconType,
+                    feedbackText: viewModel.actionFeedback?.text,
+                    showingChat: viewModel.showingChat,
+                    stage: viewModel.state.stage
+                )
+            )
+            .equatable()
+            .padding(12)
 
             // Divider between screen and controls
             Rectangle()
@@ -219,55 +252,6 @@ struct GameView: View {
                 )
                 .shadow(color: AppTheme.Colors.lcdDark.opacity(0.2), radius: 6, x: 0, y: 4)
         )
-    }
-}
-
-// MARK: - Quick Chat Bubbles
-
-struct QuickChatBubblesViewState: Equatable {
-    let stage: EvolutionStage
-}
-
-struct QuickChatBubblesView: View, Equatable {
-    let state: QuickChatBubblesViewState
-    let onChat: (String) -> Void
-
-    static func == (lhs: QuickChatBubblesView, rhs: QuickChatBubblesView) -> Bool {
-        // Functions are not equatable, so we ignore them for equality check
-        // This is safe because the action usually comes from the same ViewModel instance
-        return lhs.state == rhs.state
-    }
-
-    private var phrases: [String] {
-        switch state.stage {
-        case .egg: return []
-        case .baby: return ["Hi!", "Love!", "Play?"]
-        case .child: return ["Hello!", "Play?", "Love you!"]
-        default: return ["Hey!", "Chat?", "Play!"]
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(phrases, id: \.self) { phrase in
-                Button(action: { onChat(phrase) }) {
-                    Text(phrase)
-                        .font(.system(size: 9, weight: .medium, design: .monospaced))
-                        .foregroundColor(AppTheme.Colors.lcdDark)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(
-                            Capsule()
-                                .fill(AppTheme.Colors.lcdBackground.opacity(0.5))
-                                .overlay(
-                                    Capsule()
-                                        .stroke(AppTheme.Colors.lcdDark.opacity(0.6), lineWidth: 1)
-                                )
-                        )
-                }
-                .buttonStyle(.plain)
-            }
-        }
     }
 }
 
