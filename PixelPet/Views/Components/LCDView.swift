@@ -1,27 +1,52 @@
 import SwiftUI
 
-/// State for the LCD screen to enable efficient Equatable conformance
+/// State for LCDView to enable Equatable conformance and memoization
 struct LCDViewState: Equatable {
-    let stats: StatsBarViewState
-    let indicators: StatusIndicatorsViewState
-    let creature: CreatureViewState
-    let hunger: Int
-    let hygiene: Int
+    // Stats
+    let lives: Int
     let energy: Int
     let training: Int
-    let feedbackIcon: PixelIconType?
-    let feedbackText: String?
-    let showingChat: Bool
+    let health: Int
+
+    // Progress Bars
+    let hunger: Int
+    let hygiene: Int
+
+    // Status Indicators
+    let needsHungryIndicator: Bool
+    let needsSleepyIndicator: Bool
+    let needsDirtyIndicator: Bool
+    let needsSickIndicator: Bool
+
+    // Creature State
     let stage: EvolutionStage
+    let mood: Mood
+    let speech: String?
+    let isSleeping: Bool
+    let isDead: Bool
+    let isSick: Bool
+
+    // Chat/Feedback
+    let actionFeedback: ActionFeedback?
+    let showingChat: Bool
+
+    // Helper wrapper for tuple to make it Equatable
+    struct ActionFeedback: Equatable {
+        let iconType: PixelIconType?
+        let text: String
+
+        static func == (lhs: ActionFeedback, rhs: ActionFeedback) -> Bool {
+            lhs.iconType == rhs.iconType && lhs.text == rhs.text
+        }
+    }
 }
 
-/// The main LCD screen component, extracted to isolate rendering updates
 struct LCDView: View, Equatable {
-    let viewModel: GameViewModel
     let state: LCDViewState
+    @ObservedObject var viewModel: GameViewModel
 
     static func == (lhs: LCDView, rhs: LCDView) -> Bool {
-        return lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
+        lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
     }
 
     var body: some View {
@@ -48,13 +73,27 @@ struct LCDView: View, Equatable {
                 // Top bar: Stats on left, Status indicators on right
                 HStack(alignment: .center) {
                     // Stats bar (lives, health)
-                    StatsBarView(state: state.stats)
+                    StatsBarView(
+                        state: StatsBarViewState(
+                            lives: state.lives,
+                            energy: state.energy,
+                            training: state.training,
+                            health: state.health
+                        )
+                    )
                     .equatable()
 
                     Spacer()
 
                     // Status warning indicators
-                    StatusIndicatorsView(state: state.indicators)
+                    StatusIndicatorsView(
+                        state: StatusIndicatorsViewState(
+                            needsHungryIndicator: state.needsHungryIndicator,
+                            needsSleepyIndicator: state.needsSleepyIndicator,
+                            needsDirtyIndicator: state.needsDirtyIndicator,
+                            needsSickIndicator: state.needsSickIndicator
+                        )
+                    )
                     .equatable()
                 }
                 .padding(.horizontal, 12)
@@ -65,7 +104,14 @@ struct LCDView: View, Equatable {
                 // Creature - centered and prominent
                 CreatureView(
                     viewModel: viewModel,
-                    state: state.creature
+                    state: CreatureViewState(
+                        speech: state.speech,
+                        stage: state.stage,
+                        mood: state.mood,
+                        isSleeping: state.isSleeping,
+                        isDead: state.isDead,
+                        isSick: state.isSick
+                    )
                 )
                 .equatable()
                 .frame(height: 110)
@@ -86,7 +132,7 @@ struct LCDView: View, Equatable {
             }
 
             // Night mode overlay
-            if state.creature.isSleeping {
+            if state.isSleeping {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(AppTheme.Colors.lcdDark.opacity(0.75))
 
@@ -106,7 +152,7 @@ struct LCDView: View, Equatable {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
         )
-        .animation(.easeInOut(duration: 0.3), value: state.creature.isSleeping)
+        .animation(.easeInOut(duration: 0.3), value: state.isSleeping)
     }
 
     // MARK: - Progress Bars Grid
@@ -133,8 +179,8 @@ struct LCDView: View, Equatable {
     private var bottomFeedbackArea: some View {
         ZStack {
             // Action feedback takes priority
-            if let text = state.feedbackText {
-                feedbackBubble(icon: state.feedbackIcon, text: text)
+            if let feedback = state.actionFeedback {
+                feedbackBubble(feedback)
                     .transition(.scale.combined(with: .opacity))
             } else if !state.showingChat && state.stage != .egg {
                 // Quick chat suggestions
@@ -147,15 +193,15 @@ struct LCDView: View, Equatable {
             }
         }
         .animation(
-            .spring(response: 0.3, dampingFraction: 0.7), value: state.feedbackText != nil)
+            .spring(response: 0.3, dampingFraction: 0.7), value: state.actionFeedback != nil)
     }
 
-    private func feedbackBubble(icon: PixelIconType?, text: String) -> some View {
+    private func feedbackBubble(_ feedback: LCDViewState.ActionFeedback) -> some View {
         HStack(spacing: 6) {
-            if let iconType = icon {
+            if let iconType = feedback.iconType {
                 PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
             }
-            Text(text)
+            Text(feedback.text)
                 .font(.system(size: 10, weight: .semibold, design: .monospaced))
                 .foregroundColor(AppTheme.Colors.lcdDark)
         }
@@ -169,54 +215,5 @@ struct LCDView: View, Equatable {
                         .stroke(AppTheme.Colors.lcdDark, lineWidth: 1.5)
                 )
         )
-    }
-}
-
-// MARK: - Quick Chat Bubbles
-
-struct QuickChatBubblesViewState: Equatable {
-    let stage: EvolutionStage
-}
-
-struct QuickChatBubblesView: View, Equatable {
-    let state: QuickChatBubblesViewState
-    let onChat: (String) -> Void
-
-    static func == (lhs: QuickChatBubblesView, rhs: QuickChatBubblesView) -> Bool {
-        // Functions are not equatable, so we ignore them for equality check
-        // This is safe because the action usually comes from the same ViewModel instance
-        return lhs.state == rhs.state
-    }
-
-    private var phrases: [String] {
-        switch state.stage {
-        case .egg: return []
-        case .baby: return ["Hi!", "Love!", "Play?"]
-        case .child: return ["Hello!", "Play?", "Love you!"]
-        default: return ["Hey!", "Chat?", "Play!"]
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(phrases, id: \.self) { phrase in
-                Button(action: { onChat(phrase) }) {
-                    Text(phrase)
-                        .font(.system(size: 9, weight: .medium, design: .monospaced))
-                        .foregroundColor(AppTheme.Colors.lcdDark)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(
-                            Capsule()
-                                .fill(AppTheme.Colors.lcdBackground.opacity(0.5))
-                                .overlay(
-                                    Capsule()
-                                        .stroke(AppTheme.Colors.lcdDark.opacity(0.6), lineWidth: 1)
-                                )
-                        )
-                }
-                .buttonStyle(.plain)
-            }
-        }
     }
 }
