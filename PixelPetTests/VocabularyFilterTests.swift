@@ -70,4 +70,34 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.contains("wuv"))
         XCTAssertTrue(result.contains("wa-wa"))
     }
+
+    func testBabify_Exhaustive() {
+        // Test all defined replacements
+        let input = "love hungry little please sorry really water"
+        let result = VocabularyFilter.babify(input)
+
+        XCTAssertTrue(result.contains("wuv"))
+        XCTAssertTrue(result.contains("hungwy"))
+        XCTAssertTrue(result.contains("wittle"))
+        XCTAssertTrue(result.contains("pwease"))
+        XCTAssertTrue(result.contains("sowwy"))
+        XCTAssertTrue(result.contains("weally"))
+        XCTAssertTrue(result.contains("wa-wa"))
+    }
+
+    func testFilter_ChildStage_LimitsLength() {
+        // Create 3 sentences
+        let input = "Sentence one. Sentence two. Sentence three."
+        let result = VocabularyFilter.filter(input, for: .child)
+
+        // Should be truncated to 2 sentences
+        let sentences = result.components(separatedBy: ". ")
+        // Logic might vary slightly based on splitting, but essentially check content
+        XCTAssertTrue(result.contains("Sentence one"))
+        XCTAssertTrue(result.contains("Sentence two"))
+        XCTAssertFalse(result.contains("Sentence three"))
+
+        // Should ensure punctuation
+        XCTAssertTrue(result.hasSuffix("!") || result.hasSuffix("."))
+    }
 }
