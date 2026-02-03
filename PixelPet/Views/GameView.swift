@@ -109,101 +109,11 @@ struct GameView: View {
     // MARK: - LCD Screen
 
     private var lcdScreen: some View {
-        ZStack {
-            // Screen background with subtle texture
-            RoundedRectangle(cornerRadius: 8)
-                .fill(AppTheme.Colors.lcdBackground)
-
-            // Scanline overlay
-            RoundedRectangle(cornerRadius: 8)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            AppTheme.Colors.lcdDark.opacity(0.02),
-                            AppTheme.Colors.lcdDark.opacity(0.05),
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-
-            // Screen content with proper spacing
-            VStack(spacing: 0) {
-                // Top bar: Stats on left, Status indicators on right
-                HStack(alignment: .center) {
-                    // Stats bar (lives, health)
-                    StatsBarView(
-                        state: StatsBarViewState(
-                            lives: viewModel.state.lives,
-                            energy: Int(viewModel.state.energy),
-                            training: Int(viewModel.state.training),
-                            health: Int(viewModel.state.health)
-                        )
-                    )
-                    .equatable()
-
-                    Spacer()
-
-                    // Status warning indicators
-                    StatusIndicatorsView(
-                        state: StatusIndicatorsViewState(
-                            needsHungryIndicator: viewModel.needsHungryIndicator,
-                            needsSleepyIndicator: viewModel.needsSleepyIndicator,
-                            needsDirtyIndicator: viewModel.needsDirtyIndicator,
-                            needsSickIndicator: viewModel.needsSickIndicator
-                        )
-                    )
-                    .equatable()
-                }
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-
-                Spacer(minLength: 8)
-
-                // Creature - centered and prominent
-                CreatureView(
-                    viewModel: viewModel,
-                    state: CreatureViewState(
-                        speech: viewModel.creatureAI.currentSpeech,
-                        stage: viewModel.state.stage,
-                        mood: viewModel.currentMood,
-                        isSleeping: viewModel.state.isSleeping,
-                        isDead: viewModel.state.isDead,
-                        isSick: viewModel.state.isSick
-                    )
-                )
-                .equatable()
-                .frame(height: 110)
-
-                Spacer(minLength: 8)
-
-                // Progress bars in a clean 2x2 grid
-                progressBarsGrid
-                    .padding(.horizontal, 12)
-
-                Spacer(minLength: 8)
-
-                // Bottom area: Feedback or chat suggestions
-                bottomFeedbackArea
-                    .frame(height: 32)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 10)
-            }
-
-            // Night mode overlay
-            if viewModel.state.isSleeping {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(AppTheme.Colors.lcdDark.opacity(0.75))
-
-                VStack {
-                    HStack {
-                        PixelIcon(type: .sleep, size: 20, color: AppTheme.Colors.lcdLight)
-                            .padding(12)
-                        Spacer()
-                    }
-                    Spacer()
-                }
-            }
+        let actionFeedback: LCDViewState.ActionFeedback?
+        if let feedback = viewModel.actionFeedback {
+            actionFeedback = LCDViewState.ActionFeedback(iconType: feedback.iconType, text: feedback.text)
+        } else {
+            actionFeedback = nil
         }
         .aspectRatio(4 / 3.2, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -274,6 +184,7 @@ struct GameView: View {
                         .stroke(AppTheme.Colors.lcdDark, lineWidth: 1.5)
                 )
         )
+        .equatable()
     }
 
     // MARK: - Age Badge
