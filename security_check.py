@@ -92,6 +92,21 @@ def check_insecure_urls(root_dir):
                             if 'hasPrefix("http://")' in line or 'hasPrefix("https://")' in line:
                                 is_allowed = True
 
+                            # Ignore comments
+                            if line.strip().startswith('//'):
+                                is_allowed = True
+
+                            # Ignore URLs inside comments (simple check: // comes before http://)
+                            if '//' in line:
+                                comment_index = line.find('//')
+                                url_index = line.find('http://')
+                                if comment_index != -1 and comment_index < url_index:
+                                    is_allowed = True
+
+                            # Ignore test assertions
+                            if 'XCTAssert' in line or 'expect(' in line:
+                                is_allowed = True
+
                             if not is_allowed:
                                 found_issues.append(f"Insecure URL 'http://' in {filepath}:{i} -> {line.strip()}")
             except Exception as e:
