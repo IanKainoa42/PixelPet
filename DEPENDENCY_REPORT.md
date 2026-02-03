@@ -13,6 +13,10 @@
 | 2024-05-21 | Jules | No external dependencies. Clean security sweep. | Updated report. |
 | [Previous Date] | [Previous Auditor] | Initial audit. | Created SecurityTests. |
 
+## Dependency Policy
+
+Major version bumps must be flagged for manual review instead of auto-merge.
+
 ## Dependency Audit
 
 **Tool(s) used:** `security_check.py`, Manual Inspection
