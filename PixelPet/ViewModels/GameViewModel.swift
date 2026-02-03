@@ -17,7 +17,12 @@ class GameViewModel: ObservableObject {
     @Published var evolutionOldStage: EvolutionStage = .egg
     @Published var evolutionNewStage: EvolutionStage = .baby
     
-    @Published var actionFeedback: (iconType: PixelIconType?, text: String)?
+    struct ActionFeedback: Equatable {
+        let iconType: PixelIconType?
+        let text: String
+    }
+
+    @Published var actionFeedback: ActionFeedback?
     
     // MARK: - AI
     
@@ -449,7 +454,7 @@ class GameViewModel: ObservableObject {
     
     private func showFeedback(iconType: PixelIconType?, text: String) {
         feedbackDismissTask?.cancel()
-        actionFeedback = (iconType, text)
+        actionFeedback = ActionFeedback(iconType: iconType, text: text)
         
         feedbackDismissTask = Task {
             try? await Task.sleep(nanoseconds: 3_000_000_000) // 3 seconds
