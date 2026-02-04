@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 /// Menu overlay sheet
@@ -6,6 +5,51 @@ struct MenuOverlay: View {
     @EnvironmentObject var viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
     
+    var body: some View {
+        MenuContentView(
+            onStats: {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    viewModel.showingStats = true
+                }
+            },
+            onChat: {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    viewModel.showingChat = true
+                }
+            },
+            onSave: {
+                viewModel.save()
+                dismiss()
+            },
+            onRestart: {
+                viewModel.restart()
+                dismiss()
+            },
+            onClose: {
+                dismiss()
+            }
+        )
+        .equatable()
+        .presentationDetents([.medium])
+    }
+}
+
+/// Extracted content view for Menu to enable Equatable and prevent re-renders
+struct MenuContentView: View, Equatable {
+    let onStats: () -> Void
+    let onChat: () -> Void
+    let onSave: () -> Void
+    let onRestart: () -> Void
+    let onClose: () -> Void
+
+    static func == (lhs: MenuContentView, rhs: MenuContentView) -> Bool {
+        // Menu content is static, so we can ignore closure changes (which happen on parent re-render)
+        // and treat all instances as equal to prevent body re-evaluation.
+        return true
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -19,43 +63,24 @@ struct MenuOverlay: View {
                         .foregroundColor(AppTheme.Colors.screenText)
                     
                     VStack(spacing: 12) {
-                        MenuButton(icon: "📊", text: "Stats") {
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                viewModel.showingStats = true
-                            }
-                        }
+                        MenuButton(icon: "📊", text: "Stats", action: onStats)
                         
-                        MenuButton(icon: "💬", text: "Chat") {
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                viewModel.showingChat = true
-                            }
-                        }
+                        MenuButton(icon: "💬", text: "Chat", action: onChat)
                         
-                        MenuButton(icon: "💾", text: "Save") {
-                            viewModel.save()
-                            dismiss()
-                        }
+                        MenuButton(icon: "💾", text: "Save", action: onSave)
                         
-                        MenuButton(icon: "🔄", text: "Restart") {
-                            viewModel.restart()
-                            dismiss()
-                        }
+                        MenuButton(icon: "🔄", text: "Restart", action: onRestart)
                     }
                     .padding()
                 }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") {
-                        dismiss()
-                    }
-                    .foregroundColor(AppTheme.Colors.screenText)
+                    Button("Close", action: onClose)
+                        .foregroundColor(AppTheme.Colors.screenText)
                 }
             }
         }
-        .presentationDetents([.medium])
     }
 }
 
