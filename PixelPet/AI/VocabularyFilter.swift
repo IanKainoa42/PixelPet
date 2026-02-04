@@ -28,7 +28,7 @@ enum VocabularyFilter {
             return "" // Eggs don't talk
             
         case .baby:
-            return filterToBabySpeak(text)
+            return filterToBabySpeak(text.lowercased())
             
         case .child:
             return simplifyForChild(text)
@@ -41,9 +41,9 @@ enum VocabularyFilter {
     
     // MARK: - Baby Filter
     
-    private static func filterToBabySpeak(_ text: String) -> String {
+    private static func filterToBabySpeak(_ lowerText: String) -> String {
         // If the response is already short and simple, just clean it up
-        let words = text.lowercased()
+        let words = lowerText
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }
         
@@ -63,7 +63,6 @@ enum VocabularyFilter {
         }
         
         // Fallback to context-appropriate baby speak
-        let lowerText = text.lowercased()
         if lowerText.contains("food") || lowerText.contains("eat") || lowerText.contains("hungry") {
             return "Hungwy! 😫"
         } else if lowerText.contains("play") || lowerText.contains("fun") {

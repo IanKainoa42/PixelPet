@@ -72,14 +72,14 @@ class MemoryManager: ObservableObject {
         
         // Check for name teaching
         if lower.contains("my name is") || lower.contains("i'm called") || lower.contains("call me") {
-            if let name = extractName(from: userMessage, patterns: ["my name is", "i'm called", "call me", "i am"]) {
+            if let name = extractName(from: userMessage, lowerText: lower, patterns: ["my name is", "i'm called", "call me", "i am"]) {
                 setOwnerName(name)
             }
         }
         
         // Check for creature name
         if lower.contains("your name is") || lower.contains("i'll call you") || lower.contains("you're called") {
-            if let name = extractName(from: userMessage, patterns: ["your name is", "i'll call you", "you're called", "you are"]) {
+            if let name = extractName(from: userMessage, lowerText: lower, patterns: ["your name is", "i'll call you", "you're called", "you are"]) {
                 setCreatureName(name)
             }
         }
@@ -90,8 +90,8 @@ class MemoryManager: ObservableObject {
         }
     }
     
-    private func extractName(from text: String, patterns: [String]) -> String? {
-        let lower = text.lowercased()
+    private func extractName(from text: String, lowerText: String, patterns: [String]) -> String? {
+        let lower = lowerText
         
         for pattern in patterns {
             if let range = lower.range(of: pattern) {
