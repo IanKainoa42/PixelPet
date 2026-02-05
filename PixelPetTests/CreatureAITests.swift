@@ -175,6 +175,32 @@ final class CreatureAITests: XCTestCase {
         }
     }
 
+    func testSpontaneousSpeech_Child_Happy() {
+        state.stage = .child
+        state.hunger = 50
+        state.happiness = 80 // > 70
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("fun") || speech.contains("love") || speech.contains("Yay") || speech.contains("now"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Child_Hungry() {
+        state.stage = .child
+        state.hunger = 20 // < 30
+        state.happiness = 50
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("hungry") || speech.contains("tummy") || speech.contains("Food") || speech.contains("food"), "Speech was: \(speech)")
+        }
+    }
+
     func testSpontaneousSpeech_Teen_Bored() {
         state.stage = .teen
         state.hunger = 100 // Not hungry

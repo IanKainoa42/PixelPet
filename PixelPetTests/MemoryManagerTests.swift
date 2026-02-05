@@ -63,6 +63,34 @@ final class MemoryManagerTests: XCTestCase {
         XCTAssertEqual(memoryManager.memory.learnedWords.last, "overflow")
     }
 
+    // MARK: - Favorite Tests
+
+    func testSetFavorite() {
+        // Initial
+        XCTAssertTrue(memoryManager.memory.favorites.isEmpty)
+
+        // Act
+        memoryManager.setFavorite("Pizza", category: "food")
+
+        // Assert
+        XCTAssertEqual(memoryManager.memory.favorites["food"], "Pizza")
+
+        // Assert Event Recorded
+        let eventExists = memoryManager.memory.importantEvents.contains {
+            $0.description == "Discovered favorite food: Pizza" && $0.importance == 3
+        }
+        XCTAssertTrue(eventExists)
+
+        // Act: Update existing category
+        memoryManager.setFavorite("Burger", category: "food")
+        XCTAssertEqual(memoryManager.memory.favorites["food"], "Burger")
+
+        let updateEventExists = memoryManager.memory.importantEvents.contains {
+            $0.description == "Discovered favorite food: Burger"
+        }
+        XCTAssertTrue(updateEventExists)
+    }
+
     // MARK: - Conversation & Extraction Tests
 
     func testExtractOwnerName() {
