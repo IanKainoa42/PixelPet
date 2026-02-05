@@ -32,44 +32,46 @@ final class LCDViewTests: XCTestCase {
         let feedback = LCDViewState.ActionFeedback(iconType: .feed, text: "Yum")
 
         let state1 = LCDViewState(
-            lives: 3,
-            energy: 80,
-            training: 50,
-            health: 90,
+            stats: StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+            indicators: StatusIndicatorsViewState(
+                needsHungryIndicator: false,
+                needsSleepyIndicator: false,
+                needsDirtyIndicator: false,
+                needsSickIndicator: false
+            ),
+            creature: CreatureViewState(
+                speech: "Hello",
+                stage: .baby,
+                mood: .happy,
+                isSleeping: false,
+                isDead: false,
+                isSick: false
+            ),
             hunger: 70,
             hygiene: 60,
-            needsHungryIndicator: false,
-            needsSleepyIndicator: false,
-            needsDirtyIndicator: false,
-            needsSickIndicator: false,
-            stage: .baby,
-            mood: .happy,
-            speech: "Hello",
-            isSleeping: false,
-            isDead: false,
-            isSick: false,
             actionFeedback: feedback,
             showingChat: false
         )
 
         // Identical
         let state2 = LCDViewState(
-            lives: 3,
-            energy: 80,
-            training: 50,
-            health: 90,
+            stats: StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+            indicators: StatusIndicatorsViewState(
+                needsHungryIndicator: false,
+                needsSleepyIndicator: false,
+                needsDirtyIndicator: false,
+                needsSickIndicator: false
+            ),
+            creature: CreatureViewState(
+                speech: "Hello",
+                stage: .baby,
+                mood: .happy,
+                isSleeping: false,
+                isDead: false,
+                isSick: false
+            ),
             hunger: 70,
             hygiene: 60,
-            needsHungryIndicator: false,
-            needsSleepyIndicator: false,
-            needsDirtyIndicator: false,
-            needsSickIndicator: false,
-            stage: .baby,
-            mood: .happy,
-            speech: "Hello",
-            isSleeping: false,
-            isDead: false,
-            isSick: false,
             actionFeedback: feedback,
             showingChat: false
         )
@@ -111,22 +113,28 @@ final class LCDViewTests: XCTestCase {
                       showingChat: Bool? = nil) -> LCDViewState {
 
         LCDViewState(
-            lives: lives ?? state.lives,
-            energy: energy ?? state.energy,
-            training: state.training,
-            health: state.health,
+            stats: StatsBarViewState(
+                lives: lives ?? state.stats.lives,
+                energy: energy ?? state.stats.energy,
+                training: state.stats.training,
+                health: state.stats.health
+            ),
+            indicators: StatusIndicatorsViewState(
+                needsHungryIndicator: needsHungryIndicator ?? state.indicators.needsHungryIndicator,
+                needsSleepyIndicator: state.indicators.needsSleepyIndicator,
+                needsDirtyIndicator: state.indicators.needsDirtyIndicator,
+                needsSickIndicator: state.indicators.needsSickIndicator
+            ),
+            creature: CreatureViewState(
+                speech: speech ?? state.creature.speech,
+                stage: stage ?? state.creature.stage,
+                mood: mood ?? state.creature.mood,
+                isSleeping: isSleeping ?? state.creature.isSleeping,
+                isDead: state.creature.isDead,
+                isSick: state.creature.isSick
+            ),
             hunger: hunger ?? state.hunger,
             hygiene: state.hygiene,
-            needsHungryIndicator: needsHungryIndicator ?? state.needsHungryIndicator,
-            needsSleepyIndicator: state.needsSleepyIndicator,
-            needsDirtyIndicator: state.needsDirtyIndicator,
-            needsSickIndicator: state.needsSickIndicator,
-            stage: stage ?? state.stage,
-            mood: mood ?? state.mood,
-            speech: speech ?? state.speech,
-            isSleeping: isSleeping ?? state.isSleeping,
-            isDead: state.isDead,
-            isSick: state.isSick,
             actionFeedback: actionFeedback ?? state.actionFeedback,
             showingChat: showingChat ?? state.showingChat
         )
@@ -139,22 +147,23 @@ final class LCDViewTests: XCTestCase {
         let viewModel2 = GameViewModel()
 
         let state = LCDViewState(
-            lives: 3,
-            energy: 80,
-            training: 50,
-            health: 90,
+            stats: StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+            indicators: StatusIndicatorsViewState(
+                needsHungryIndicator: false,
+                needsSleepyIndicator: false,
+                needsDirtyIndicator: false,
+                needsSickIndicator: false
+            ),
+            creature: CreatureViewState(
+                speech: nil,
+                stage: .baby,
+                mood: .happy,
+                isSleeping: false,
+                isDead: false,
+                isSick: false
+            ),
             hunger: 70,
             hygiene: 60,
-            needsHungryIndicator: false,
-            needsSleepyIndicator: false,
-            needsDirtyIndicator: false,
-            needsSickIndicator: false,
-            stage: .baby,
-            mood: .happy,
-            speech: nil,
-            isSleeping: false,
-            isDead: false,
-            isSick: false,
             actionFeedback: nil,
             showingChat: false
         )
