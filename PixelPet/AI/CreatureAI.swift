@@ -154,6 +154,7 @@ class CreatureAI: ObservableObject {
             phrase = Phrases.Adult.neutral.randomElement()!
         }
 
+        // PERF: Optimize repeated string allocations
         return phrase.replacingOccurrences(of: "%@", with: name)
     }
     
