@@ -143,18 +143,18 @@ class CreatureAI: ObservableObject {
     private func adultSpontaneousSpeech(state: GameState) -> String {
         let name = memoryManager.memory.ownerName ?? "friend"
         
-        let phrase: String
+        let generator: (String) -> String
         if state.hunger < 30 {
-            phrase = Phrases.Adult.hungry.randomElement()!
+            generator = Phrases.Adult.hungry.randomElement()!
         } else if state.happiness < 30 {
-            phrase = Phrases.Adult.sad.randomElement()!
+            generator = Phrases.Adult.sad.randomElement()!
         } else if state.happiness > 70 {
-            phrase = Phrases.Adult.happy.randomElement()!
+            generator = Phrases.Adult.happy.randomElement()!
         } else {
-            phrase = Phrases.Adult.neutral.randomElement()!
+            generator = Phrases.Adult.neutral.randomElement()!
         }
 
-        return phrase.replacingOccurrences(of: "%@", with: name)
+        return generator(name)
     }
     
     // MARK: - Fallback Responses
@@ -233,27 +233,27 @@ class CreatureAI: ObservableObject {
         }
 
         struct Adult {
-            static let hungry = [
-                "Hey %@, I could really use a snack! 🍔",
-                "Getting a bit hungry over here!",
-                "Food would be amazing right about now 😋"
+            static let hungry: [(String) -> String] = [
+                { "Hey \($0), I could really use a snack! 🍔" },
+                { _ in "Getting a bit hungry over here!" },
+                { _ in "Food would be amazing right about now 😋" }
             ]
-            static let sad = [
-                "I miss hanging out with you, %@ 💙",
-                "Could use some company!",
-                "Feeling a bit lonely... 🥺"
+            static let sad: [(String) -> String] = [
+                { "I miss hanging out with you, \($0) 💙" },
+                { _ in "Could use some company!" },
+                { _ in "Feeling a bit lonely... 🥺" }
             ]
-            static let happy = [
-                "Life is good! 😊",
-                "Thanks for taking such good care of me, %@! 💕",
-                "I'm so lucky to have you ✨",
-                "What a great day! 🌟"
+            static let happy: [(String) -> String] = [
+                { _ in "Life is good! 😊" },
+                { "Thanks for taking such good care of me, \($0)! 💕" },
+                { _ in "I'm so lucky to have you ✨" },
+                { _ in "What a great day! 🌟" }
             ]
-            static let neutral = [
-                "Hey %@! 👋",
-                "What's on your mind? 💭",
-                "Nice to see you! 😊",
-                "How's it going? 🙂"
+            static let neutral: [(String) -> String] = [
+                { "Hey \($0)! 👋" },
+                { _ in "What's on your mind? 💭" },
+                { _ in "Nice to see you! 😊" },
+                { _ in "How's it going? 🙂" }
             ]
         }
     }
