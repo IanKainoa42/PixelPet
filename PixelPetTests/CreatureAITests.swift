@@ -175,6 +175,45 @@ final class CreatureAITests: XCTestCase {
         }
     }
 
+    func testSpontaneousSpeech_Child_Hungry() {
+        state.stage = .child
+        state.hunger = 0 // Very hungry
+        state.happiness = 50
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("hungry") || speech.contains("tummy") || speech.contains("food"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Child_Sad() {
+        state.stage = .child
+        state.hunger = 50
+        state.happiness = 0 // Very sad
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("Play") || speech.contains("bored") || speech.contains("play"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Child_Happy() {
+        state.stage = .child
+        state.hunger = 50
+        state.happiness = 100 // Very happy
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("fun") || speech.contains("love") || speech.contains("Yay") || speech.contains("do"), "Speech was: \(speech)")
+        }
+    }
+
     func testSpontaneousSpeech_Teen_Bored() {
         state.stage = .teen
         state.hunger = 100 // Not hungry
@@ -196,7 +235,29 @@ final class CreatureAITests: XCTestCase {
 
         let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
         XCTAssertNotNil(speech)
-        // Adult neutral phrases *might* contain name, but not always.
+        if let speech = speech {
+            XCTAssertFalse(speech.contains("%@"), "Should have replaced placeholder in: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Adult_NameReplacement_Explicit() {
+        state.stage = .adult
+        state.hunger = 100
+        state.happiness = 50
+        creatureAI.memoryManager.setOwnerName("Jules")
+
+        // We want to verify that the name "Jules" appears if the template had a placeholder.
+        // Since we can't force the template, we just check that no placeholders remain.
+        // And if we get lucky with a greeting, it should have the name.
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+             XCTAssertFalse(speech.contains("%@"), "Should not contain placeholder")
+             if speech.lowercased().contains("hey ") {
+                 XCTAssertTrue(speech.contains("Jules"), "Greeting should contain name")
+             }
+        }
     }
 }
 

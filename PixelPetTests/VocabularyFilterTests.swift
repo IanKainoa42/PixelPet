@@ -32,6 +32,24 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertEqual(result, "Yay yay! 🎉")
     }
 
+    func testFilter_BabyStage_ContextSleep() {
+        let input = "I am so tired"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Sleepy... 💤")
+    }
+
+    func testFilter_BabyStage_ContextNo() {
+        let input = "No, don't do that"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "No no! 😤")
+    }
+
+    func testFilter_BabyStage_ContextYes() {
+        let input = "Yes, I am happy"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Yay! ✨")
+    }
+
     func testFilter_BabyStage_UnknownContext_ReturnsPeep() {
         let input = "Complex philosophy discussion"
         let result = VocabularyFilter.filter(input, for: .baby)
@@ -46,11 +64,42 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.lowercased().contains("but"), "Should replace 'However' with 'but'")
     }
 
+    func testFilter_ChildStage_MoreSimplifications() {
+        let replacements = [
+            ("Therefore", "so"),
+            ("Consequently", "so"),
+            ("Furthermore", "and"),
+            ("Fantastic", "super cool"),
+            ("Unfortunately", "oh no")
+        ]
+
+        for (complex, expected) in replacements {
+            let result = VocabularyFilter.filter(complex + " it happened", for: .child)
+            XCTAssertTrue(result.lowercased().contains(expected.lowercased()), "Should replace '\(complex)' with '\(expected)'")
+        }
+    }
+
     func testFilter_ChildStage_RemovesTooComplexWords() {
         let input = "This is essentially good"
         let result = VocabularyFilter.filter(input, for: .child)
         XCTAssertFalse(result.contains("essentially"), "Should remove 'essentially'")
         XCTAssertTrue(result.contains("good"), "Should keep simple words")
+    }
+
+    func testFilter_ChildStage_LimitsLength() {
+        // Create 3 sentences
+        let input = "Sentence one. Sentence two. Sentence three."
+        let result = VocabularyFilter.filter(input, for: .child)
+
+        // Should be truncated to 2 sentences
+        let sentences = result.components(separatedBy: ". ")
+        // Logic might vary slightly based on splitting, but essentially check content
+        XCTAssertTrue(result.contains("Sentence one"))
+        XCTAssertTrue(result.contains("Sentence two"))
+        XCTAssertFalse(result.contains("Sentence three"))
+
+        // Should ensure punctuation
+        XCTAssertTrue(result.hasSuffix("!") || result.hasSuffix("."))
     }
 
     // MARK: - Adult Stage Tests
@@ -83,21 +132,5 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.contains("sowwy"))
         XCTAssertTrue(result.contains("weally"))
         XCTAssertTrue(result.contains("wa-wa"))
-    }
-
-    func testFilter_ChildStage_LimitsLength() {
-        // Create 3 sentences
-        let input = "Sentence one. Sentence two. Sentence three."
-        let result = VocabularyFilter.filter(input, for: .child)
-
-        // Should be truncated to 2 sentences
-        let sentences = result.components(separatedBy: ". ")
-        // Logic might vary slightly based on splitting, but essentially check content
-        XCTAssertTrue(result.contains("Sentence one"))
-        XCTAssertTrue(result.contains("Sentence two"))
-        XCTAssertFalse(result.contains("Sentence three"))
-
-        // Should ensure punctuation
-        XCTAssertTrue(result.hasSuffix("!") || result.hasSuffix("."))
     }
 }
