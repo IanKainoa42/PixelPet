@@ -73,34 +73,24 @@ struct GameView: View {
             LCDView(
                 viewModel: viewModel,
                 state: LCDViewState(
-                    stats: StatsBarViewState(
-                        lives: viewModel.state.lives,
-                        energy: Int(viewModel.state.energy),
-                        training: Int(viewModel.state.training),
-                        health: Int(viewModel.state.health)
-                    ),
-                    indicators: StatusIndicatorsViewState(
-                        needsHungryIndicator: viewModel.needsHungryIndicator,
-                        needsSleepyIndicator: viewModel.needsSleepyIndicator,
-                        needsDirtyIndicator: viewModel.needsDirtyIndicator,
-                        needsSickIndicator: viewModel.needsSickIndicator
-                    ),
-                    creature: CreatureViewState(
-                        speech: viewModel.creatureAI.currentSpeech,
-                        stage: viewModel.state.stage,
-                        mood: viewModel.currentMood,
-                        isSleeping: viewModel.state.isSleeping,
-                        isDead: viewModel.state.isDead,
-                        isSick: viewModel.state.isSick
-                    ),
-                    hunger: Int(viewModel.state.hunger),
-                    hygiene: Int(viewModel.state.hygiene),
+                    lives: viewModel.state.lives,
                     energy: Int(viewModel.state.energy),
                     training: Int(viewModel.state.training),
-                    feedbackIcon: viewModel.actionFeedback?.iconType,
-                    feedbackText: viewModel.actionFeedback?.text,
-                    showingChat: viewModel.showingChat,
-                    stage: viewModel.state.stage
+                    health: Int(viewModel.state.health),
+                    hunger: Int(viewModel.state.hunger),
+                    hygiene: Int(viewModel.state.hygiene),
+                    needsHungryIndicator: viewModel.needsHungryIndicator,
+                    needsSleepyIndicator: viewModel.needsSleepyIndicator,
+                    needsDirtyIndicator: viewModel.needsDirtyIndicator,
+                    needsSickIndicator: viewModel.needsSickIndicator,
+                    stage: viewModel.state.stage,
+                    mood: viewModel.currentMood,
+                    speech: viewModel.creatureAI.currentSpeech,
+                    isSleeping: viewModel.state.isSleeping,
+                    isDead: viewModel.state.isDead,
+                    isSick: viewModel.state.isSick,
+                    actionFeedback: viewModel.actionFeedback.map { LCDViewState.ActionFeedback(iconType: $0.iconType, text: $0.text) },
+                    showingChat: viewModel.showingChat
                 )
             )
             .equatable()

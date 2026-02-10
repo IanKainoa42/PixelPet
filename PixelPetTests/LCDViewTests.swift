@@ -84,6 +84,9 @@ final class LCDViewTests: XCTestCase {
 
         // Difference in Status Indicators
         XCTAssertNotEqual(state1, copy(state1, needsHungryIndicator: true))
+        XCTAssertNotEqual(state1, copy(state1, needsSleepyIndicator: true))
+        XCTAssertNotEqual(state1, copy(state1, needsDirtyIndicator: true))
+        XCTAssertNotEqual(state1, copy(state1, needsSickIndicator: true))
 
         // Difference in Creature State
         XCTAssertNotEqual(state1, copy(state1, stage: .child))
@@ -103,6 +106,9 @@ final class LCDViewTests: XCTestCase {
                       energy: Int? = nil,
                       hunger: Int? = nil,
                       needsHungryIndicator: Bool? = nil,
+                      needsSleepyIndicator: Bool? = nil,
+                      needsDirtyIndicator: Bool? = nil,
+                      needsSickIndicator: Bool? = nil,
                       stage: EvolutionStage? = nil,
                       mood: Mood? = nil,
                       speech: String? = nil,
@@ -118,9 +124,9 @@ final class LCDViewTests: XCTestCase {
             hunger: hunger ?? state.hunger,
             hygiene: state.hygiene,
             needsHungryIndicator: needsHungryIndicator ?? state.needsHungryIndicator,
-            needsSleepyIndicator: state.needsSleepyIndicator,
-            needsDirtyIndicator: state.needsDirtyIndicator,
-            needsSickIndicator: state.needsSickIndicator,
+            needsSleepyIndicator: needsSleepyIndicator ?? state.needsSleepyIndicator,
+            needsDirtyIndicator: needsDirtyIndicator ?? state.needsDirtyIndicator,
+            needsSickIndicator: needsSickIndicator ?? state.needsSickIndicator,
             stage: stage ?? state.stage,
             mood: mood ?? state.mood,
             speech: speech ?? state.speech,
