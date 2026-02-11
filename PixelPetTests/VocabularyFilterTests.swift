@@ -53,6 +53,36 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.contains("good"), "Should keep simple words")
     }
 
+    func testSimplifyForChild_AllReplacements() {
+        // Map of input -> expected substring
+        let testCases: [String: String] = [
+            "therefore": "so",
+            "however": "but",
+            "consequently": "so",
+            "furthermore": "and",
+            "nevertheless": "but",
+            "perhaps": "maybe",
+            "approximately": "about",
+            "certainly": "yes",
+            "definitely": "yes yes",
+            "absolutely": "yes yes",
+            "unfortunately": "oh no",
+            "excellent": "super good",
+            "wonderful": "really good",
+            "fantastic": "super cool",
+            "magnificent": "so cool"
+        ]
+
+        for (input, expected) in testCases {
+            // Embed in a sentence to ensure context replacement works
+            let sentence = "It is \(input) true."
+            let result = VocabularyFilter.filter(sentence, for: .child)
+
+            XCTAssertTrue(result.lowercased().contains(expected.lowercased()),
+                          "Should replace '\(input)' with '\(expected)'. Result was: \(result)")
+        }
+    }
+
     // MARK: - Adult Stage Tests
 
     func testFilter_AdultStage_ReturnsOriginalText() {
