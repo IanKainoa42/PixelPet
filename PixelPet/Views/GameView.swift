@@ -70,6 +70,7 @@ struct GameView: View {
     private var deviceFrame: some View {
         VStack(spacing: 0) {
             // LCD Screen Area
+            // FIXME: LCDViewState initialization uses 'stats', 'indicators', 'creature' which do not exist in LCDViewState struct. This logic seems broken or outdated.
             LCDView(
                 viewModel: viewModel,
                 state: LCDViewState(
