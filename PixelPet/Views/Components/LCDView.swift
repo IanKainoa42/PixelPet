@@ -2,29 +2,14 @@ import SwiftUI
 
 /// State for LCDView to enable Equatable conformance and memoization
 struct LCDViewState: Equatable {
-    // Stats
-    let lives: Int
-    let energy: Int
-    let training: Int
-    let health: Int
+    // Nested States for clean separation and reduced duplication
+    let stats: StatsBarViewState
+    let indicators: StatusIndicatorsViewState
+    let creature: CreatureViewState
 
-    // Progress Bars
+    // Progress Bars (Values used directly in grid)
     let hunger: Int
     let hygiene: Int
-
-    // Status Indicators
-    let needsHungryIndicator: Bool
-    let needsSleepyIndicator: Bool
-    let needsDirtyIndicator: Bool
-    let needsSickIndicator: Bool
-
-    // Creature State
-    let stage: EvolutionStage
-    let mood: Mood
-    let speech: String?
-    let isSleeping: Bool
-    let isDead: Bool
-    let isSick: Bool
 
     // Chat/Feedback
     let actionFeedback: ActionFeedback?
@@ -73,28 +58,14 @@ struct LCDView: View, Equatable {
                 // Top bar: Stats on left, Status indicators on right
                 HStack(alignment: .center) {
                     // Stats bar (lives, health)
-                    StatsBarView(
-                        state: StatsBarViewState(
-                            lives: state.lives,
-                            energy: state.energy,
-                            training: state.training,
-                            health: state.health
-                        )
-                    )
-                    .equatable()
+                    StatsBarView(state: state.stats)
+                        .equatable()
 
                     Spacer()
 
                     // Status warning indicators
-                    StatusIndicatorsView(
-                        state: StatusIndicatorsViewState(
-                            needsHungryIndicator: state.needsHungryIndicator,
-                            needsSleepyIndicator: state.needsSleepyIndicator,
-                            needsDirtyIndicator: state.needsDirtyIndicator,
-                            needsSickIndicator: state.needsSickIndicator
-                        )
-                    )
-                    .equatable()
+                    StatusIndicatorsView(state: state.indicators)
+                        .equatable()
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 10)
@@ -104,14 +75,7 @@ struct LCDView: View, Equatable {
                 // Creature - centered and prominent
                 CreatureView(
                     viewModel: viewModel,
-                    state: CreatureViewState(
-                        speech: state.speech,
-                        stage: state.stage,
-                        mood: state.mood,
-                        isSleeping: state.isSleeping,
-                        isDead: state.isDead,
-                        isSick: state.isSick
-                    )
+                    state: state.creature
                 )
                 .equatable()
                 .frame(height: 110)
@@ -132,7 +96,7 @@ struct LCDView: View, Equatable {
             }
 
             // Night mode overlay
-            if state.isSleeping {
+            if state.creature.isSleeping {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(AppTheme.Colors.lcdDark.opacity(0.75))
 
@@ -152,7 +116,7 @@ struct LCDView: View, Equatable {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
         )
-        .animation(.easeInOut(duration: 0.3), value: state.isSleeping)
+        .animation(.easeInOut(duration: 0.3), value: state.creature.isSleeping)
     }
 
     // MARK: - Progress Bars Grid
@@ -166,9 +130,9 @@ struct LCDView: View, Equatable {
                     .equatable()
             }
             HStack(spacing: 16) {
-                ProgressBarView(iconType: .sleep, value: Double(state.energy))
+                ProgressBarView(iconType: .sleep, value: Double(state.stats.energy))
                     .equatable()
-                ProgressBarView(iconType: .train, value: Double(state.training))
+                ProgressBarView(iconType: .train, value: Double(state.stats.training))
                     .equatable()
             }
         }
@@ -182,10 +146,10 @@ struct LCDView: View, Equatable {
             if let feedback = state.actionFeedback {
                 feedbackBubble(feedback)
                     .transition(.scale.combined(with: .opacity))
-            } else if !state.showingChat && state.stage != .egg {
+            } else if !state.showingChat && state.creature.stage != .egg {
                 // Quick chat suggestions
                 QuickChatBubblesView(
-                    state: QuickChatBubblesViewState(stage: state.stage),
+                    state: QuickChatBubblesViewState(stage: state.creature.stage),
                     onChat: viewModel.sendChat
                 )
                 .equatable()
