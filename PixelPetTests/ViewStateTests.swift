@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import PixelPet
 
 final class ViewStateTests: XCTestCase {
@@ -14,7 +15,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
 
         // Identical
@@ -23,7 +25,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertEqual(state1, state2)
 
@@ -33,7 +36,8 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date1,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertNotEqual(state1, state3)
 
@@ -43,9 +47,21 @@ final class ViewStateTests: XCTestCase {
             feedCooldown: date2,
             playCooldown: date1,
             cleanCooldown: date1,
-            trainingCooldown: date1
+            trainingCooldown: date1,
+            disciplineCooldown: date1
         )
         XCTAssertNotEqual(state1, state4)
+
+        // Different discipline cooldown
+        let state5 = ControlsViewState(
+            isSleeping: false,
+            feedCooldown: date1,
+            playCooldown: date1,
+            cleanCooldown: date1,
+            trainingCooldown: date1,
+            disciplineCooldown: date2
+        )
+        XCTAssertNotEqual(state1, state5)
     }
 
     // MARK: - CreatureViewState Tests
@@ -170,6 +186,31 @@ final class ViewStateTests: XCTestCase {
             needsSickIndicator: true
         )
         XCTAssertNotEqual(state1, state6)
+    }
+
+    // MARK: - StatusIndicatorsView Tests
+
+    func testStatusIndicatorsView_Equality() {
+        let state = StatusIndicatorsViewState(
+            needsHungryIndicator: false,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: false,
+            needsSickIndicator: false
+        )
+
+        let view1 = StatusIndicatorsView(state: state)
+        let view2 = StatusIndicatorsView(state: state)
+
+        XCTAssertTrue(view1 == view2)
+
+        let diffState = StatusIndicatorsViewState(
+            needsHungryIndicator: true,
+            needsSleepyIndicator: false,
+            needsDirtyIndicator: false,
+            needsSickIndicator: false
+        )
+        let view3 = StatusIndicatorsView(state: diffState)
+        XCTAssertFalse(view1 == view3)
     }
 
     // MARK: - StatsBarViewState Tests
