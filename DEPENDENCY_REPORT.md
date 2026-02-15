@@ -69,6 +69,7 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 
 ### Actions Taken
 
+- Enabled CI security checks in `.github/workflows/swift.yml`.
 - Created `security_check.py` to automate dependency and security audits.
 - Verified codebase is clean of common low-hanging security fruits.
 - Confirmed strict transport security tests are in place.
