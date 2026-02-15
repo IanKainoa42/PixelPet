@@ -38,21 +38,37 @@ class MemoryManager: ObservableObject {
         Task { await save() }
     }
     
-    func setOwnerName(_ name: String) {
+    // MARK: - Private Helpers (No Save)
+
+    private func _setOwnerName(_ name: String) {
         memory.ownerName = name
         memory.recordEvent("Learned owner's name: \(name)", importance: 5)
-        Task { await save() }
     }
     
-    func setCreatureName(_ name: String) {
+    private func _setCreatureName(_ name: String) {
         memory.creatureName = name
         memory.recordEvent("Was given the name: \(name)", importance: 5)
-        Task { await save() }
     }
     
-    func setFavorite(_ thing: String, category: String) {
+    private func _setFavorite(_ thing: String, category: String) {
         memory.setFavorite(thing, category: category)
         memory.recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
+    }
+
+    // MARK: - Public Setters
+
+    func setOwnerName(_ name: String) {
+        _setOwnerName(name)
+        Task { await save() }
+    }
+
+    func setCreatureName(_ name: String) {
+        _setCreatureName(name)
+        Task { await save() }
+    }
+
+    func setFavorite(_ thing: String, category: String) {
+        _setFavorite(thing, category: category)
         Task { await save() }
     }
     
@@ -61,9 +77,10 @@ class MemoryManager: ObservableObject {
     func recordConversation(user: String, creature: String) {
         memory.recordConversation(user: user, creature: creature)
         
-        // Try to learn from the conversation
+        // Try to learn from the conversation (updates memory internally without saving)
         extractLearnings(from: user)
         
+        // Save everything at once
         Task { await save() }
     }
     
@@ -73,14 +90,14 @@ class MemoryManager: ObservableObject {
         // Check for name teaching
         if lower.contains("my name is") || lower.contains("i'm called") || lower.contains("call me") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["my name is", "i'm called", "call me", "i am"]) {
-                setOwnerName(name)
+                _setOwnerName(name)
             }
         }
         
         // Check for creature name
         if lower.contains("your name is") || lower.contains("i'll call you") || lower.contains("you're called") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["your name is", "i'll call you", "you're called", "you are"]) {
-                setCreatureName(name)
+                _setCreatureName(name)
             }
         }
         
