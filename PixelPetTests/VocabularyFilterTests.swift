@@ -32,6 +32,24 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertEqual(result, "Yay yay! 🎉")
     }
 
+    func testFilter_BabyStage_ContextSleep() {
+        let input = "I am so tired"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Sleepy... 💤")
+    }
+
+    func testFilter_BabyStage_ContextNo() {
+        let input = "No, don't do that"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "No no! 😤")
+    }
+
+    func testFilter_BabyStage_ContextYes() {
+        let input = "Yes, I am happy"
+        let result = VocabularyFilter.filter(input, for: .baby)
+        XCTAssertEqual(result, "Yay! ✨")
+    }
+
     func testFilter_BabyStage_UnknownContext_ReturnsPeep() {
         let input = "Complex philosophy discussion"
         let result = VocabularyFilter.filter(input, for: .baby)
@@ -44,6 +62,21 @@ final class VocabularyFilterTests: XCTestCase {
         let input = "However I am hungry"
         let result = VocabularyFilter.filter(input, for: .child)
         XCTAssertTrue(result.lowercased().contains("but"), "Should replace 'However' with 'but'")
+    }
+
+    func testFilter_ChildStage_MoreSimplifications() {
+        let replacements = [
+            ("Therefore", "so"),
+            ("Consequently", "so"),
+            ("Furthermore", "and"),
+            ("Fantastic", "super cool"),
+            ("Unfortunately", "oh no")
+        ]
+
+        for (complex, expected) in replacements {
+            let result = VocabularyFilter.filter(complex + " it happened", for: .child)
+            XCTAssertTrue(result.lowercased().contains(expected.lowercased()), "Should replace '\(complex)' with '\(expected)'")
+        }
     }
 
     func testFilter_ChildStage_RemovesTooComplexWords() {
