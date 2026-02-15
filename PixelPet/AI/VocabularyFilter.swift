@@ -20,6 +20,36 @@ enum VocabularyFilter {
         "specifically", "essentially", "fundamentally", "primarily",
         "ultimately", "approximately", "significantly", "relatively"
     ]
+
+    // Child vocabulary replacements
+    private static let childReplacements: [String: String] = [
+        "therefore": "so",
+        "however": "but",
+        "consequently": "so",
+        "furthermore": "and",
+        "nevertheless": "but",
+        "perhaps": "maybe",
+        "approximately": "about",
+        "certainly": "yes",
+        "definitely": "yes yes",
+        "absolutely": "yes yes",
+        "unfortunately": "oh no",
+        "excellent": "super good",
+        "wonderful": "really good",
+        "fantastic": "super cool",
+        "magnificent": "so cool"
+    ]
+
+    // Baby speak transformations
+    private static let babifications: [String: String] = [
+        "love": "wuv",
+        "hungry": "hungwy",
+        "little": "wittle",
+        "please": "pwease",
+        "sorry": "sowwy",
+        "really": "weally",
+        "water": "wa-wa"
+    ]
     
     private static let replacements: [String: String] = [
         "therefore": "so",
