@@ -2,7 +2,7 @@ import SwiftUI
 
 /// State for LCDView to enable Equatable conformance and memoization
 struct LCDViewState: Equatable {
-    // Nested States for clean separation and reduced duplication
+    // Nested States
     let stats: StatsBarViewState
     let indicators: StatusIndicatorsViewState
     let creature: CreatureViewState
@@ -28,7 +28,7 @@ struct LCDViewState: Equatable {
 
 struct LCDView: View, Equatable {
     let state: LCDViewState
-    @ObservedObject var viewModel: GameViewModel
+    let viewModel: GameViewModel
 
     static func == (lhs: LCDView, rhs: LCDView) -> Bool {
         lhs.state == rhs.state && lhs.viewModel === rhs.viewModel

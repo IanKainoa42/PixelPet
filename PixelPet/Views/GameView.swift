@@ -95,7 +95,9 @@ struct GameView: View {
                     ),
                     hunger: Int(viewModel.state.hunger),
                     hygiene: Int(viewModel.state.hygiene),
-                    actionFeedback: viewModel.actionFeedback.map { LCDViewState.ActionFeedback(iconType: $0.iconType, text: $0.text) },
+                    actionFeedback: viewModel.actionFeedback.map {
+                        LCDViewState.ActionFeedback(iconType: $0.iconType, text: $0.text)
+                    },
                     showingChat: viewModel.showingChat
                 )
             )
