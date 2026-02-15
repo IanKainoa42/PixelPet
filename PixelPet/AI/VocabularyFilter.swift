@@ -139,9 +139,15 @@ enum VocabularyFilter {
             .joined(separator: " ")
         
         // Limit length for child
-        let sentences = result.components(separatedBy: ". ")
+        var sentences: [String] = []
+        result.enumerateSubstrings(in: result.startIndex..., options: .bySentences) { (substring, _, _, _) in
+            if let sentence = substring {
+                sentences.append(sentence.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        }
+
         if sentences.count > 2 {
-            result = sentences.prefix(2).joined(separator: ". ")
+            result = sentences.prefix(2).joined(separator: " ")
             if !result.hasSuffix(".") && !result.hasSuffix("!") && !result.hasSuffix("?") {
                 result += "!"
             }
