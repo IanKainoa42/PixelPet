@@ -4,7 +4,7 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
-| 2026-02-11 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. Confirmed zero-dependency status (no npm/yarn). |
+| 2026-02-14 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-04 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-03 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-28 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
@@ -69,6 +69,7 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 
 ### Actions Taken
 
+- Enabled CI security checks in `.github/workflows/swift.yml`.
 - Created `security_check.py` to automate dependency and security audits.
 - Verified codebase is clean of common low-hanging security fruits.
 - Confirmed strict transport security tests are in place.
