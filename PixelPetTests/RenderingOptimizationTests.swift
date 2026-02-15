@@ -90,4 +90,21 @@ final class RenderingOptimizationTests: XCTestCase {
         let view3 = InlineChatView(state: InlineChatViewState(stage: .adult), onSend: { _ in }, onClose: {})
         XCTAssertFalse(view1 == view3)
     }
+
+    // MARK: - ChatBubbleView Tests
+
+    func testChatBubbleView_Equality() {
+        let view1 = ChatBubbleView(text: "Hello", stage: .baby)
+        let view2 = ChatBubbleView(text: "Hello", stage: .baby)
+
+        // Identical
+        XCTAssertTrue(view1 == view2, "ChatBubbleViews with same text and stage should be equal")
+
+        // Differences
+        let view3 = ChatBubbleView(text: "Hi", stage: .baby)
+        XCTAssertFalse(view1 == view3, "ChatBubbleViews with different text should not be equal")
+
+        let view4 = ChatBubbleView(text: "Hello", stage: .child)
+        XCTAssertFalse(view1 == view4, "ChatBubbleViews with different stage should not be equal")
+    }
 }
