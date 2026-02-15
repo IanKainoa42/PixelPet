@@ -14,7 +14,7 @@ struct CreatureViewState: Equatable {
 struct CreatureView: View, Equatable {
     let viewModel: GameViewModel
     let state: CreatureViewState
-    
+
     static func == (lhs: CreatureView, rhs: CreatureView) -> Bool {
         return lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
     }
@@ -24,13 +24,14 @@ struct CreatureView: View, Equatable {
             // Chat bubble
             if let speech = state.speech {
                 ChatBubbleView(text: speech, stage: state.stage)
+                    .equatable()
                     .transition(.scale.combined(with: .opacity))
                     .onTapGesture {
                         viewModel.creatureAI.clearSpeech()
                     }
             }
             
-            // Bouncing Creature Sprite
+            // Creature sprite with isolated animation state
             BouncingCreatureSprite(
                 stage: state.stage,
                 mood: state.mood,
@@ -41,6 +42,7 @@ struct CreatureView: View, Equatable {
                     viewModel.showingChat = true
                 }
             )
+            .equatable()
         }
     }
 }

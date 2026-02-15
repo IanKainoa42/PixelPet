@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Isolated sprite component for the creature to prevent unnecessary re-renders of the parent view during animation.
 struct BouncingCreatureSprite: View, Equatable {
     let stage: EvolutionStage
     let mood: Mood
@@ -11,6 +12,7 @@ struct BouncingCreatureSprite: View, Equatable {
     @State private var bounceOffset: CGFloat = 0
 
     static func == (lhs: BouncingCreatureSprite, rhs: BouncingCreatureSprite) -> Bool {
+        // Exclude onChatRequest from equality check as it's a closure and doesn't affect visual state
         return lhs.stage == rhs.stage &&
                lhs.mood == rhs.mood &&
                lhs.isSleeping == rhs.isSleeping &&
@@ -20,6 +22,7 @@ struct BouncingCreatureSprite: View, Equatable {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Creature sprite
             ZStack {
                 // Creature
                 Text(stage.sprite)
@@ -74,6 +77,7 @@ struct BouncingCreatureSprite: View, Equatable {
     }
 
     private func handleTap() {
+        // Show chat or make creature speak
         if stage.canTalk {
             onChatRequest()
         } else if stage == .egg {
