@@ -53,6 +53,40 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.contains("good"), "Should keep simple words")
     }
 
+    func testFilter_ChildStage_LimitsLength() {
+        // Create 3 sentences
+        let input = "Sentence one. Sentence two. Sentence three."
+        let result = VocabularyFilter.filter(input, for: .child)
+
+        // Should be truncated to 2 sentences
+        let sentences = result.components(separatedBy: ". ")
+        // Logic might vary slightly based on splitting, but essentially check content
+        XCTAssertTrue(result.contains("Sentence one"))
+        XCTAssertTrue(result.contains("Sentence two"))
+        XCTAssertFalse(result.contains("Sentence three"))
+
+        // Should ensure punctuation
+        XCTAssertTrue(result.hasSuffix("!") || result.hasSuffix("."))
+    }
+
+    func testFilter_ChildStage_MixedCaseReplacements() {
+        let input = "HOWEVER I am hungry"
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertTrue(result.contains("but"), "Should replace 'HOWEVER' with 'but'")
+    }
+
+    func testFilter_ChildStage_Empty() {
+        let input = ""
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertEqual(result, "")
+    }
+
+    func testFilter_ChildStage_Whitespace() {
+        let input = "   "
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertEqual(result, "")
+    }
+
     // MARK: - Adult Stage Tests
 
     func testFilter_AdultStage_ReturnsOriginalText() {
@@ -85,19 +119,9 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.contains("wa-wa"))
     }
 
-    func testFilter_ChildStage_LimitsLength() {
-        // Create 3 sentences
-        let input = "Sentence one. Sentence two. Sentence three."
-        let result = VocabularyFilter.filter(input, for: .child)
-
-        // Should be truncated to 2 sentences
-        let sentences = result.components(separatedBy: ". ")
-        // Logic might vary slightly based on splitting, but essentially check content
-        XCTAssertTrue(result.contains("Sentence one"))
-        XCTAssertTrue(result.contains("Sentence two"))
-        XCTAssertFalse(result.contains("Sentence three"))
-
-        // Should ensure punctuation
-        XCTAssertTrue(result.hasSuffix("!") || result.hasSuffix("."))
+    func testBabify_MixedCase() {
+        let input = "LoVe"
+        let result = VocabularyFilter.babify(input)
+        XCTAssertEqual(result, "wuv")
     }
 }
