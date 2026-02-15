@@ -142,6 +142,25 @@ enum VocabularyFilter {
     
     // MARK: - Child Filter
     
+    // Replace complex words with simpler alternatives
+    private static let childReplacements: [String: String] = [
+        "therefore": "so",
+        "however": "but",
+        "consequently": "so",
+        "furthermore": "and",
+        "nevertheless": "but",
+        "perhaps": "maybe",
+        "approximately": "about",
+        "certainly": "yes",
+        "definitely": "yes yes",
+        "absolutely": "yes yes",
+        "unfortunately": "oh no",
+        "excellent": "super good",
+        "wonderful": "really good",
+        "fantastic": "super cool",
+        "magnificent": "so cool"
+    ]
+
     private static func simplifyForChild(_ text: String) -> String {
         var result = text
         
@@ -188,6 +207,16 @@ enum VocabularyFilter {
     
     // MARK: - Helpers
     
+    private static let babyReplacements: [String: String] = [
+        "love": "wuv",
+        "hungry": "hungwy",
+        "little": "wittle",
+        "please": "pwease",
+        "sorry": "sowwy",
+        "really": "weally",
+        "water": "wa-wa"
+    ]
+
     /// Add cute baby-speak transformations
     static func babify(_ text: String) -> String {
         var result = text.lowercased()
