@@ -39,15 +39,23 @@ class MemoryManager: ObservableObject {
     }
     
     func setOwnerName(_ name: String) {
+        _setOwnerName(name)
+        Task { await save() }
+    }
+
+    private func _setOwnerName(_ name: String) {
         memory.ownerName = name
         memory.recordEvent("Learned owner's name: \(name)", importance: 5)
-        Task { await save() }
     }
     
     func setCreatureName(_ name: String) {
+        _setCreatureName(name)
+        Task { await save() }
+    }
+
+    private func _setCreatureName(_ name: String) {
         memory.creatureName = name
         memory.recordEvent("Was given the name: \(name)", importance: 5)
-        Task { await save() }
     }
     
     func setFavorite(_ thing: String, category: String) {
@@ -73,14 +81,14 @@ class MemoryManager: ObservableObject {
         // Check for name teaching
         if lower.contains("my name is") || lower.contains("i'm called") || lower.contains("call me") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["my name is", "i'm called", "call me", "i am"]) {
-                setOwnerName(name)
+                _setOwnerName(name)
             }
         }
         
         // Check for creature name
         if lower.contains("your name is") || lower.contains("i'll call you") || lower.contains("you're called") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["your name is", "i'll call you", "you're called", "you are"]) {
-                setCreatureName(name)
+                _setCreatureName(name)
             }
         }
         
