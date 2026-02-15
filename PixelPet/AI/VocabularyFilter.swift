@@ -21,8 +21,7 @@ enum VocabularyFilter {
         "ultimately", "approximately", "significantly", "relatively"
     ]
     
-    // Replacements for child vocabulary
-    private static let childReplacements: [String: String] = [
+    private static let replacements: [String: String] = [
         "therefore": "so",
         "however": "but",
         "consequently": "so",
@@ -40,8 +39,7 @@ enum VocabularyFilter {
         "magnificent": "so cool"
     ]
 
-    // Replacements for baby vocabulary
-    private static let babyReplacements: [String: String] = [
+    private static let babifications: [String: String] = [
         "love": "wuv",
         "hungry": "hungwy",
         "little": "wittle",
@@ -117,7 +115,8 @@ enum VocabularyFilter {
     private static func simplifyForChild(_ text: String) -> String {
         var result = text
         
-        for (complex, simple) in childReplacements {
+        // Replace complex words with simpler alternatives
+        for (complex, simple) in replacements {
             result = result.replacingOccurrences(
                 of: complex,
                 with: simple,
@@ -140,9 +139,15 @@ enum VocabularyFilter {
             .joined(separator: " ")
         
         // Limit length for child
-        let sentences = result.components(separatedBy: ". ")
+        var sentences: [String] = []
+        result.enumerateSubstrings(in: result.startIndex..., options: .bySentences) { (substring, _, _, _) in
+            if let sentence = substring {
+                sentences.append(sentence.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        }
+
         if sentences.count > 2 {
-            result = sentences.prefix(2).joined(separator: ". ")
+            result = sentences.prefix(2).joined(separator: " ")
             if !result.hasSuffix(".") && !result.hasSuffix("!") && !result.hasSuffix("?") {
                 result += "!"
             }
@@ -157,7 +162,7 @@ enum VocabularyFilter {
     static func babify(_ text: String) -> String {
         var result = text.lowercased()
         
-        for (original, baby) in babyReplacements {
+        for (original, baby) in babifications {
             result = result.replacingOccurrences(of: original, with: baby)
         }
         
