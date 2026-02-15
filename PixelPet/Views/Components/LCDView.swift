@@ -28,7 +28,7 @@ struct LCDViewState: Equatable {
 
 struct LCDView: View, Equatable {
     let state: LCDViewState
-    @ObservedObject var viewModel: GameViewModel
+    let viewModel: GameViewModel
 
     static func == (lhs: LCDView, rhs: LCDView) -> Bool {
         lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
