@@ -143,18 +143,18 @@ class CreatureAI: ObservableObject {
     private func adultSpontaneousSpeech(state: GameState) -> String {
         let name = memoryManager.memory.ownerName ?? "friend"
         
-        let generator: (String) -> String
+        let phraseGenerator: (String) -> String
         if state.hunger < 30 {
-            generator = Phrases.Adult.hungry.randomElement()!
+            phraseGenerator = Phrases.Adult.hungry.randomElement()!
         } else if state.happiness < 30 {
-            generator = Phrases.Adult.sad.randomElement()!
+            phraseGenerator = Phrases.Adult.sad.randomElement()!
         } else if state.happiness > 70 {
-            generator = Phrases.Adult.happy.randomElement()!
+            phraseGenerator = Phrases.Adult.happy.randomElement()!
         } else {
-            generator = Phrases.Adult.neutral.randomElement()!
+            phraseGenerator = Phrases.Adult.neutral.randomElement()!
         }
 
-        return generator(name)
+        return phraseGenerator(name)
     }
     
     // MARK: - Fallback Responses

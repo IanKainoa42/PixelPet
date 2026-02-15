@@ -196,7 +196,17 @@ final class CreatureAITests: XCTestCase {
 
         let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
         XCTAssertNotNil(speech)
-        // Adult neutral phrases *might* contain name, but not always.
+
+        let expectedPhrases = [
+            "Hey Jules! 👋",
+            "What's on your mind? 💭",
+            "Nice to see you! 😊",
+            "How's it going? 🙂"
+        ]
+
+        if let speech = speech {
+            XCTAssertTrue(expectedPhrases.contains(speech), "Speech '\(speech)' not found in expected phrases: \(expectedPhrases)")
+        }
     }
 }
 
