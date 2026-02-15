@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Animated sprite component that handles its own bouncing loop to avoid re-rendering parent
+/// Isolated sprite component for the creature to prevent unnecessary re-renders of the parent view during animation.
 struct BouncingCreatureSprite: View, Equatable {
     let stage: EvolutionStage
     let mood: Mood
@@ -12,18 +12,19 @@ struct BouncingCreatureSprite: View, Equatable {
     @State private var bounceOffset: CGFloat = 0
 
     static func == (lhs: BouncingCreatureSprite, rhs: BouncingCreatureSprite) -> Bool {
+        // Exclude onChatRequest from equality check as it's a closure and doesn't affect visual state
         return lhs.stage == rhs.stage &&
                lhs.mood == rhs.mood &&
                lhs.isSleeping == rhs.isSleeping &&
                lhs.isDead == rhs.isDead &&
                lhs.isSick == rhs.isSick
-        // Note: onChatRequest is excluded from equality check as closures aren't equatable
     }
 
     var body: some View {
         VStack(spacing: 0) {
+            // Creature sprite
             ZStack {
-                // Creature Sprite
+                // Creature
                 Text(stage.sprite)
                     .font(.system(size: 80))
                     .offset(y: bounceOffset)

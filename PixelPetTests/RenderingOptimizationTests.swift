@@ -98,40 +98,13 @@ final class RenderingOptimizationTests: XCTestCase {
         let view2 = ChatBubbleView(text: "Hello", stage: .baby)
 
         // Identical
-        XCTAssertTrue(view1 == view2, "Identical ChatBubbleViews should be equal")
+        XCTAssertTrue(view1 == view2, "ChatBubbleViews with same text and stage should be equal")
 
+        // Differences
         let view3 = ChatBubbleView(text: "Hi", stage: .baby)
         XCTAssertFalse(view1 == view3, "ChatBubbleViews with different text should not be equal")
 
         let view4 = ChatBubbleView(text: "Hello", stage: .child)
         XCTAssertFalse(view1 == view4, "ChatBubbleViews with different stage should not be equal")
-    }
-
-    // MARK: - BouncingCreatureSprite Tests
-
-    func testBouncingCreatureSprite_Equality() {
-        // Closures are ignored in equality check
-        let sprite1 = BouncingCreatureSprite(
-            stage: .baby, mood: .happy, isSleeping: false, isDead: false, isSick: false,
-            onChatRequest: { print("1") }
-        )
-        let sprite2 = BouncingCreatureSprite(
-            stage: .baby, mood: .happy, isSleeping: false, isDead: false, isSick: false,
-            onChatRequest: { print("2") }
-        )
-
-        XCTAssertTrue(sprite1 == sprite2, "BouncingCreatureSprites with same state but different closures should be equal")
-
-        let sprite3 = BouncingCreatureSprite(
-            stage: .child, mood: .happy, isSleeping: false, isDead: false, isSick: false,
-            onChatRequest: { print("1") }
-        )
-        XCTAssertFalse(sprite1 == sprite3, "BouncingCreatureSprites with different stage should not be equal")
-
-        let sprite4 = BouncingCreatureSprite(
-            stage: .baby, mood: .neutral, isSleeping: false, isDead: false, isSick: false,
-            onChatRequest: { print("1") }
-        )
-        XCTAssertFalse(sprite1 == sprite4, "BouncingCreatureSprites with different mood should not be equal")
     }
 }

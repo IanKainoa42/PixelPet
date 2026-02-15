@@ -24,13 +24,14 @@ struct CreatureView: View, Equatable {
             // Chat bubble
             if let speech = state.speech {
                 ChatBubbleView(text: speech, stage: state.stage)
+                    .equatable()
                     .transition(.scale.combined(with: .opacity))
                     .onTapGesture {
                         viewModel.creatureAI.clearSpeech()
                     }
             }
             
-            // Creature sprite with self-contained bounce animation
+            // Creature sprite with isolated animation state
             BouncingCreatureSprite(
                 stage: state.stage,
                 mood: state.mood,
@@ -41,6 +42,7 @@ struct CreatureView: View, Equatable {
                     viewModel.showingChat = true
                 }
             )
+            .equatable()
         }
     }
 }
