@@ -7,7 +7,7 @@ struct LCDViewState: Equatable {
     let indicators: StatusIndicatorsViewState
     let creature: CreatureViewState
 
-    // Progress Bars
+    // Progress Bars (Values used directly in grid)
     let hunger: Int
     let hygiene: Int
 
