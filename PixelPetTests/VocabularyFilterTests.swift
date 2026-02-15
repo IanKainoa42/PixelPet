@@ -102,6 +102,24 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.hasSuffix("!") || result.hasSuffix("."))
     }
 
+    func testFilter_ChildStage_MixedCaseReplacements() {
+        let input = "HOWEVER I am hungry"
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertTrue(result.contains("but"), "Should replace 'HOWEVER' with 'but'")
+    }
+
+    func testFilter_ChildStage_Empty() {
+        let input = ""
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertEqual(result, "")
+    }
+
+    func testFilter_ChildStage_Whitespace() {
+        let input = "   "
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertEqual(result, "")
+    }
+
     // MARK: - Adult Stage Tests
 
     func testFilter_AdultStage_ReturnsOriginalText() {
@@ -132,5 +150,11 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertTrue(result.contains("sowwy"))
         XCTAssertTrue(result.contains("weally"))
         XCTAssertTrue(result.contains("wa-wa"))
+    }
+
+    func testBabify_MixedCase() {
+        let input = "LoVe"
+        let result = VocabularyFilter.babify(input)
+        XCTAssertEqual(result, "wuv")
     }
 }

@@ -235,28 +235,16 @@ final class CreatureAITests: XCTestCase {
 
         let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
         XCTAssertNotNil(speech)
+
+        let expectedPhrases = [
+            "Hey Jules! 👋",
+            "What's on your mind? 💭",
+            "Nice to see you! 😊",
+            "How's it going? 🙂"
+        ]
+
         if let speech = speech {
-            XCTAssertFalse(speech.contains("%@"), "Should have replaced placeholder in: \(speech)")
-        }
-    }
-
-    func testSpontaneousSpeech_Adult_NameReplacement_Explicit() {
-        state.stage = .adult
-        state.hunger = 100
-        state.happiness = 50
-        creatureAI.memoryManager.setOwnerName("Jules")
-
-        // We want to verify that the name "Jules" appears if the template had a placeholder.
-        // Since we can't force the template, we just check that no placeholders remain.
-        // And if we get lucky with a greeting, it should have the name.
-
-        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
-        XCTAssertNotNil(speech)
-        if let speech = speech {
-             XCTAssertFalse(speech.contains("%@"), "Should not contain placeholder")
-             if speech.lowercased().contains("hey ") {
-                 XCTAssertTrue(speech.contains("Jules"), "Greeting should contain name")
-             }
+            XCTAssertTrue(expectedPhrases.contains(speech), "Speech '\(speech)' not found in expected phrases: \(expectedPhrases)")
         }
     }
 }

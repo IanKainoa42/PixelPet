@@ -20,8 +20,8 @@ enum VocabularyFilter {
         "specifically", "essentially", "fundamentally", "primarily",
         "ultimately", "approximately", "significantly", "relatively"
     ]
-    
-    // Replacements for child vocabulary
+
+    // Child vocabulary replacements
     private static let childReplacements: [String: String] = [
         "therefore": "so",
         "however": "but",
@@ -40,7 +40,35 @@ enum VocabularyFilter {
         "magnificent": "so cool"
     ]
 
-    // Babifications for baby speak
+    // Baby speak transformations
+    private static let babifications: [String: String] = [
+        "love": "wuv",
+        "hungry": "hungwy",
+        "little": "wittle",
+        "please": "pwease",
+        "sorry": "sowwy",
+        "really": "weally",
+        "water": "wa-wa"
+    ]
+    
+    private static let replacements: [String: String] = [
+        "therefore": "so",
+        "however": "but",
+        "consequently": "so",
+        "furthermore": "and",
+        "nevertheless": "but",
+        "perhaps": "maybe",
+        "approximately": "about",
+        "certainly": "yes",
+        "definitely": "yes yes",
+        "absolutely": "yes yes",
+        "unfortunately": "oh no",
+        "excellent": "super good",
+        "wonderful": "really good",
+        "fantastic": "super cool",
+        "magnificent": "so cool"
+    ]
+
     private static let babifications: [String: String] = [
         "love": "wuv",
         "hungry": "hungwy",
@@ -114,11 +142,30 @@ enum VocabularyFilter {
     
     // MARK: - Child Filter
     
+    // Replace complex words with simpler alternatives
+    private static let childReplacements: [String: String] = [
+        "therefore": "so",
+        "however": "but",
+        "consequently": "so",
+        "furthermore": "and",
+        "nevertheless": "but",
+        "perhaps": "maybe",
+        "approximately": "about",
+        "certainly": "yes",
+        "definitely": "yes yes",
+        "absolutely": "yes yes",
+        "unfortunately": "oh no",
+        "excellent": "super good",
+        "wonderful": "really good",
+        "fantastic": "super cool",
+        "magnificent": "so cool"
+    ]
+
     private static func simplifyForChild(_ text: String) -> String {
         var result = text
         
         // Replace complex words with simpler alternatives
-        for (complex, simple) in childReplacements {
+        for (complex, simple) in replacements {
             result = result.replacingOccurrences(
                 of: complex,
                 with: simple,
@@ -141,9 +188,15 @@ enum VocabularyFilter {
             .joined(separator: " ")
         
         // Limit length for child
-        let sentences = result.components(separatedBy: ". ")
+        var sentences: [String] = []
+        result.enumerateSubstrings(in: result.startIndex..., options: .bySentences) { (substring, _, _, _) in
+            if let sentence = substring {
+                sentences.append(sentence.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        }
+
         if sentences.count > 2 {
-            result = sentences.prefix(2).joined(separator: ". ")
+            result = sentences.prefix(2).joined(separator: " ")
             if !result.hasSuffix(".") && !result.hasSuffix("!") && !result.hasSuffix("?") {
                 result += "!"
             }
@@ -154,6 +207,16 @@ enum VocabularyFilter {
     
     // MARK: - Helpers
     
+    private static let babyReplacements: [String: String] = [
+        "love": "wuv",
+        "hungry": "hungwy",
+        "little": "wittle",
+        "please": "pwease",
+        "sorry": "sowwy",
+        "really": "weally",
+        "water": "wa-wa"
+    ]
+
     /// Add cute baby-speak transformations
     static func babify(_ text: String) -> String {
         var result = text.lowercased()
