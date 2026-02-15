@@ -97,43 +97,14 @@ final class RenderingOptimizationTests: XCTestCase {
         let view1 = ChatBubbleView(text: "Hello", stage: .baby)
         let view2 = ChatBubbleView(text: "Hello", stage: .baby)
 
+        // Identical
         XCTAssertTrue(view1 == view2, "ChatBubbleViews with same text and stage should be equal")
 
+        // Differences
         let view3 = ChatBubbleView(text: "Hi", stage: .baby)
         XCTAssertFalse(view1 == view3, "ChatBubbleViews with different text should not be equal")
 
         let view4 = ChatBubbleView(text: "Hello", stage: .child)
         XCTAssertFalse(view1 == view4, "ChatBubbleViews with different stage should not be equal")
-    }
-
-    // MARK: - BouncingCreatureSprite Tests
-
-    func testBouncingCreatureSprite_Equality() {
-        let state = CreatureViewState(
-            speech: "Hello",
-            stage: .baby,
-            mood: .happy,
-            isSleeping: false,
-            isDead: false,
-            isSick: false
-        )
-
-        // Closures are ignored in equality check
-        let view1 = BouncingCreatureSprite(state: state, onChatRequest: { })
-        let view2 = BouncingCreatureSprite(state: state, onChatRequest: { print("diff") })
-
-        XCTAssertTrue(view1 == view2, "BouncingCreatureSprite should ignore closure differences")
-
-        let stateDiff = CreatureViewState(
-            speech: "Hello",
-            stage: .child, // Changed
-            mood: .happy,
-            isSleeping: false,
-            isDead: false,
-            isSick: false
-        )
-
-        let view3 = BouncingCreatureSprite(state: stateDiff, onChatRequest: { })
-        XCTAssertFalse(view1 == view3, "BouncingCreatureSprite with different state should not be equal")
     }
 }

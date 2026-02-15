@@ -31,10 +31,17 @@ struct CreatureView: View, Equatable {
                     }
             }
             
-            // Extracted Bouncing Sprite
-            BouncingCreatureSprite(state: state, onChatRequest: {
-                viewModel.showingChat = true
-            })
+            // Creature sprite with isolated animation state
+            BouncingCreatureSprite(
+                stage: state.stage,
+                mood: state.mood,
+                isSleeping: state.isSleeping,
+                isDead: state.isDead,
+                isSick: state.isSick,
+                onChatRequest: {
+                    viewModel.showingChat = true
+                }
+            )
             .equatable()
         }
     }

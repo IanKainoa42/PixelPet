@@ -1,35 +1,45 @@
 import SwiftUI
 
+/// Isolated sprite component for the creature to prevent unnecessary re-renders of the parent view during animation.
 struct BouncingCreatureSprite: View, Equatable {
-    let state: CreatureViewState
+    let stage: EvolutionStage
+    let mood: Mood
+    let isSleeping: Bool
+    let isDead: Bool
+    let isSick: Bool
     let onChatRequest: () -> Void
-
-    static func == (lhs: BouncingCreatureSprite, rhs: BouncingCreatureSprite) -> Bool {
-        // Compare state but ignore onChatRequest closure
-        lhs.state == rhs.state
-    }
 
     @State private var bounceOffset: CGFloat = 0
 
+    static func == (lhs: BouncingCreatureSprite, rhs: BouncingCreatureSprite) -> Bool {
+        // Exclude onChatRequest from equality check as it's a closure and doesn't affect visual state
+        return lhs.stage == rhs.stage &&
+               lhs.mood == rhs.mood &&
+               lhs.isSleeping == rhs.isSleeping &&
+               lhs.isDead == rhs.isDead &&
+               lhs.isSick == rhs.isSick
+    }
+
     var body: some View {
         VStack(spacing: 0) {
+            // Creature sprite
             ZStack {
                 // Creature
-                Text(state.stage.sprite)
+                Text(stage.sprite)
                     .font(.system(size: 80))
                     .offset(y: bounceOffset)
-                    .modifier(CreatureStateModifier(isDead: state.isDead, isSick: state.isSick))
+                    .modifier(CreatureStateModifier(isDead: isDead, isSick: isSick))
 
-                // Mood indicator
-                if !state.isSleeping {
-                    Text(state.mood.emoji)
+                // Mood indicator (small, to the side)
+                if !isSleeping {
+                    Text(mood.emoji)
                         .font(.system(size: 20))
                         .offset(x: 50, y: -30)
                         .opacity(0.8)
                 }
 
                 // Sleep zzz's
-                if state.isSleeping {
+                if isSleeping {
                     FloatingZZZ()
                         .offset(x: 40, y: -40)
                 }
@@ -47,8 +57,8 @@ struct BouncingCreatureSprite: View, Equatable {
                     )
                 )
                 .frame(width: 80, height: 20)
-                .scaleEffect(x: state.isSleeping ? 0.8 : (1 - bounceOffset / 100))
-                .opacity(state.isSleeping ? 0.2 : 0.3)
+                .scaleEffect(x: isSleeping ? 0.8 : (1 - bounceOffset / 100))
+                .opacity(isSleeping ? 0.2 : 0.3)
         }
         .onAppear {
             startBouncing()
@@ -59,7 +69,7 @@ struct BouncingCreatureSprite: View, Equatable {
     }
 
     private func startBouncing() {
-        guard !state.isSleeping && !state.isDead else { return }
+        guard !isSleeping && !isDead else { return }
 
         withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
             bounceOffset = -10
@@ -67,9 +77,10 @@ struct BouncingCreatureSprite: View, Equatable {
     }
 
     private func handleTap() {
-        if state.stage.canTalk {
+        // Show chat or make creature speak
+        if stage.canTalk {
             onChatRequest()
-        } else if state.stage == .egg {
+        } else if stage == .egg {
             // Egg wiggles
             withAnimation(.easeInOut(duration: 0.1).repeatCount(5, autoreverses: true)) {
                 bounceOffset = -5
