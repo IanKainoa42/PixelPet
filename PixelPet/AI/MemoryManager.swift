@@ -34,28 +34,44 @@ class MemoryManager: ObservableObject {
     // MARK: - Learning
     
     func learnWord(_ word: String) {
+        _learnWord(word)
+        Task { await save() }
+    }
+    
+    private func _learnWord(_ word: String) {
         memory.learnWord(word)
-        Task { await save() }
     }
-    
+
     func setOwnerName(_ name: String) {
+        _setOwnerName(name)
+        Task { await save() }
+    }
+    
+    private func _setOwnerName(_ name: String) {
         memory.ownerName = name
-        memory.recordEvent("Learned owner's name: \(name)", importance: 5)
-        Task { await save() }
+        _recordEvent("Learned owner's name: \(name)", importance: 5)
     }
-    
+
     func setCreatureName(_ name: String) {
+        _setCreatureName(name)
+        Task { await save() }
+    }
+    
+    private func _setCreatureName(_ name: String) {
         memory.creatureName = name
-        memory.recordEvent("Was given the name: \(name)", importance: 5)
-        Task { await save() }
+        _recordEvent("Was given the name: \(name)", importance: 5)
     }
-    
+
     func setFavorite(_ thing: String, category: String) {
-        memory.setFavorite(thing, category: category)
-        memory.recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
+        _setFavorite(thing, category: category)
         Task { await save() }
     }
     
+    private func _setFavorite(_ thing: String, category: String) {
+        memory.setFavorite(thing, category: category)
+        _recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
+    }
+
     // MARK: - Conversation
     
     func recordConversation(user: String, creature: String) {
@@ -73,14 +89,14 @@ class MemoryManager: ObservableObject {
         // Check for name teaching
         if lower.contains("my name is") || lower.contains("i'm called") || lower.contains("call me") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["my name is", "i'm called", "call me", "i am"]) {
-                setOwnerName(name)
+                _setOwnerName(name)
             }
         }
         
         // Check for creature name
         if lower.contains("your name is") || lower.contains("i'll call you") || lower.contains("you're called") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["your name is", "i'll call you", "you're called", "you are"]) {
-                setCreatureName(name)
+                _setCreatureName(name)
             }
         }
         
@@ -114,12 +130,16 @@ class MemoryManager: ObservableObject {
     // MARK: - Events
     
     func recordEvent(_ description: String, importance: Int = 1) {
-        memory.recordEvent(description, importance: importance)
+        _recordEvent(description, importance: importance)
         Task { await save() }
     }
     
+    private func _recordEvent(_ description: String, importance: Int = 1) {
+        memory.recordEvent(description, importance: importance)
+    }
+
     func recordEvolution(from oldStage: EvolutionStage, to newStage: EvolutionStage) {
-        memory.recordEvent(
+        _recordEvent(
             "Evolved from \(oldStage.displayName) to \(newStage.displayName)!",
             importance: 5
         )
@@ -129,10 +149,14 @@ class MemoryManager: ObservableObject {
     // MARK: - Personality
     
     func updatePersonality(from careHistory: CareHistory) {
-        memory.personality.adjustFromCare(careHistory)
+        _updatePersonality(from: careHistory)
         Task { await save() }
     }
     
+    private func _updatePersonality(from careHistory: CareHistory) {
+        memory.personality.adjustFromCare(careHistory)
+    }
+
     func setMood(_ mood: String) {
         memory.currentMood = mood
     }
