@@ -366,7 +366,7 @@ class GameViewModel: ObservableObject {
         evolutionNewStage = currentState.stage.nextStage(careHistory: currentState.careHistory)
         
         // Record in memory
-        creatureAI.memoryManager.recordEvolution(from: evolutionOldStage, to: evolutionNewStage)
+        creatureAI.memoryManager.recordEvolution(from: evolutionOldStage, to: evolutionNewStage, saveImmediately: false)
         creatureAI.memoryManager.updatePersonality(from: currentState.careHistory)
         
         showingEvolution = true
