@@ -159,4 +159,85 @@ final class LLMServiceTests: XCTestCase {
             // We just verify it throws
         }
     }
+
+    func testGenerate_TooManyRequests() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 429,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .serverError(let code) = error {
+                XCTAssertEqual(code, 429)
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
+
+    func testGenerate_Unauthorized() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 401,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .serverError(let code) = error {
+                XCTAssertEqual(code, 401)
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
+
+    func testIsAvailable_ConnectionError() async {
+        // Arrange
+        mockSession.nextError = URLError(.notConnectedToInternet)
+
+        // Act
+        let isAvailable = await service.isAvailable()
+
+        // Assert
+        XCTAssertFalse(isAvailable)
+    }
+
+    func testGenerate_MissingChoicesArray() async {
+        // Arrange: Valid JSON but missing "choices" key entirely
+        let jsonString = "{}"
+        mockSession.nextData = jsonString.data(using: .utf8)
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 200,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .parseError = error {
+                // Success
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
 }
