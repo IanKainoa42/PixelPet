@@ -33,27 +33,38 @@ class MemoryManager: ObservableObject {
     
     // MARK: - Learning
     
-    func learnWord(_ word: String) {
+    func learnWord(_ word: String, saveImmediately: Bool = true) {
         memory.learnWord(word)
-        Task { await save() }
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
-    func setOwnerName(_ name: String) {
+    func setOwnerName(_ name: String, saveImmediately: Bool = true) {
         memory.ownerName = name
-        memory.recordEvent("Learned owner's name: \(name)", importance: 5)
-        Task { await save() }
+        // Defer saving in recordEvent since we handle it here if needed
+        recordEvent("Learned owner's name: \(name)", importance: 5, saveImmediately: false)
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
-    func setCreatureName(_ name: String) {
+    func setCreatureName(_ name: String, saveImmediately: Bool = true) {
         memory.creatureName = name
-        memory.recordEvent("Was given the name: \(name)", importance: 5)
-        Task { await save() }
+        // Defer saving in recordEvent since we handle it here if needed
+        recordEvent("Was given the name: \(name)", importance: 5, saveImmediately: false)
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
-    func setFavorite(_ thing: String, category: String) {
+    func setFavorite(_ thing: String, category: String, saveImmediately: Bool = true) {
         memory.setFavorite(thing, category: category)
-        memory.recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
-        Task { await save() }
+        // Defer saving in recordEvent since we handle it here if needed
+        recordEvent("Discovered favorite \(category): \(thing)", importance: 3, saveImmediately: false)
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
     // MARK: - Conversation
@@ -64,6 +75,7 @@ class MemoryManager: ObservableObject {
         // Try to learn from the conversation
         extractLearnings(from: user)
         
+        // Final save for the conversation and any learnings
         Task { await save() }
     }
     
@@ -73,14 +85,14 @@ class MemoryManager: ObservableObject {
         // Check for name teaching
         if lower.contains("my name is") || lower.contains("i'm called") || lower.contains("call me") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["my name is", "i'm called", "call me", "i am"]) {
-                setOwnerName(name)
+                setOwnerName(name, saveImmediately: false)
             }
         }
         
         // Check for creature name
         if lower.contains("your name is") || lower.contains("i'll call you") || lower.contains("you're called") {
             if let name = extractName(from: userMessage, lower: lower, patterns: ["your name is", "i'll call you", "you're called", "you are"]) {
-                setCreatureName(name)
+                setCreatureName(name, saveImmediately: false)
             }
         }
         
@@ -113,24 +125,32 @@ class MemoryManager: ObservableObject {
     
     // MARK: - Events
     
-    func recordEvent(_ description: String, importance: Int = 1) {
+    func recordEvent(_ description: String, importance: Int = 1, saveImmediately: Bool = true) {
         memory.recordEvent(description, importance: importance)
-        Task { await save() }
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
-    func recordEvolution(from oldStage: EvolutionStage, to newStage: EvolutionStage) {
-        memory.recordEvent(
+    func recordEvolution(from oldStage: EvolutionStage, to newStage: EvolutionStage, saveImmediately: Bool = true) {
+        // Defer saving in recordEvent since we handle it here if needed
+        recordEvent(
             "Evolved from \(oldStage.displayName) to \(newStage.displayName)!",
-            importance: 5
+            importance: 5,
+            saveImmediately: false
         )
-        Task { await save() }
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
     // MARK: - Personality
     
-    func updatePersonality(from careHistory: CareHistory) {
+    func updatePersonality(from careHistory: CareHistory, saveImmediately: Bool = true) {
         memory.personality.adjustFromCare(careHistory)
-        Task { await save() }
+        if saveImmediately {
+            Task { await save() }
+        }
     }
     
     func setMood(_ mood: String) {
