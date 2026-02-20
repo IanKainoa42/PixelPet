@@ -64,6 +64,11 @@ class MemoryManager: ObservableObject {
         }
     }
     
+    private func _setFavorite(_ thing: String, category: String) {
+        memory.setFavorite(thing, category: category)
+        _recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
+    }
+
     // MARK: - Conversation
     
     func recordConversation(user: String, creature: String) {
@@ -149,6 +154,10 @@ class MemoryManager: ObservableObject {
         }
     }
     
+    private func _updatePersonality(from careHistory: CareHistory) {
+        memory.personality.adjustFromCare(careHistory)
+    }
+
     func setMood(_ mood: String) {
         memory.currentMood = mood
     }
