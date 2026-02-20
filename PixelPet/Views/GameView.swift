@@ -95,12 +95,10 @@ struct GameView: View {
                     ),
                     hunger: Int(viewModel.state.hunger),
                     hygiene: Int(viewModel.state.hygiene),
-                    energy: Int(viewModel.state.energy),
-                    training: Int(viewModel.state.training),
-                    feedbackIcon: viewModel.actionFeedback?.iconType,
-                    feedbackText: viewModel.actionFeedback?.text,
-                    showingChat: viewModel.showingChat,
-                    stage: viewModel.state.stage
+                    actionFeedback: viewModel.actionFeedback.map {
+                        LCDViewState.ActionFeedback(iconType: $0.iconType, text: $0.text)
+                    },
+                    showingChat: viewModel.showingChat
                 )
             )
             .equatable()
@@ -139,86 +137,6 @@ struct GameView: View {
         .shadow(color: AppTheme.Colors.lcdDark.opacity(0.4), radius: 12, x: 0, y: 8)
     }
 
-    // MARK: - LCD Screen
-
-    private var lcdScreen: some View {
-        let actionFeedback: LCDViewState.ActionFeedback?
-        if let feedback = viewModel.actionFeedback {
-            actionFeedback = LCDViewState.ActionFeedback(iconType: feedback.iconType, text: feedback.text)
-        } else {
-            actionFeedback = nil
-        }
-        .aspectRatio(4 / 3.2, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(AppTheme.Colors.lcdDark, lineWidth: 3)
-        )
-        .animation(.easeInOut(duration: 0.3), value: viewModel.state.isSleeping)
-    }
-
-    // MARK: - Progress Bars Grid
-
-    private var progressBarsGrid: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 16) {
-                ProgressBarView(iconType: .hunger, value: viewModel.state.hunger)
-                    .equatable()
-                ProgressBarView(iconType: .clean, value: viewModel.state.hygiene)
-                    .equatable()
-            }
-            HStack(spacing: 16) {
-                ProgressBarView(iconType: .sleep, value: viewModel.state.energy)
-                    .equatable()
-                ProgressBarView(iconType: .train, value: viewModel.state.training)
-                    .equatable()
-            }
-        }
-    }
-
-    // MARK: - Bottom Feedback Area
-
-    private var bottomFeedbackArea: some View {
-        ZStack {
-            // Action feedback takes priority
-            if let feedback = viewModel.actionFeedback {
-                feedbackBubble(feedback)
-                    .transition(.scale.combined(with: .opacity))
-            } else if !viewModel.showingChat && viewModel.state.stage != .egg {
-                // Quick chat suggestions
-                QuickChatBubblesView(
-                    state: QuickChatBubblesViewState(stage: viewModel.state.stage),
-                    onChat: viewModel.sendChat
-                )
-                .equatable()
-                .transition(.opacity)
-            }
-        }
-        .animation(
-            .spring(response: 0.3, dampingFraction: 0.7), value: viewModel.actionFeedback != nil)
-    }
-
-    private func feedbackBubble(_ feedback: GameViewModel.ActionFeedback) -> some View {
-        HStack(spacing: 6) {
-            if let iconType = feedback.iconType {
-                PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
-            }
-            Text(feedback.text)
-                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                .foregroundColor(AppTheme.Colors.lcdDark)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(
-            Capsule()
-                .fill(AppTheme.Colors.lcdLight)
-                .overlay(
-                    Capsule()
-                        .stroke(AppTheme.Colors.lcdDark, lineWidth: 1.5)
-                )
-        )
-        .equatable()
-    }
 
     // MARK: - Age Badge
 

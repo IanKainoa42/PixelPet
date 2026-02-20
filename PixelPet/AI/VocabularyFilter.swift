@@ -20,7 +20,37 @@ enum VocabularyFilter {
         "specifically", "essentially", "fundamentally", "primarily",
         "ultimately", "approximately", "significantly", "relatively"
     ]
-    
+
+    // Child vocabulary replacements
+    private static let childSimplifications: [String: String] = [
+        "therefore": "so",
+        "however": "but",
+        "consequently": "so",
+        "furthermore": "and",
+        "nevertheless": "but",
+        "perhaps": "maybe",
+        "approximately": "about",
+        "certainly": "yes",
+        "definitely": "yes yes",
+        "absolutely": "yes yes",
+        "unfortunately": "oh no",
+        "excellent": "super good",
+        "wonderful": "really good",
+        "fantastic": "super cool",
+        "magnificent": "so cool"
+    ]
+
+    // Baby speak transformations
+    private static let babyTransformations: [String: String] = [
+        "love": "wuv",
+        "hungry": "hungwy",
+        "little": "wittle",
+        "please": "pwease",
+        "sorry": "sowwy",
+        "really": "weally",
+        "water": "wa-wa"
+    ]
+
     /// Filter the response based on evolution stage
     static func filter(_ text: String, for stage: EvolutionStage) -> String {
         switch stage {
@@ -41,7 +71,9 @@ enum VocabularyFilter {
     
     // MARK: - Baby Filter
     
-    private static func filterToBabySpeak(_ lowerText: String) -> String {
+    private static func filterToBabySpeak(_ text: String) -> String {
+        let lowerText = text.lowercased()
+
         // If the response is already short and simple, just clean it up
         let words = lowerText
             .components(separatedBy: .whitespacesAndNewlines)
@@ -86,25 +118,7 @@ enum VocabularyFilter {
         var result = text
         
         // Replace complex words with simpler alternatives
-        let replacements: [String: String] = [
-            "therefore": "so",
-            "however": "but",
-            "consequently": "so",
-            "furthermore": "and",
-            "nevertheless": "but",
-            "perhaps": "maybe",
-            "approximately": "about",
-            "certainly": "yes",
-            "definitely": "yes yes",
-            "absolutely": "yes yes",
-            "unfortunately": "oh no",
-            "excellent": "super good",
-            "wonderful": "really good",
-            "fantastic": "super cool",
-            "magnificent": "so cool"
-        ]
-        
-        for (complex, simple) in replacements {
+        for (complex, simple) in childSimplifications {
             result = result.replacingOccurrences(
                 of: complex,
                 with: simple,
@@ -127,9 +141,15 @@ enum VocabularyFilter {
             .joined(separator: " ")
         
         // Limit length for child
-        let sentences = result.components(separatedBy: ". ")
+        var sentences: [String] = []
+        result.enumerateSubstrings(in: result.startIndex..., options: .bySentences) { (substring, _, _, _) in
+            if let sentence = substring {
+                sentences.append(sentence.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        }
+
         if sentences.count > 2 {
-            result = sentences.prefix(2).joined(separator: ". ")
+            result = sentences.prefix(2).joined(separator: " ")
             if !result.hasSuffix(".") && !result.hasSuffix("!") && !result.hasSuffix("?") {
                 result += "!"
             }
@@ -139,22 +159,12 @@ enum VocabularyFilter {
     }
     
     // MARK: - Helpers
-    
+
     /// Add cute baby-speak transformations
     static func babify(_ text: String) -> String {
         var result = text.lowercased()
         
-        let babifications: [String: String] = [
-            "love": "wuv",
-            "hungry": "hungwy",
-            "little": "wittle",
-            "please": "pwease",
-            "sorry": "sowwy",
-            "really": "weally",
-            "water": "wa-wa"
-        ]
-        
-        for (original, baby) in babifications {
+        for (original, baby) in babyTransformations {
             result = result.replacingOccurrences(of: original, with: baby)
         }
         
