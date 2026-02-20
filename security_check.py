@@ -4,7 +4,9 @@ import sys
 def check_dependencies(root_dir):
     print("Checking for dependencies...")
     forbidden_files = [
-        'package.json', 'yarn.lock', 'Podfile', 'Cartfile', 'Package.swift', 'requirements.txt',
+        'package.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lockb',
+        'Podfile', 'Cartfile', 'Package.swift',
+        'requirements.txt', 'Pipfile', 'Pipfile.lock', 'pyproject.toml',
         'Gemfile', 'Gemfile.lock', 'go.mod', 'go.sum', 'Cargo.toml', 'Cargo.lock'
     ]
     found_issues = []

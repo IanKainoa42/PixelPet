@@ -64,6 +64,11 @@ class MemoryManager: ObservableObject {
         }
     }
     
+    private func _setFavorite(_ thing: String, category: String) {
+        memory.setFavorite(thing, category: category)
+        _recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
+    }
+
     // MARK: - Conversation
     
     func recordConversation(user: String, creature: String) {
@@ -72,7 +77,7 @@ class MemoryManager: ObservableObject {
         // Try to learn from the conversation (updates memory internally without saving)
         extractLearnings(from: user)
         
-        // Save everything at once
+        // Final save for the conversation and any learnings
         Task { await save() }
     }
     
@@ -132,7 +137,8 @@ class MemoryManager: ObservableObject {
     func recordEvolution(from oldStage: EvolutionStage, to newStage: EvolutionStage, saveImmediately: Bool = true) {
         memory.recordEvent(
             "Evolved from \(oldStage.displayName) to \(newStage.displayName)!",
-            importance: 5
+            importance: 5,
+            saveImmediately: false
         )
         if saveImmediately {
             Task { await save() }
@@ -148,6 +154,10 @@ class MemoryManager: ObservableObject {
         }
     }
     
+    private func _updatePersonality(from careHistory: CareHistory) {
+        memory.personality.adjustFromCare(careHistory)
+    }
+
     func setMood(_ mood: String) {
         memory.currentMood = mood
     }

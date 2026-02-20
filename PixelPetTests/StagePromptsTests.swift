@@ -133,4 +133,47 @@ final class StagePromptsTests: XCTestCase {
         XCTAssertTrue(prompt.contains("Recent conversation"))
         XCTAssertTrue(prompt.contains("User: Hello"))
     }
+
+    // MARK: - New Exhaustive Tests
+
+    func testBuildPrompt_Adult_PersonalityTraits_Exhaustive() {
+        let state = GameState()
+
+        // 1. High Affection
+        var memory = CreatureMemory()
+        memory.personality.affection = 0.9
+        var prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+        XCTAssertTrue(prompt.contains("extremely loving"), "Should describe high affection")
+
+        // 2. Low Affection
+        memory.personality.affection = 0.1
+        prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+        XCTAssertTrue(prompt.contains("a bit independent"), "Should describe low affection")
+
+        // 3. High Sass
+        memory = CreatureMemory()
+        memory.personality.sass = 0.8
+        prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+        XCTAssertTrue(prompt.contains("sassy and witty"), "Should describe high sass")
+
+        // 4. High Curiosity
+        memory = CreatureMemory()
+        memory.personality.curiosity = 0.9
+        prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+        XCTAssertTrue(prompt.contains("endlessly curious"), "Should describe high curiosity")
+
+        // 5. Low Playfulness
+        memory = CreatureMemory()
+        memory.personality.playfulness = 0.1
+        prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+        XCTAssertTrue(prompt.contains("more serious"), "Should describe low playfulness")
+
+        // 6. Combination
+        memory = CreatureMemory()
+        memory.personality.affection = 0.9
+        memory.personality.curiosity = 0.9
+        prompt = StagePrompts.buildPrompt(for: .adult, memory: memory, state: state)
+        XCTAssertTrue(prompt.contains("extremely loving"), "Should contain affection trait")
+        XCTAssertTrue(prompt.contains("endlessly curious"), "Should contain curiosity trait")
+    }
 }

@@ -157,4 +157,56 @@ final class VocabularyFilterTests: XCTestCase {
         let result = VocabularyFilter.babify(input)
         XCTAssertEqual(result, "wuv")
     }
+
+    // MARK: - New Exhaustive Tests
+
+    func testFilter_ChildStage_Replacements_Exhaustive() {
+        let replacements = [
+            ("therefore", "so"), ("however", "but"), ("consequently", "so"),
+            ("furthermore", "and"), ("nevertheless", "but"), ("perhaps", "maybe"),
+            ("approximately", "about"), ("certainly", "yes"), ("definitely", "yes yes"),
+            ("absolutely", "yes yes"), ("unfortunately", "oh no"), ("excellent", "super good"),
+            ("wonderful", "really good"), ("fantastic", "super cool"), ("magnificent", "so cool")
+        ]
+
+        for (complex, simple) in replacements {
+            let input = "\(complex) it is"
+            let result = VocabularyFilter.filter(input, for: .child)
+            XCTAssertTrue(result.lowercased().contains(simple), "Should replace \(complex) with \(simple)")
+        }
+    }
+
+    func testFilter_ChildStage_ComplexWordsSet_Exhaustive() {
+        // Test a sample of childComplexWords to ensure removal logic works
+        let words = [
+            "specifically", "fundamentally", "ultimately", "relatively",
+            "accordingly", "subsequently", "particularly", "essentially"
+        ]
+
+        for word in words {
+            let input = "This is \(word) cool"
+            let result = VocabularyFilter.filter(input, for: .child)
+            XCTAssertFalse(result.lowercased().contains(word), "Should remove '\(word)'")
+            XCTAssertTrue(result.contains("cool"), "Should keep other words")
+        }
+    }
+
+    func testFilter_ChildStage_EmbeddedWords() {
+        // babify replaces "love" with "wuv"
+        let input = "clover"
+        let result = VocabularyFilter.babify(input)
+        XCTAssertTrue(result.contains("cwuvr"), "babify should replace substrings currently")
+
+        // child filter replaces "however" with "but"
+        let childInput = "Showever"
+        let childResult = VocabularyFilter.filter(childInput, for: .child)
+        XCTAssertTrue(childResult.lowercased().contains("sbut"), "Child filter should replace substrings currently")
+    }
+
+    func testFilter_ChildStage_Punctuation() {
+        let input = "However, I am hungry!"
+        let result = VocabularyFilter.filter(input, for: .child)
+        // Should preserve punctuation around replacement
+        XCTAssertTrue(result.lowercased().contains("but,"), "Should handle punctuation around replacements")
+    }
 }
