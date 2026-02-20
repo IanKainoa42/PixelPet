@@ -141,4 +141,45 @@ final class CreatureMemoryTests: XCTestCase {
         XCTAssertTrue(output.contains("User: 4"))
         XCTAssertFalse(output.contains("User: 1"))
     }
+
+    func testLearnWord_Punctuation() {
+        // Punctuation should be preserved as part of the word
+        memory.learnWord("Hello!")
+        XCTAssertTrue(memory.learnedWords.contains("hello!"))
+        XCTAssertFalse(memory.learnedWords.contains("hello"))
+    }
+
+    func testRecordEvent_EqualImportance() {
+        // Fill up to 20 events with importance 1
+        for i in 0..<20 {
+            memory.recordEvent("Event \(i)", importance: 1)
+        }
+        XCTAssertEqual(memory.importantEvents.count, 20)
+
+        // Add one more with equal importance
+        memory.recordEvent("Event New", importance: 1)
+
+        // Should still be 20
+        XCTAssertEqual(memory.importantEvents.count, 20)
+
+        // The sort is not guaranteed to be stable, but we verify the count is strictly enforced
+    }
+
+    func testFormattedMemories_PartialData() {
+        // Only set ownerName
+        memory.ownerName = "Owner"
+
+        let output = memory.formattedMemories()
+
+        // Check exact match since no other fields are set
+        XCTAssertEqual(output, "Owner's name: Owner")
+
+        // Add creatureName
+        memory.creatureName = "Pet"
+        let output2 = memory.formattedMemories()
+        XCTAssertTrue(output2.contains("Owner's name: Owner"))
+        XCTAssertTrue(output2.contains("My name: Pet"))
+        XCTAssertFalse(output2.contains("Favorites:"))
+        XCTAssertFalse(output2.contains("Important memories:"))
+    }
 }
