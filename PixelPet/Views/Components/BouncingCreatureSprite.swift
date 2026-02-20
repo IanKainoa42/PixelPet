@@ -20,6 +20,13 @@ struct BouncingCreatureSprite: View, Equatable {
                lhs.isSick == rhs.isSick
     }
 
+    private static let shadowGradient = RadialGradient(
+        colors: [AppTheme.Colors.lcdDark.opacity(0.3), Color.clear],
+        center: .center,
+        startRadius: 0,
+        endRadius: 40
+    )
+
     var body: some View {
         VStack(spacing: 0) {
             // Creature sprite
@@ -48,14 +55,7 @@ struct BouncingCreatureSprite: View, Equatable {
 
             // Shadow
             Ellipse()
-                .fill(
-                    RadialGradient(
-                        colors: [AppTheme.Colors.lcdDark.opacity(0.3), Color.clear],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 40
-                    )
-                )
+                .fill(Self.shadowGradient)
                 .frame(width: 80, height: 20)
                 .scaleEffect(x: isSleeping ? 0.8 : (1 - bounceOffset / 100))
                 .opacity(isSleeping ? 0.2 : 0.3)
