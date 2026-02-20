@@ -74,7 +74,7 @@ class MemoryManager: ObservableObject {
     func recordConversation(user: String, creature: String) {
         memory.recordConversation(user: user, creature: creature)
         
-        // Try to learn from the conversation
+        // Try to learn from the conversation (updates memory internally without saving)
         extractLearnings(from: user)
         
         // Final save for the conversation and any learnings
