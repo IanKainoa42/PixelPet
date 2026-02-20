@@ -3,6 +3,8 @@ import Foundation
 /// Filters LLM output to match the creature's vocabulary level
 enum VocabularyFilter {
     
+    // MARK: - Constants
+
     // Baby vocabulary - only these words/sounds allowed
     static let babyWords: Set<String> = [
         "peep", "mama", "dada", "dad", "mom",
