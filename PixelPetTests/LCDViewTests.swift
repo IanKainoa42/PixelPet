@@ -32,7 +32,12 @@ final class LCDViewTests: XCTestCase {
         let feedback = LCDViewState.ActionFeedback(iconType: .feed, text: "Yum")
 
         let state1 = LCDViewState(
-            stats: StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+            stats: StatsBarViewState(
+                lives: 3,
+                energy: 80,
+                training: 50,
+                health: 90
+            ),
             indicators: StatusIndicatorsViewState(
                 needsHungryIndicator: false,
                 needsSleepyIndicator: false,
@@ -55,7 +60,12 @@ final class LCDViewTests: XCTestCase {
 
         // Identical
         let state2 = LCDViewState(
-            stats: StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+            stats: StatsBarViewState(
+                lives: 3,
+                energy: 80,
+                training: 50,
+                health: 90
+            ),
             indicators: StatusIndicatorsViewState(
                 needsHungryIndicator: false,
                 needsSleepyIndicator: false,
@@ -77,21 +87,21 @@ final class LCDViewTests: XCTestCase {
         )
         XCTAssertEqual(state1, state2)
 
-        // Difference in Stats
-        XCTAssertNotEqual(state1, copy(state1, lives: 2))
-        XCTAssertNotEqual(state1, copy(state1, energy: 81))
+        // Difference in Stats (Nested Struct)
+        let differentStats = StatsBarViewState(lives: 2, energy: 80, training: 50, health: 90)
+        XCTAssertNotEqual(state1, makeLCDViewState(stats: differentStats))
 
-        // Difference in Progress Bars
-        XCTAssertNotEqual(state1, copy(state1, hunger: 71))
+        // Difference in Indicators (Nested Struct)
+        let differentIndicators = StatusIndicatorsViewState(needsHungryIndicator: true, needsSleepyIndicator: false, needsDirtyIndicator: false, needsSickIndicator: false)
+        XCTAssertNotEqual(state1, makeLCDViewState(indicators: differentIndicators))
 
-        // Difference in Status Indicators
-        XCTAssertNotEqual(state1, copy(state1, needsHungryIndicator: true))
+        // Difference in Creature (Nested Struct)
+        let differentCreature = CreatureViewState(speech: "Hi", stage: .baby, mood: .happy, isSleeping: false, isDead: false, isSick: false)
+        XCTAssertNotEqual(state1, makeLCDViewState(creature: differentCreature))
 
-        // Difference in Creature State
-        XCTAssertNotEqual(state1, copy(state1, stage: .child))
-        XCTAssertNotEqual(state1, copy(state1, mood: .sad))
-        XCTAssertNotEqual(state1, copy(state1, speech: "Hi"))
-        XCTAssertNotEqual(state1, copy(state1, isSleeping: true))
+        // Difference in Progress Bars (Top Level)
+        XCTAssertNotEqual(state1, makeLCDViewState(hunger: 71))
+        XCTAssertNotEqual(state1, makeLCDViewState(hygiene: 61))
 
         // Difference in Chat/Feedback
         let otherFeedback = LCDViewState.ActionFeedback(iconType: .sleep, text: "Zzz")
@@ -105,6 +115,9 @@ final class LCDViewTests: XCTestCase {
                       energy: Int? = nil,
                       hunger: Int? = nil,
                       needsHungryIndicator: Bool? = nil,
+                      needsSleepyIndicator: Bool? = nil,
+                      needsDirtyIndicator: Bool? = nil,
+                      needsSickIndicator: Bool? = nil,
                       stage: EvolutionStage? = nil,
                       mood: Mood? = nil,
                       speech: String? = nil,
@@ -147,7 +160,12 @@ final class LCDViewTests: XCTestCase {
         let viewModel2 = GameViewModel()
 
         let state = LCDViewState(
-            stats: StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+            stats: StatsBarViewState(
+                lives: 3,
+                energy: 80,
+                training: 50,
+                health: 90
+            ),
             indicators: StatusIndicatorsViewState(
                 needsHungryIndicator: false,
                 needsSleepyIndicator: false,
@@ -179,8 +197,30 @@ final class LCDViewTests: XCTestCase {
         XCTAssertFalse(view1 == view3)
 
         // Different state -> Not Equal
-        let stateDiff = copy(state, lives: 2)
+        let stateDiff = makeLCDViewState(hunger: 50)
         let view4 = LCDView(state: stateDiff, viewModel: viewModel1)
         XCTAssertFalse(view1 == view4)
+    }
+
+    // MARK: - Helper
+
+    private func makeLCDViewState(
+        stats: StatsBarViewState = StatsBarViewState(lives: 3, energy: 80, training: 50, health: 90),
+        indicators: StatusIndicatorsViewState = StatusIndicatorsViewState(needsHungryIndicator: false, needsSleepyIndicator: false, needsDirtyIndicator: false, needsSickIndicator: false),
+        creature: CreatureViewState = CreatureViewState(speech: "Hello", stage: .baby, mood: .happy, isSleeping: false, isDead: false, isSick: false),
+        hunger: Int = 70,
+        hygiene: Int = 60,
+        actionFeedback: LCDViewState.ActionFeedback? = LCDViewState.ActionFeedback(iconType: .feed, text: "Yum"),
+        showingChat: Bool = false
+    ) -> LCDViewState {
+        return LCDViewState(
+            stats: stats,
+            indicators: indicators,
+            creature: creature,
+            hunger: hunger,
+            hygiene: hygiene,
+            actionFeedback: actionFeedback,
+            showingChat: showingChat
+        )
     }
 }

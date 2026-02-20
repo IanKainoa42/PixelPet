@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// Speech bubble above the creature
-struct ChatBubbleView: View {
+struct ChatBubbleView: View, Equatable {
     let text: String
     let stage: EvolutionStage
     
+    static func == (lhs: ChatBubbleView, rhs: ChatBubbleView) -> Bool {
+        return lhs.text == rhs.text && lhs.stage == rhs.stage
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Text(text)

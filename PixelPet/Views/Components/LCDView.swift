@@ -7,7 +7,7 @@ struct LCDViewState: Equatable {
     let indicators: StatusIndicatorsViewState
     let creature: CreatureViewState
 
-    // Progress Bars (remaining)
+    // Progress Bars (Values used directly in grid)
     let hunger: Int
     let hygiene: Int
 
@@ -28,7 +28,7 @@ struct LCDViewState: Equatable {
 
 struct LCDView: View, Equatable {
     let state: LCDViewState
-    @ObservedObject var viewModel: GameViewModel
+    let viewModel: GameViewModel
 
     static func == (lhs: LCDView, rhs: LCDView) -> Bool {
         lhs.state == rhs.state && lhs.viewModel === rhs.viewModel
@@ -59,13 +59,13 @@ struct LCDView: View, Equatable {
                 HStack(alignment: .center) {
                     // Stats bar (lives, health)
                     StatsBarView(state: state.stats)
-                    .equatable()
+                        .equatable()
 
                     Spacer()
 
                     // Status warning indicators
                     StatusIndicatorsView(state: state.indicators)
-                    .equatable()
+                        .equatable()
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 10)
