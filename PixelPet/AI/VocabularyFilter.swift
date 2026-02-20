@@ -22,7 +22,7 @@ enum VocabularyFilter {
     ]
 
     // Child vocabulary replacements
-    private static let childReplacements: [String: String] = [
+    private static let childSimplifications: [String: String] = [
         "therefore": "so",
         "however": "but",
         "consequently": "so",
@@ -41,7 +41,7 @@ enum VocabularyFilter {
     ]
 
     // Baby speak transformations
-    private static let babifications: [String: String] = [
+    private static let babyTransformations: [String: String] = [
         "love": "wuv",
         "hungry": "hungwy",
         "little": "wittle",
@@ -118,7 +118,7 @@ enum VocabularyFilter {
         var result = text
         
         // Replace complex words with simpler alternatives
-        for (complex, simple) in childReplacements {
+        for (complex, simple) in childSimplifications {
             result = result.replacingOccurrences(
                 of: complex,
                 with: simple,
@@ -164,7 +164,7 @@ enum VocabularyFilter {
     static func babify(_ text: String) -> String {
         var result = text.lowercased()
         
-        for (original, baby) in babifications {
+        for (original, baby) in babyTransformations {
             result = result.replacingOccurrences(of: original, with: baby)
         }
         
