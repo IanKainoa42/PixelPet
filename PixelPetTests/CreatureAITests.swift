@@ -175,29 +175,42 @@ final class CreatureAITests: XCTestCase {
         }
     }
 
-    func testSpontaneousSpeech_Child_Happy() {
-        state.stage = .child
-        state.hunger = 50
-        state.happiness = 80 // > 70
-
-        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
-
-        XCTAssertNotNil(speech)
-        if let speech = speech {
-            XCTAssertTrue(speech.contains("fun") || speech.contains("love") || speech.contains("Yay") || speech.contains("now"), "Speech was: \(speech)")
-        }
-    }
-
     func testSpontaneousSpeech_Child_Hungry() {
         state.stage = .child
-        state.hunger = 20 // < 30
+        state.hunger = 0 // Very hungry
         state.happiness = 50
 
         let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
 
         XCTAssertNotNil(speech)
         if let speech = speech {
-            XCTAssertTrue(speech.contains("hungry") || speech.contains("tummy") || speech.contains("Food") || speech.contains("food"), "Speech was: \(speech)")
+            XCTAssertTrue(speech.contains("hungry") || speech.contains("tummy") || speech.contains("food"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Child_Sad() {
+        state.stage = .child
+        state.hunger = 50
+        state.happiness = 0 // Very sad
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("Play") || speech.contains("bored") || speech.contains("play"), "Speech was: \(speech)")
+        }
+    }
+
+    func testSpontaneousSpeech_Child_Happy() {
+        state.stage = .child
+        state.hunger = 50
+        state.happiness = 100 // Very happy
+
+        let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
+
+        XCTAssertNotNil(speech)
+        if let speech = speech {
+            XCTAssertTrue(speech.contains("fun") || speech.contains("love") || speech.contains("Yay") || speech.contains("do"), "Speech was: \(speech)")
         }
     }
 
@@ -222,7 +235,17 @@ final class CreatureAITests: XCTestCase {
 
         let speech = creatureAI.spontaneousSpeech(for: state, randomRoll: 0.0)
         XCTAssertNotNil(speech)
-        // Adult neutral phrases *might* contain name, but not always.
+
+        let expectedPhrases = [
+            "Hey Jules! 👋",
+            "What's on your mind? 💭",
+            "Nice to see you! 😊",
+            "How's it going? 🙂"
+        ]
+
+        if let speech = speech {
+            XCTAssertTrue(expectedPhrases.contains(speech), "Speech '\(speech)' not found in expected phrases: \(expectedPhrases)")
+        }
     }
 }
 
