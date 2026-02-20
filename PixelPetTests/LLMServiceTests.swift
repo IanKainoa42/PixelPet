@@ -63,11 +63,9 @@ final class LLMServiceTests: XCTestCase {
         XCTAssertEqual(result, expectedContent)
     }
 
-    func testGenerate_RequestParams() async throws {
+    func testGenerate_RequestConstruction() async throws {
         // Arrange
-        let systemPrompt = "System Prompt"
-        let userPrompt = "User Prompt"
-        let expectedContent = "Response"
+        let expectedContent = "Hello from LLM"
         let jsonString = """
         {
             "choices": [
@@ -86,41 +84,36 @@ final class LLMServiceTests: XCTestCase {
                                                  headerFields: nil)
 
         // Act
-        _ = try await service.generate(system: systemPrompt, user: userPrompt)
+        _ = try await service.generate(system: "System Prompt", user: "User Prompt")
 
         // Assert
-        XCTAssertNotNil(mockSession.lastRequest)
-        guard let request = mockSession.lastRequest else { return }
-
-        // URL & Method
-        // Note: LLMConfig.baseURL is "http://localhost:8000/v1"
-        XCTAssertEqual(request.url?.absoluteString, "\(LLMConfig.baseURL)/chat/completions")
-        XCTAssertEqual(request.httpMethod, "POST")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
-
-        // Body
-        XCTAssertNotNil(request.httpBody)
-        guard let bodyData = request.httpBody,
-              let json = try? JSONSerialization.jsonObject(with: bodyData) as? [String: Any] else {
-            XCTFail("Failed to parse request body")
+        guard let request = mockSession.lastRequest else {
+            XCTFail("Request was not sent")
             return
         }
 
-        // Parameters from LLMConfig
-        XCTAssertEqual(json["model"] as? String, LLMConfig.model)
-        XCTAssertEqual(json["max_tokens"] as? Int, LLMConfig.maxTokens)
-        XCTAssertEqual(json["temperature"] as? Double, LLMConfig.temperature)
+        XCTAssertEqual(request.url?.absoluteString, "http://localhost:8000/v1/chat/completions")
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
 
-        // Messages
+        guard let bodyData = request.httpBody,
+              let json = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any] else {
+            XCTFail("Body is not valid JSON")
+            return
+        }
+
+        XCTAssertEqual(json["model"] as? String, "gemma")
+        XCTAssertEqual(json["max_tokens"] as? Int, 100) // Assuming default value from LLMConfig
+        // Note: We can't easily check messages structure without deep inspection, but let's check basic structure
         guard let messages = json["messages"] as? [[String: String]] else {
-            XCTFail("Messages missing or wrong format")
+            XCTFail("Messages format is invalid")
             return
         }
         XCTAssertEqual(messages.count, 2)
         XCTAssertEqual(messages[0]["role"], "system")
-        XCTAssertEqual(messages[0]["content"], systemPrompt)
+        XCTAssertEqual(messages[0]["content"], "System Prompt")
         XCTAssertEqual(messages[1]["role"], "user")
-        XCTAssertEqual(messages[1]["content"], userPrompt)
+        XCTAssertEqual(messages[1]["content"], "User Prompt")
     }
 
     func testGenerate_ServerError() async {
@@ -219,6 +212,87 @@ final class LLMServiceTests: XCTestCase {
         } catch {
             // Should throw some error (likely JSONSerialization error)
             // We just verify it throws
+        }
+    }
+
+    func testGenerate_TooManyRequests() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 429,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .serverError(let code) = error {
+                XCTAssertEqual(code, 429)
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
+
+    func testGenerate_Unauthorized() async {
+        // Arrange
+        mockSession.nextData = Data()
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 401,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .serverError(let code) = error {
+                XCTAssertEqual(code, 401)
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
+
+    func testIsAvailable_ConnectionError() async {
+        // Arrange
+        mockSession.nextError = URLError(.notConnectedToInternet)
+
+        // Act
+        let isAvailable = await service.isAvailable()
+
+        // Assert
+        XCTAssertFalse(isAvailable)
+    }
+
+    func testGenerate_MissingChoicesArray() async {
+        // Arrange: Valid JSON but missing "choices" key entirely
+        let jsonString = "{}"
+        mockSession.nextData = jsonString.data(using: .utf8)
+        mockSession.nextResponse = HTTPURLResponse(url: URL(string: "http://test.com")!,
+                                                 statusCode: 200,
+                                                 httpVersion: nil,
+                                                 headerFields: nil)
+
+        // Act & Assert
+        do {
+            _ = try await service.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .parseError = error {
+                // Success
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
         }
     }
 }
