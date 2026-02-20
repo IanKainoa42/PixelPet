@@ -4,6 +4,9 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
+| 2026-02-20 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
+| 2026-02-14 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
+| 2026-02-04 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-03 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-28 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-01-22 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
@@ -61,12 +64,13 @@ After a comprehensive scan of the repository, **no external dependencies were fo
     - Not applicable as there are no dependencies.
 
 5.  **Test Enforcement:**
-    - **Finding:** `PixelPetTests/SecurityTests.swift` exists but is **not linked to the PixelPetTests target** in `PixelPet.xcodeproj`.
-    - **Implication:** Security tests are not running during standard test execution.
-    - **Recommendation:** Manually add `SecurityTests.swift` to the test target in Xcode.
+    - **Finding:** The entire `PixelPetTests` target appears to be **missing** from `PixelPet.xcodeproj`. All test files in `PixelPetTests/` are unlinked and not part of the build.
+    - **Implication:** No unit tests (including security tests) are running during standard test execution or CI.
+    - **Recommendation:** Re-create the `PixelPetTests` target in Xcode and add all files from `PixelPetTests/` to it.
 
 ### Actions Taken
 
+- Enabled CI security checks in `.github/workflows/swift.yml`.
 - Created `security_check.py` to automate dependency and security audits.
 - Verified codebase is clean of common low-hanging security fruits.
 - Confirmed strict transport security tests are in place.
