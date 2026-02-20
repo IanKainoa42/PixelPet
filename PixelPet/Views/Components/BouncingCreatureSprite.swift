@@ -11,6 +11,15 @@ struct BouncingCreatureSprite: View, Equatable {
 
     @State private var bounceOffset: CGFloat = 0
 
+    // Optimization: Pre-calculate static resources to avoid re-allocation during animation loop
+    private static let shadowColor = AppTheme.Colors.lcdDark.opacity(0.3)
+    private static let shadowGradient = RadialGradient(
+        colors: [shadowColor, Color.clear],
+        center: .center,
+        startRadius: 0,
+        endRadius: 40
+    )
+
     static func == (lhs: BouncingCreatureSprite, rhs: BouncingCreatureSprite) -> Bool {
         // Exclude onChatRequest from equality check as it's a closure and doesn't affect visual state
         return lhs.stage == rhs.stage &&
@@ -48,14 +57,7 @@ struct BouncingCreatureSprite: View, Equatable {
 
             // Shadow
             Ellipse()
-                .fill(
-                    RadialGradient(
-                        colors: [AppTheme.Colors.lcdDark.opacity(0.3), Color.clear],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 40
-                    )
-                )
+                .fill(Self.shadowGradient)
                 .frame(width: 80, height: 20)
                 .scaleEffect(x: isSleeping ? 0.8 : (1 - bounceOffset / 100))
                 .opacity(isSleeping ? 0.2 : 0.3)
