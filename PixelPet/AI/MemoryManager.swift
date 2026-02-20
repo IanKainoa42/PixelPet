@@ -42,8 +42,7 @@ class MemoryManager: ObservableObject {
     
     func setOwnerName(_ name: String, saveImmediately: Bool = true) {
         memory.ownerName = name
-        // Defer saving in recordEvent since we handle it here if needed
-        recordEvent("Learned owner's name: \(name)", importance: 5, saveImmediately: false)
+        memory.recordEvent("Learned owner's name: \(name)", importance: 5)
         if saveImmediately {
             Task { await save() }
         }
@@ -51,8 +50,7 @@ class MemoryManager: ObservableObject {
     
     func setCreatureName(_ name: String, saveImmediately: Bool = true) {
         memory.creatureName = name
-        // Defer saving in recordEvent since we handle it here if needed
-        recordEvent("Was given the name: \(name)", importance: 5, saveImmediately: false)
+        memory.recordEvent("Was given the name: \(name)", importance: 5)
         if saveImmediately {
             Task { await save() }
         }
@@ -60,8 +58,7 @@ class MemoryManager: ObservableObject {
     
     func setFavorite(_ thing: String, category: String, saveImmediately: Bool = true) {
         memory.setFavorite(thing, category: category)
-        // Defer saving in recordEvent since we handle it here if needed
-        recordEvent("Discovered favorite \(category): \(thing)", importance: 3, saveImmediately: false)
+        memory.recordEvent("Discovered favorite \(category): \(thing)", importance: 3)
         if saveImmediately {
             Task { await save() }
         }
@@ -133,8 +130,7 @@ class MemoryManager: ObservableObject {
     }
     
     func recordEvolution(from oldStage: EvolutionStage, to newStage: EvolutionStage, saveImmediately: Bool = true) {
-        // Defer saving in recordEvent since we handle it here if needed
-        recordEvent(
+        memory.recordEvent(
             "Evolved from \(oldStage.displayName) to \(newStage.displayName)!",
             importance: 5,
             saveImmediately: false
