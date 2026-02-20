@@ -60,7 +60,7 @@ enum VocabularyFilter {
             return "" // Eggs don't talk
             
         case .baby:
-            return filterToBabySpeak(text)
+            return filterToBabySpeak(text.lowercased())
             
         case .child:
             return simplifyForChild(text)
