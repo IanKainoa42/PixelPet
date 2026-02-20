@@ -72,6 +72,7 @@ class MemoryManager: ObservableObject {
         // Try to learn from the conversation
         extractLearnings(from: user)
         
+        // Final save for the conversation and any learnings
         Task { await save() }
     }
     
@@ -131,7 +132,8 @@ class MemoryManager: ObservableObject {
     func recordEvolution(from oldStage: EvolutionStage, to newStage: EvolutionStage, saveImmediately: Bool = true) {
         memory.recordEvent(
             "Evolved from \(oldStage.displayName) to \(newStage.displayName)!",
-            importance: 5
+            importance: 5,
+            saveImmediately: false
         )
         if saveImmediately {
             Task { await save() }
