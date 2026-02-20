@@ -5,6 +5,7 @@ def scan_files(root_dir):
     extensions = {'.swift', '.py', '.md'}
     keywords = ['TODO', 'FIXME', 'PERF']
     ignore_dirs = {'.git', '.build', 'build', 'dist', '.xcodeproj'}
+    priority_keywords = {'speed', 'memory', 'perf', 'optimize', 'slow', 'leak'}
 
     found_tasks = []
 
@@ -29,15 +30,30 @@ def scan_files(root_dir):
                                     # Heuristic to check if it looks like a comment
                                     # Swift: //, Python: #, Markdown: <!--
                                     if '//' in line or '#' in line or '<!--' in line:
+                                        content = line.strip()
+                                        score = 0
+                                        # Check for priority keywords
+                                        lower_content = content.lower()
+                                        for pk in priority_keywords:
+                                            if pk in lower_content:
+                                                score += 1
+
+                                        # PERF keyword itself is high priority
+                                        if keyword == 'PERF':
+                                            score += 1
+
                                         found_tasks.append({
                                             'file': filepath,
                                             'line': line_num,
                                             'keyword': keyword,
-                                            'content': line.strip()
+                                            'content': content,
+                                            'score': score
                                         })
                 except Exception as e:
                     print(f"Error reading {filepath}: {e}")
 
+    # Sort tasks by score descending
+    found_tasks.sort(key=lambda x: x['score'], reverse=True)
     return found_tasks
 
 def main():
@@ -50,7 +66,8 @@ def main():
 
     print(f"Found {len(tasks)} suggested tasks:\n")
     for task in tasks:
-        print(f"[{task['keyword']}] {task['file']}:{task['line']}")
+        priority_marker = " 🔥" if task['score'] > 0 else ""
+        print(f"[{task['keyword']}] {task['file']}:{task['line']}{priority_marker}")
         print(f"  {task['content']}")
         print("-" * 40)
 
