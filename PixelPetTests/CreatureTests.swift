@@ -86,6 +86,59 @@ final class CreatureTests: XCTestCase {
         }
     }
 
+    func testTeenToAdult_HappyButStrong() {
+        let teen = EvolutionStage.teen
+        var history = CareHistory()
+        history.checkCount = 10
+
+        // Happy condition: Avg happiness > 70 && mistakes < 5
+        history.happinessSum = 800 // avg 80
+        history.mistakes = 0
+
+        // Strong condition: Avg hunger > 70 && discipline > 10
+        history.hungerSum = 800 // avg 80
+        history.disciplineActions = 15
+
+        // Precedence: Happy is checked first.
+        XCTAssertEqual(teen.nextStage(careHistory: history), .adultHappy)
+    }
+
+    func testTeenToAdult_StrongButNeglected() {
+        let teen = EvolutionStage.teen
+        var history = CareHistory()
+        history.checkCount = 10
+
+        // Strong condition: Avg hunger > 70 && discipline > 10
+        history.hungerSum = 800 // avg 80
+        history.disciplineActions = 15
+
+        // Neglected condition: Mistakes > 15
+        // But mistakes affect Happy condition (must be < 5).
+        // If mistakes > 15, Happy condition fails (good).
+        // Strong condition doesn't check mistakes.
+        history.mistakes = 20
+
+        // So:
+        // Happy check: fails (mistakes 20 > 5)
+        // Strong check: passes (hunger 80 > 70, discipline 15 > 10)
+        // Neglected check: skipped (else if)
+
+        XCTAssertEqual(teen.nextStage(careHistory: history), .adultStrong)
+    }
+
+    func testEvolutionDates() {
+        XCTAssertEqual(EvolutionStage.egg.duration, 30)
+        XCTAssertEqual(EvolutionStage.baby.duration, 120)
+        XCTAssertEqual(EvolutionStage.child.duration, 300)
+        XCTAssertEqual(EvolutionStage.teen.duration, 600)
+
+        // Adults have no duration (nil)
+        XCTAssertNil(EvolutionStage.adult.duration)
+        XCTAssertNil(EvolutionStage.adultHappy.duration)
+        XCTAssertNil(EvolutionStage.adultStrong.duration)
+        XCTAssertNil(EvolutionStage.adultNeglected.duration)
+    }
+
     // MARK: - Mood Tests
 
     func testMoodSleeping() {

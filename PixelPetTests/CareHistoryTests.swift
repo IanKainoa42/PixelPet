@@ -86,7 +86,8 @@ final class CareHistoryTests: XCTestCase {
     // MARK: - Computed Properties Tests
 
     func testAverageStats() {
-        // No checks yet
+        // No checks yet (Division by zero check)
+        XCTAssertEqual(careHistory.checkCount, 0)
         XCTAssertEqual(careHistory.averageHappiness, 50) // Default fallback
         XCTAssertEqual(careHistory.averageHunger, 50) // Default fallback
 
@@ -99,6 +100,18 @@ final class CareHistoryTests: XCTestCase {
         careHistory.recordStats(happiness: 0, hunger: 0)
         XCTAssertEqual(careHistory.averageHappiness, 50)
         XCTAssertEqual(careHistory.averageHunger, 50)
+    }
+
+    func testAverageStats_Precision() {
+        // Test precision with non-integer averages
+        // 100 + 0 + 0 = 100. Count = 3. Avg = 33.333...
+        careHistory.recordStats(happiness: 100, hunger: 100)
+        careHistory.recordStats(happiness: 0, hunger: 0)
+        careHistory.recordStats(happiness: 0, hunger: 0)
+
+        XCTAssertEqual(careHistory.checkCount, 3)
+        XCTAssertEqual(careHistory.averageHappiness, 100.0/3.0, accuracy: 0.0001)
+        XCTAssertEqual(careHistory.averageHunger, 100.0/3.0, accuracy: 0.0001)
     }
 
     // MARK: - Care Quality Tests
@@ -165,6 +178,52 @@ final class CareHistoryTests: XCTestCase {
         for _ in 0..<25 {
             careHistory.recordNeglect()
         }
+        XCTAssertEqual(careHistory.mistakes, 25)
+        XCTAssertEqual(careHistory.careQuality, .poor)
+    }
+
+    func testCareQuality_Boundary() {
+        // Boundary: Happiness exactly 70.
+        // Excellent requires > 70. So 70 should be Good (if mistakes < 15 and > 50).
+        careHistory.recordStats(happiness: 70, hunger: 70)
+        XCTAssertEqual(careHistory.averageHappiness, 70)
+        XCTAssertEqual(careHistory.mistakes, 0)
+        XCTAssertEqual(careHistory.careQuality, .good)
+
+        // Boundary: Happiness exactly 50.
+        // Good requires > 50. So 50 should be Fair (if mistakes < 25).
+        careHistory = CareHistory()
+        careHistory.recordStats(happiness: 50, hunger: 50)
+        XCTAssertEqual(careHistory.averageHappiness, 50)
+        XCTAssertEqual(careHistory.careQuality, .fair)
+
+        // Boundary: Mistakes exactly 5.
+        // Excellent requires < 5. So 5 should be Good (assuming happiness > 50).
+        careHistory = CareHistory()
+        // 5 mistakes, keep happiness high
+        for _ in 0..<5 { careHistory.recordNeglect() } // mistakes=5
+        // Boost happiness average back up
+        for _ in 0..<100 { careHistory.recordStats(happiness: 100, hunger: 100) }
+
+        XCTAssertEqual(careHistory.mistakes, 5)
+        XCTAssertGreaterThan(careHistory.averageHappiness, 70)
+        XCTAssertEqual(careHistory.careQuality, .good)
+
+        // Boundary: Mistakes exactly 15.
+        // Good requires < 15. So 15 should be Fair.
+        careHistory = CareHistory()
+        for _ in 0..<15 { careHistory.recordNeglect() }
+        for _ in 0..<100 { careHistory.recordStats(happiness: 100, hunger: 100) }
+
+        XCTAssertEqual(careHistory.mistakes, 15)
+        XCTAssertEqual(careHistory.careQuality, .fair)
+
+        // Boundary: Mistakes exactly 25.
+        // Fair requires < 25. So 25 should be Poor.
+        careHistory = CareHistory()
+        for _ in 0..<25 { careHistory.recordNeglect() }
+        for _ in 0..<100 { careHistory.recordStats(happiness: 100, hunger: 100) }
+
         XCTAssertEqual(careHistory.mistakes, 25)
         XCTAssertEqual(careHistory.careQuality, .poor)
     }
