@@ -41,6 +41,13 @@ struct StatusIndicator: View {
                     isPulsing = false
                 }
             }
+            .onAppear {
+                if active {
+                    withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
+                        isPulsing = true
+                    }
+                }
+            }
     }
 }
 
