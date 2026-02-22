@@ -7,11 +7,10 @@ struct CooldownOverlayView: View {
     let duration: TimeInterval
 
     var body: some View {
-        if Date() < cooldownEnd {
+        if CooldownLogic.isActive(end: cooldownEnd) {
             TimelineView(.animation) { context in
                 let now = context.date
-                let remaining = cooldownEnd.timeIntervalSince(now)
-                let isActive = remaining > 0
+                let isActive = CooldownLogic.isActive(end: cooldownEnd, now: now)
 
                 ZStack {
                     if isActive {
@@ -20,7 +19,7 @@ struct CooldownOverlayView: View {
                             .fill(AppTheme.Colors.lcdDark.opacity(0.6))
 
                         // Progress from 1 (full cooldown) to 0 (ready)
-                        let progress = min(1, remaining / duration)
+                        let progress = CooldownLogic.progress(end: cooldownEnd, duration: duration, now: now)
 
                         // Circular progress indicator (inverted - shows depleting)
                         Circle()
@@ -64,11 +63,10 @@ struct CooldownOverlayRectView: View {
     let cornerRadius: CGFloat
 
     var body: some View {
-        if Date() < cooldownEnd {
+        if CooldownLogic.isActive(end: cooldownEnd) {
             TimelineView(.animation) { context in
                 let now = context.date
-                let remaining = cooldownEnd.timeIntervalSince(now)
-                let isActive = remaining > 0
+                let isActive = CooldownLogic.isActive(end: cooldownEnd, now: now)
 
                 ZStack {
                     if isActive {
@@ -79,7 +77,7 @@ struct CooldownOverlayRectView: View {
                         // Progress bar at bottom
                         VStack {
                             Spacer()
-                            let progress = min(1, remaining / duration)
+                            let progress = CooldownLogic.progress(end: cooldownEnd, duration: duration, now: now)
 
                             // Note: Using Canvas instead of HStack/ForEach for high-frequency updates
                             Canvas { context, size in
