@@ -19,10 +19,6 @@ struct LCDViewState: Equatable {
     struct ActionFeedback: Equatable {
         let iconType: PixelIconType?
         let text: String
-
-        static func == (lhs: ActionFeedback, rhs: ActionFeedback) -> Bool {
-            lhs.iconType == rhs.iconType && lhs.text == rhs.text
-        }
     }
 }
 

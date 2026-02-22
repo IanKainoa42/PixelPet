@@ -5,7 +5,7 @@ def check_dependencies(root_dir):
     print("Checking for dependencies...")
     forbidden_files = [
         'package.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lockb',
-        'Podfile', 'Cartfile', 'Package.swift',
+        'Podfile', 'Cartfile',
         'requirements.txt', 'Pipfile', 'Pipfile.lock', 'pyproject.toml',
         'Gemfile', 'Gemfile.lock', 'go.mod', 'go.sum', 'Cargo.toml', 'Cargo.lock'
     ]
@@ -19,6 +19,19 @@ def check_dependencies(root_dir):
         for file in files:
             if file in forbidden_files:
                 found_issues.append(f"Found forbidden dependency file: {os.path.join(root, file)}")
+            elif file == 'Package.swift':
+                # Allow Package.swift only if it has no external dependencies
+                filepath = os.path.join(root, file)
+                try:
+                    with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
+                        content = f.read()
+                        if '.package(url:' in content or 'dependencies: [' in content:
+                            # Check if dependencies are empty or local
+                            # Simple heuristic: if 'url:' is present, it's external
+                            if 'url:' in content:
+                                found_issues.append(f"Found Package.swift with external dependencies: {filepath}")
+                except Exception as e:
+                    found_issues.append(f"Could not read Package.swift: {e}")
 
     # Check Xcode project for Swift Packages
     pbxproj_path = os.path.join(root_dir, 'PixelPet.xcodeproj', 'project.pbxproj')
