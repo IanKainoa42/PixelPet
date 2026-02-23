@@ -94,6 +94,44 @@ final class PersistenceManagerTests: XCTestCase {
         XCTAssertNil(loadedMemory)
     }
 
+    // MARK: - Error Handling Tests
+
+    func testLoadGameState_CorruptedData() async {
+        // Arrange
+        let corruptedData = "Not JSON".data(using: .utf8)!
+        UserDefaults.standard.set(corruptedData, forKey: "pixelPetGameState")
+
+        // Act
+        let loadedState = await persistence.loadGameState()
+
+        // Assert
+        XCTAssertNil(loadedState)
+    }
+
+    func testLoadCreatureMemory_CorruptedData() async {
+        // Arrange
+        let corruptedData = "Not JSON".data(using: .utf8)!
+        UserDefaults.standard.set(corruptedData, forKey: "pixelPetCreatureMemory")
+
+        // Act
+        let loadedMemory = await persistence.loadCreatureMemory()
+
+        // Assert
+        XCTAssertNil(loadedMemory)
+    }
+
+    func testLoadGameState_InvalidJSON() async {
+        // Arrange
+        let invalidJSON = "{\"wrongKey\": \"value\"}".data(using: .utf8)!
+        UserDefaults.standard.set(invalidJSON, forKey: "pixelPetGameState")
+
+        // Act
+        let loadedState = await persistence.loadGameState()
+
+        // Assert
+        XCTAssertNil(loadedState)
+    }
+
     // MARK: - Full Reset Test
 
     func testDeleteAllData() async {

@@ -329,4 +329,29 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.actionFeedback?.text, "Not sick!")
     }
 
+    // MARK: - Restart Tests
+
+    func testRestart() {
+        // Arrange
+        // Set up a "dirty" state
+        viewModel.state.stage = .adult
+        viewModel.state.health = 0
+        viewModel.state.isDead = true
+        viewModel.showingDeath = true
+        viewModel.showingGameOver = true
+        viewModel.state.lives = 0
+
+        // Act
+        viewModel.restart()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.stage, .egg)
+        XCTAssertEqual(viewModel.state.health, 100)
+        XCTAssertEqual(viewModel.state.lives, 3) // Default for .new
+        XCTAssertFalse(viewModel.state.isDead)
+        XCTAssertFalse(viewModel.showingDeath)
+        XCTAssertFalse(viewModel.showingGameOver)
+        XCTAssertEqual(viewModel.actionFeedback?.text, "New game!")
+    }
+
 }
