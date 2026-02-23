@@ -141,6 +141,7 @@ struct FloatingZZZ: View {
 
     var body: some View {
         PixelIcon(type: .sleep, size: 24, color: AppTheme.Colors.lcdDark)
+            .equatable()
             .offset(y: offset)
             .opacity(opacity)
             .onAppear {
