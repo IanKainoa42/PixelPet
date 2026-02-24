@@ -1,42 +1,43 @@
 import SwiftUI
 
 /// A pixelated cooldown overlay that shows remaining time with an animated circular progress
-// Optimization: Uses Task loop instead of TimelineView to prevent infinite rendering when idle
+// Note: Uses TimelineView for smoother animation and less overhead
 struct CooldownOverlayView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
-    @State private var now = Date()
 
     var body: some View {
-        ZStack {
-            if CooldownLogic.isActive(end: cooldownEnd, now: now) {
-                // Darkening overlay
-                Circle()
-                    .fill(AppTheme.Colors.lcdDark.opacity(0.6))
+        if Date() < cooldownEnd {
+            TimelineView(.animation) { context in
+                let now = context.date
+                let remaining = cooldownEnd.timeIntervalSince(now)
+                let isActive = remaining > 0
 
-                // Progress from 1 (full cooldown) to 0 (ready)
-                let progress = CooldownLogic.progress(end: cooldownEnd, duration: duration, now: now)
+                ZStack {
+                    if isActive {
+                        // Darkening overlay
+                        Circle()
+                            .fill(AppTheme.Colors.lcdDark.opacity(0.6))
 
-                // Circular progress indicator (inverted - shows depleting)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        AppTheme.Colors.lcdLight,
-                        style: StrokeStyle(lineWidth: 3, lineCap: .butt, dash: [4, 2])
-                    )
-                    .rotationEffect(.degrees(-90))
+                        // Progress from 1 (full cooldown) to 0 (ready)
+                        let progress = min(1, remaining / duration)
 
-                // Timer icon
-                PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
-                    .modifier(HourglassWiggle())
+                        // Circular progress indicator (inverted - shows depleting)
+                        Circle()
+                            .trim(from: 0, to: progress)
+                            .stroke(
+                                AppTheme.Colors.lcdLight,
+                                style: StrokeStyle(lineWidth: 3, lineCap: .butt, dash: [4, 2])
+                            )
+                            .rotationEffect(.degrees(-90))
+                        // Note: .animation modifier on the shape is removed because TimelineView drives the update smoothly
+
+                        // Timer icon
+                        PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
+                            .modifier(HourglassWiggle())
+                    }
+                }
             }
-        }
-        .task(id: cooldownEnd) {
-            while CooldownLogic.isActive(end: cooldownEnd, now: Date()) {
-                now = Date()
-                try? await Task.sleep(nanoseconds: 16_000_000) // ~60fps
-            }
-            now = Date() // Final update to ensure state is clear
         }
     }
 }
@@ -61,56 +62,56 @@ struct CooldownOverlayRectView: View {
     let cooldownEnd: Date
     let duration: TimeInterval
     let cornerRadius: CGFloat
-    @State private var now = Date()
 
     var body: some View {
-        ZStack {
-            if CooldownLogic.isActive(end: cooldownEnd, now: now) {
-                // Darkening overlay
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(AppTheme.Colors.lcdDark.opacity(0.6))
+        if Date() < cooldownEnd {
+            TimelineView(.animation) { context in
+                let now = context.date
+                let remaining = cooldownEnd.timeIntervalSince(now)
+                let isActive = remaining > 0
 
-                // Progress bar at bottom
-                VStack {
-                    Spacer()
-                    let progress = CooldownLogic.progress(end: cooldownEnd, duration: duration, now: now)
+                ZStack {
+                    if isActive {
+                        // Darkening overlay
+                        RoundedRectangle(cornerRadius: cornerRadius)
+                            .fill(AppTheme.Colors.lcdDark.opacity(0.6))
 
-                    // Note: Using Canvas instead of HStack/ForEach for high-frequency updates
-                    Canvas { context, size in
-                        let segmentCount = 5
-                        let spacing: CGFloat = 2.0
-                        let totalSpacing = CGFloat(segmentCount - 1) * spacing
-                        let segmentWidth = (size.width - totalSpacing) / CGFloat(segmentCount)
-                        let segmentHeight: CGFloat = 4.0
-                        let yOffset = (size.height - segmentHeight) / 2.0
+                        // Progress bar at bottom
+                        VStack {
+                            Spacer()
+                            let progress = min(1, remaining / duration)
 
-                        for index in 0..<segmentCount {
-                            let segmentThreshold = Double(index + 1) / 5.0
-                            let xOffset = CGFloat(index) * (segmentWidth + spacing)
-                            let rect = CGRect(x: xOffset, y: yOffset, width: segmentWidth, height: segmentHeight)
+                            // Note: Using Canvas instead of HStack/ForEach for high-frequency updates
+                            Canvas { context, size in
+                                let segmentCount = 5
+                                let spacing: CGFloat = 2.0
+                                let totalSpacing = CGFloat(segmentCount - 1) * spacing
+                                let segmentWidth = (size.width - totalSpacing) / CGFloat(segmentCount)
+                                let segmentHeight: CGFloat = 4.0
+                                let yOffset = (size.height - segmentHeight) / 2.0
 
-                            let color = progress >= segmentThreshold
-                                ? AppTheme.Colors.lcdLight
-                                : AppTheme.Colors.lcdLight.opacity(0.3)
+                                for index in 0..<segmentCount {
+                                    let segmentThreshold = Double(index + 1) / 5.0
+                                    let xOffset = CGFloat(index) * (segmentWidth + spacing)
+                                    let rect = CGRect(x: xOffset, y: yOffset, width: segmentWidth, height: segmentHeight)
 
-                            context.fill(Path(rect), with: .color(color))
+                                    let color = progress >= segmentThreshold
+                                        ? AppTheme.Colors.lcdLight
+                                        : AppTheme.Colors.lcdLight.opacity(0.3)
+
+                                    context.fill(Path(rect), with: .color(color))
+                                }
+                            }
+                            .frame(height: 8)
+                            .padding(.horizontal, 4)
                         }
-                    }
-                    .frame(height: 8)
-                    .padding(.horizontal, 4)
-                }
 
-                // Timer icon
-                PixelIcon(type: .timer, size: 12, color: AppTheme.Colors.lcdLight)
-                    .modifier(HourglassWiggle())
+                        // Timer icon
+                        PixelIcon(type: .timer, size: 12, color: AppTheme.Colors.lcdLight)
+                            .modifier(HourglassWiggle())
+                    }
+                }
             }
-        }
-        .task(id: cooldownEnd) {
-            while CooldownLogic.isActive(end: cooldownEnd, now: Date()) {
-                now = Date()
-                try? await Task.sleep(nanoseconds: 16_000_000) // ~60fps
-            }
-            now = Date() // Final update
         }
     }
 }
