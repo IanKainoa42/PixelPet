@@ -34,6 +34,7 @@ struct CooldownOverlayView: View {
 
                         // Timer icon
                         PixelIcon(type: .timer, size: 14, color: AppTheme.Colors.lcdLight)
+                            .equatable()
                             .modifier(HourglassWiggle())
                     }
                 }
@@ -108,6 +109,7 @@ struct CooldownOverlayRectView: View {
 
                         // Timer icon
                         PixelIcon(type: .timer, size: 12, color: AppTheme.Colors.lcdLight)
+                            .equatable()
                             .modifier(HourglassWiggle())
                     }
                 }

@@ -19,7 +19,7 @@ enum PixelIconType: String, CaseIterable {
 }
 
 /// A reusable view for displaying pixel-style icons from the asset catalog
-struct PixelIcon: View {
+struct PixelIcon: View, Equatable {
     let type: PixelIconType
     var size: CGFloat = 20
     var color: Color = AppTheme.Colors.lcdDark
