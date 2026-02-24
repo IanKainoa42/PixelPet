@@ -27,6 +27,13 @@ struct BouncingCreatureSprite: View, Equatable {
                lhs.isSick == rhs.isSick
     }
 
+    private static let shadowGradient = RadialGradient(
+        colors: [AppTheme.Colors.lcdDark.opacity(0.3), Color.clear],
+        center: .center,
+        startRadius: 0,
+        endRadius: 40
+    )
+
     var body: some View {
         VStack(spacing: 0) {
             // Creature sprite
