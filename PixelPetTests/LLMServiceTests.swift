@@ -295,4 +295,34 @@ final class LLMServiceTests: XCTestCase {
             XCTFail("Wrong error type: \(error)")
         }
     }
+
+    func testGenerate_InvalidURL_ThrowsError() async {
+        // Arrange
+        let invalidService = LLMService(baseURL: "invalid url with spaces", session: mockSession)
+
+        // Act & Assert
+        do {
+            _ = try await invalidService.generate(system: "sys", user: "user")
+            XCTFail("Should throw error")
+        } catch let error as LLMError {
+            if case .invalidURL = error {
+                // Success
+            } else {
+                XCTFail("Wrong error type: \(error)")
+            }
+        } catch {
+            XCTFail("Wrong error type: \(error)")
+        }
+    }
+
+    func testIsAvailable_InvalidURL_ReturnsFalse() async {
+        // Arrange
+        let invalidService = LLMService(baseURL: "invalid url with spaces", session: mockSession)
+
+        // Act
+        let isAvailable = await invalidService.isAvailable()
+
+        // Assert
+        XCTAssertFalse(isAvailable)
+    }
 }

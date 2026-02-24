@@ -4,16 +4,23 @@ import XCTest
 final class PersistenceManagerTests: XCTestCase {
 
     var persistence: PersistenceManager!
+    var defaults: UserDefaults!
 
     override func setUp() async throws {
         try await super.setUp()
-        persistence = PersistenceManager()
-        // Ensure clean state
-        await persistence.deleteAllData()
+        // Use a unique suite name for tests to avoid side effects
+        guard let suite = UserDefaults(suiteName: "PixelPetTests") else {
+            XCTFail("Failed to create UserDefaults suite")
+            return
+        }
+        defaults = suite
+        defaults.removePersistentDomain(forName: "PixelPetTests") // Ensure clean start
+        persistence = PersistenceManager(userDefaults: defaults)
     }
 
     override func tearDown() async throws {
-        await persistence.deleteAllData()
+        defaults.removePersistentDomain(forName: "PixelPetTests")
+        defaults = nil
         persistence = nil
         try await super.tearDown()
     }
@@ -57,6 +64,20 @@ final class PersistenceManagerTests: XCTestCase {
         XCTAssertNil(loadedState)
     }
 
+    func testLoadGameState_CorruptedData_ReturnsNil() async {
+        // Arrange
+        let corruptedData = "invalid_json".data(using: .utf8)!
+        // Accessing the key from persistence
+        let key = await persistence.gameStateKey
+        defaults.set(corruptedData, forKey: key)
+
+        // Act
+        let loadedState = await persistence.loadGameState()
+
+        // Assert
+        XCTAssertNil(loadedState)
+    }
+
     // MARK: - Creature Memory Tests
 
     func testSaveAndLoadCreatureMemory() async {
@@ -75,7 +96,6 @@ final class PersistenceManagerTests: XCTestCase {
         XCTAssertNotNil(loadedMemory)
         XCTAssertEqual(loadedMemory?.ownerName, "Jules")
         XCTAssertEqual(loadedMemory?.favorites["food"], "Apple")
-        // learnedWords are lowercased by learnWord
         XCTAssertTrue(loadedMemory?.learnedWords.contains("hello") ?? false)
         XCTAssertTrue(loadedMemory?.learnedWords.contains("world") ?? false)
     }
@@ -88,6 +108,19 @@ final class PersistenceManagerTests: XCTestCase {
 
         // Act
         await persistence.deleteCreatureMemory()
+        let loadedMemory = await persistence.loadCreatureMemory()
+
+        // Assert
+        XCTAssertNil(loadedMemory)
+    }
+
+    func testLoadCreatureMemory_CorruptedData_ReturnsNil() async {
+        // Arrange
+        let corruptedData = "invalid_json".data(using: .utf8)!
+        let key = await persistence.creatureMemoryKey
+        defaults.set(corruptedData, forKey: key)
+
+        // Act
         let loadedMemory = await persistence.loadCreatureMemory()
 
         // Assert
