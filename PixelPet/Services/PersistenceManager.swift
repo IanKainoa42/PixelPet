@@ -6,15 +6,11 @@ actor PersistenceManager {
     private let gameStateKey = "pixelPetGameState"
     private let creatureMemoryKey = "pixelPetCreatureMemory"
     
-    // Reuse encoder/decoder for performance
-    private let encoder = JSONEncoder()
-    private let decoder = JSONDecoder()
-
     // MARK: - Game State
     
     func saveGameState(_ state: GameState) {
         do {
-            let data = try encoder.encode(state)
+            let data = try JSONEncoder().encode(state)
             userDefaults.set(data, forKey: gameStateKey)
         } catch {
             print("Failed to save game state: \(error)")
@@ -27,7 +23,7 @@ actor PersistenceManager {
         }
         
         do {
-            return try decoder.decode(GameState.self, from: data)
+            return try JSONDecoder().decode(GameState.self, from: data)
         } catch {
             print("Failed to load game state: \(error)")
             return nil
@@ -42,7 +38,7 @@ actor PersistenceManager {
     
     func saveCreatureMemory(_ memory: CreatureMemory) {
         do {
-            let data = try encoder.encode(memory)
+            let data = try JSONEncoder().encode(memory)
             userDefaults.set(data, forKey: creatureMemoryKey)
         } catch {
             print("Failed to save creature memory: \(error)")
@@ -55,7 +51,7 @@ actor PersistenceManager {
         }
         
         do {
-            return try decoder.decode(CreatureMemory.self, from: data)
+            return try JSONDecoder().decode(CreatureMemory.self, from: data)
         } catch {
             print("Failed to load creature memory: \(error)")
             return nil
