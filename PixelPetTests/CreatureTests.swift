@@ -86,6 +86,45 @@ final class CreatureTests: XCTestCase {
         }
     }
 
+    func testTeenToAdult_HappyButMistakes() {
+        let teen = EvolutionStage.teen
+        var history = CareHistory()
+
+        // High happiness
+        history.happinessSum = 1000
+        history.checkCount = 10 // avg = 100
+
+        // Too many mistakes for Happy (> 5)
+        history.mistakes = 6
+
+        // Should not be happy, should fall through to normal adult (assuming not strong/neglected)
+        XCTAssertEqual(teen.nextStage(careHistory: history), .adult)
+    }
+
+    func testTeenToAdult_StrongButNeglected() {
+        let teen = EvolutionStage.teen
+        var history = CareHistory()
+
+        // Strong conditions
+        history.hungerSum = 1000
+        history.checkCount = 10 // avg = 100
+        history.disciplineActions = 15
+
+        // Neglected condition (> 15 mistakes)
+        history.mistakes = 20
+
+        // Strong check comes BEFORE Neglected check in determineAdultForm
+        XCTAssertEqual(teen.nextStage(careHistory: history), .adultStrong)
+    }
+
+    func testEvolutionDates() {
+        XCTAssertEqual(EvolutionStage.egg.duration, 30)
+        XCTAssertEqual(EvolutionStage.baby.duration, 120)
+        XCTAssertEqual(EvolutionStage.child.duration, 300)
+        XCTAssertEqual(EvolutionStage.teen.duration, 600)
+        XCTAssertNil(EvolutionStage.adult.duration)
+    }
+
     // MARK: - Mood Tests
 
     func testMoodSleeping() {
