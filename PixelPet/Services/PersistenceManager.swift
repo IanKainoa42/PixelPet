@@ -2,9 +2,13 @@ import Foundation
 
 /// Handles saving and loading game state to UserDefaults
 actor PersistenceManager {
-    private let userDefaults = UserDefaults.standard
-    private let gameStateKey = "pixelPetGameState"
-    private let creatureMemoryKey = "pixelPetCreatureMemory"
+    private let userDefaults: UserDefaults
+    let gameStateKey = "pixelPetGameState"
+    let creatureMemoryKey = "pixelPetCreatureMemory"
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
     
     // MARK: - Game State
     
