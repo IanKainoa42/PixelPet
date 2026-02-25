@@ -25,6 +25,7 @@ struct PixelIcon: View, Equatable {
     var color: Color = AppTheme.Colors.lcdDark
 
     var body: some View {
+        // PERF: Image init from string triggers bundle lookup every render. Consider caching.
         Image(type.rawValue)
             .resizable()
             .aspectRatio(contentMode: .fit)

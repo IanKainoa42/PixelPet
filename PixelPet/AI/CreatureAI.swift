@@ -210,29 +210,29 @@ class CreatureAI: ObservableObject {
 
     // MARK: - Constants
 
-    private struct Phrases {
-        struct Baby {
+    private enum Phrases {
+        enum Baby {
             static let hungry = ["Hungwy! 😫", "Food? 🥺", "Hungwy hungwy! 😭"]
             static let sad = ["Wuv? 🥺", "Mama? 😢", "Peep... 😔"]
             static let happy = ["Yay! ✨", "Hehe! 🐣", "Wuv! 💕"]
             static let neutral = ["Peep! 🐣", "Oooh! 👀", "Hehe! 😊"]
         }
 
-        struct Child {
+        enum Child {
             static let hungry = ["I'm hungry! Can I have food? 🥺", "My tummy is rumbly! 😫", "Food please? 🍔"]
             static let sad = ["Play with me? 🥺", "I'm bored... 😔", "Why no play? 😢"]
             static let happy = ["This is fun! 🎉", "I love you! 💕", "Yay yay yay! ✨", "What we do now? 🤔"]
             static let neutral = ["Hi hi! 👋", "What's that? 🤔", "Look look! 👀", "Ooh pretty! ✨"]
         }
 
-        struct Teen {
+        enum Teen {
             static let hungry = ["Ugh, I'm literally starving 🙄", "Can we like, get some food? 😤", "Sooo hungry right now..."]
             static let sad = ["This is boring... 😒", "Whatever I guess 🙄", "Can we do something fun? 😔"]
             static let happy = ["Today's actually pretty good! 😊", "You're like, the best 💕", "This is lowkey awesome ✨"]
             static let neutral = ["Sup 😎", "So anyway... 💭", "Hey! 👋", "What's going on? 🤔"]
         }
 
-        struct Adult {
+        enum Adult {
             static let hungry: [(String) -> String] = [
                 { "Hey \($0), I could really use a snack! 🍔" },
                 { _ in "Getting a bit hungry over here!" },
