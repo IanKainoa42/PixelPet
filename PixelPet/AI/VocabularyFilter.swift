@@ -117,6 +117,7 @@ enum VocabularyFilter {
     // MARK: - Child Filter
     
     private static func simplifyForChild(_ text: String) -> String {
+        // PERF: Combine string replacements into single pass.
         var result = text
         
         // Replace complex words with simpler alternatives
