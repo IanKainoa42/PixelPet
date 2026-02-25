@@ -42,6 +42,21 @@ enum VocabularyFilter {
         "magnificent": "so cool"
     ]
 
+    /// Combined dictionary of simplifications and removals for efficient lookup
+    private static let allSimplifications: [String: String] = {
+        var dict = childSimplifications
+        for word in childComplexWords {
+            dict[word] = ""
+        }
+        return dict
+    }()
+
+    /// Regex for single-pass replacement of complex words
+    private static let simplificationRegex: NSRegularExpression = {
+        let pattern = "\\b(" + allSimplifications.keys.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|") + ")\\b"
+        return try! NSRegularExpression(pattern: pattern, options: .caseInsensitive)
+    }()
+
     // Baby speak transformations
     private static let babyTransformations: [String: String] = [
         "love": "wuv",
@@ -117,24 +132,19 @@ enum VocabularyFilter {
     // MARK: - Child Filter
     
     private static func simplifyForChild(_ text: String) -> String {
+        // Use regex for single-pass replacement
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        let matches = simplificationRegex.matches(in: text, options: [], range: range)
+        
         var result = text
-        
-        // Replace complex words with simpler alternatives
-        for (complex, simple) in childSimplifications {
-            result = result.replacingOccurrences(
-                of: complex,
-                with: simple,
-                options: .caseInsensitive
-            )
-        }
-        
-        // Remove overly complex words entirely
-        for word in childComplexWords {
-            result = result.replacingOccurrences(
-                of: word,
-                with: "",
-                options: .caseInsensitive
-            )
+        // Iterate in reverse to keep ranges valid
+        for match in matches.reversed() {
+            if let range = Range(match.range, in: result) {
+                let word = String(result[range])
+                if let replacement = allSimplifications[word.lowercased()] {
+                    result.replaceSubrange(range, with: replacement)
+                }
+            }
         }
         
         // Clean up extra spaces
