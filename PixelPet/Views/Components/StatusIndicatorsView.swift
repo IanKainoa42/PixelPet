@@ -32,6 +32,13 @@ struct StatusIndicator: View {
             .opacity(active ? 1 : 0.15)
             .scaleEffect(active && isPulsing ? 1.15 : 1.0)
             .animation(.spring(response: 0.3), value: active)
+            .onAppear {
+                if active {
+                    withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
+                        isPulsing = true
+                    }
+                }
+            }
             .onChange(of: active) { _, isActive in
                 if isActive {
                     withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {

@@ -27,13 +27,6 @@ struct BouncingCreatureSprite: View, Equatable {
                lhs.isSick == rhs.isSick
     }
 
-    private static let shadowGradient = RadialGradient(
-        colors: [AppTheme.Colors.lcdDark.opacity(0.3), Color.clear],
-        center: .center,
-        startRadius: 0,
-        endRadius: 40
-    )
-
     var body: some View {
         VStack(spacing: 0) {
             // Creature sprite
@@ -68,18 +61,24 @@ struct BouncingCreatureSprite: View, Equatable {
                 .opacity(isSleeping ? 0.2 : 0.3)
         }
         .onAppear {
-            startBouncing()
+            updateBouncingState()
         }
+        .onChange(of: isSleeping) { _, _ in updateBouncingState() }
+        .onChange(of: isDead) { _, _ in updateBouncingState() }
         .onTapGesture {
             handleTap()
         }
     }
 
-    private func startBouncing() {
-        guard !isSleeping && !isDead else { return }
-
-        withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
-            bounceOffset = -10
+    private func updateBouncingState() {
+        if isSleeping || isDead {
+            withAnimation(.default) {
+                bounceOffset = 0
+            }
+        } else {
+            withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
+                bounceOffset = -10
+            }
         }
     }
 
