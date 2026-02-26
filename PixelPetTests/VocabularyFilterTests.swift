@@ -120,6 +120,15 @@ final class VocabularyFilterTests: XCTestCase {
         XCTAssertEqual(result, "")
     }
 
+    func testFilter_ChildStage_MultipleSimplifications_SinglePass() {
+        // This tests the regex single-pass logic with multiple replacements
+        // "Therefore" -> "so", "However" -> "but"
+        let input = "Therefore I went. However it rained."
+        let result = VocabularyFilter.filter(input, for: .child)
+        XCTAssertTrue(result.lowercased().contains("so i went"), "Should replace 'Therefore'")
+        XCTAssertTrue(result.lowercased().contains("but it rained"), "Should replace 'However'")
+    }
+
     // MARK: - Adult Stage Tests
 
     func testFilter_AdultStage_ReturnsOriginalText() {
