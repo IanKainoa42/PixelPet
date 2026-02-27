@@ -4,6 +4,7 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
+| 2026-02-25 | Jules | No external dependencies. Restored `PixelPetTests` target. | Automated audit with `security_check.py`. Programmatically patched `project.pbxproj` to include tests. |
 | 2026-02-24 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-20 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-14 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
@@ -75,3 +76,4 @@ After a comprehensive scan of the repository, **no external dependencies were fo
 - Created `security_check.py` to automate dependency and security audits.
 - Verified codebase is clean of common low-hanging security fruits.
 - Confirmed strict transport security tests are in place.
+- **Restored `PixelPetTests` Target:** Injected a missing test target into `project.pbxproj` and linked all 32 unit tests (including `SecurityTests`). This ensures that future audits and CI runs will actually execute the test suite.
