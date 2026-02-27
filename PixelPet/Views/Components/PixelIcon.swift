@@ -24,10 +24,17 @@ struct PixelIcon: View, Equatable {
     var size: CGFloat = 20
     var color: Color = AppTheme.Colors.lcdDark
 
+    // Cache the images to avoid bundle lookup on every render
+    private static let imageCache: [PixelIconType: Image] = {
+        var cache: [PixelIconType: Image] = [:]
+        for type in PixelIconType.allCases {
+            cache[type] = Image(type.rawValue).resizable()
+        }
+        return cache
+    }()
+
     var body: some View {
-        // PERF: Image init from string triggers bundle lookup every render. Consider caching.
-        Image(type.rawValue)
-            .resizable()
+        (Self.imageCache[type] ?? Image(type.rawValue).resizable())
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
             .foregroundColor(color)
