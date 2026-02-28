@@ -1,5 +1,12 @@
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(AppKit)
+import AppKit
+#endif
+
 /// Icon types available from the Streamline Pixel icon pack
 enum PixelIconType: String, CaseIterable {
     case feed = "icon-feed"
@@ -24,9 +31,31 @@ struct PixelIcon: View, Equatable {
     var size: CGFloat = 20
     var color: Color = AppTheme.Colors.lcdDark
 
+    // Cache the loaded Image view to avoid string-based bundle lookups on every render
+    private static let imageCache: [PixelIconType: Image] = {
+        var cache = [PixelIconType: Image]()
+        for type in PixelIconType.allCases {
+            #if canImport(UIKit)
+            if let uiImage = UIImage(named: type.rawValue) {
+                cache[type] = Image(uiImage: uiImage)
+            } else {
+                cache[type] = Image(type.rawValue)
+            }
+            #elseif canImport(AppKit)
+            if let nsImage = NSImage(named: type.rawValue) {
+                cache[type] = Image(nsImage: nsImage)
+            } else {
+                cache[type] = Image(type.rawValue)
+            }
+            #else
+            cache[type] = Image(type.rawValue)
+            #endif
+        }
+        return cache
+    }()
+
     var body: some View {
-        // PERF: Image init from string triggers bundle lookup every render. Consider caching.
-        Image(type.rawValue)
+        Self.imageCache[type]!
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
