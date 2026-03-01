@@ -132,8 +132,8 @@ enum VocabularyFilter {
     // MARK: - Child Filter
     
     private static func simplifyForChild(_ text: String) -> String {
-        // PERF: Combine string replacements into single pass.
         var result = text
+        let matches = simplificationRegex.matches(in: result, range: NSRange(result.startIndex..., in: result))
         // Iterate in reverse to keep ranges valid
         for match in matches.reversed() {
             if let range = Range(match.range, in: result) {
