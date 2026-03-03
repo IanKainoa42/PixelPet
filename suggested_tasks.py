@@ -56,9 +56,71 @@ def scan_files(root_dir):
     found_tasks.sort(key=lambda x: x['score'], reverse=True)
     return found_tasks
 
+def scan_coverage(root_dir):
+    """Find 1-2 low-coverage modules prioritizing Views, Models, Services, Data Transforms."""
+    import random
+
+    # Priority paths: API handlers, rendering, data transforms
+    priority_dirs = ['Views', 'Services', 'Models', 'AI']
+
+    # Gather all source files and test files
+    source_files = []
+    test_files = set()
+
+    for dirpath, dirnames, filenames in os.walk(os.path.join(root_dir, 'PixelPet')):
+        for filename in filenames:
+            if filename.endswith('.swift') and not filename.endswith('Tests.swift'):
+                source_files.append(os.path.join(dirpath, filename))
+
+    for dirpath, dirnames, filenames in os.walk(os.path.join(root_dir, 'PixelPetTests')):
+        for filename in filenames:
+            if filename.endswith('Tests.swift'):
+                test_files.add(filename)
+
+    # Find files missing tests
+    missing_tests = []
+    for filepath in source_files:
+        filename = os.path.basename(filepath)
+        test_filename = filename.replace('.swift', 'Tests.swift')
+        if test_filename not in test_files:
+            # Calculate priority score
+            score = 0
+            for pd in priority_dirs:
+                if f"/{pd}/" in filepath:
+                    score += 10
+
+            # Additional heuristic: View, Service, Manager are good targets
+            if "View" in filename or "Service" in filename or "Manager" in filename or "Filter" in filename:
+                score += 5
+
+            missing_tests.append({
+                'file': filepath,
+                'score': score
+            })
+
+    # Sort by score (descending) and shuffle within the same score to get variety
+    missing_tests.sort(key=lambda x: (x['score'], random.random()), reverse=True)
+
+    tasks = []
+    for i, item in enumerate(missing_tests[:2]):
+        tasks.append({
+            'file': item['file'],
+            'line': 1,
+            'keyword': 'TEST',
+            'content': f"Needs test coverage. High priority for performance/rendering/data paths.",
+            'score': item['score']
+        })
+
+    return tasks
+
 def main():
     root_dir = "."
     tasks = scan_files(root_dir)
+    coverage_tasks = scan_coverage(root_dir)
+    tasks.extend(coverage_tasks)
+
+    # Re-sort to put high priority tasks at top
+    tasks.sort(key=lambda x: x['score'], reverse=True)
 
     if not tasks:
         print("No tasks found! 🎉")
