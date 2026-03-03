@@ -15,17 +15,25 @@ struct StatusIndicatorsView: View, Equatable {
     var body: some View {
         HStack(spacing: 6) {
             StatusIndicator(iconType: .hunger, active: state.needsHungryIndicator)
+                .equatable()
             StatusIndicator(iconType: .sleep, active: state.needsSleepyIndicator)
+                .equatable()
             StatusIndicator(iconType: .dirty, active: state.needsDirtyIndicator)
+                .equatable()
             StatusIndicator(iconType: .sick, active: state.needsSickIndicator)
+                .equatable()
         }
     }
 }
 
-struct StatusIndicator: View {
+struct StatusIndicator: View, Equatable {
     let iconType: PixelIconType
     let active: Bool
     @State private var isPulsing = false
+
+    static func == (lhs: StatusIndicator, rhs: StatusIndicator) -> Bool {
+        return lhs.iconType == rhs.iconType && lhs.active == rhs.active
+    }
 
     var body: some View {
         PixelIcon(type: iconType, size: 14, color: AppTheme.Colors.lcdDark)
