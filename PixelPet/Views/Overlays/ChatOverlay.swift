@@ -1,5 +1,7 @@
 import SwiftUI
 
+// TODO: [TEST] Suggestion: Add UI tests to verify chat overlay rendering, input focus, and message submission
+
 /// Chat overlay for talking to the creature
 struct ChatOverlay: View {
     @EnvironmentObject var viewModel: GameViewModel
