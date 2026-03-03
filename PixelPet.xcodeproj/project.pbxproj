@@ -36,6 +36,38 @@
 		A1000027 /* CooldownOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000027 /* CooldownOverlayView.swift */; };
 		A1000028 /* PixelIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000028 /* PixelIcon.swift */; };
 		A1000029 /* InlineChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000029 /* InlineChatView.swift */; };
+		B1F827EA /* CareHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B210C793 /* CareHistoryTests.swift */; };
+		B1AAE77E /* ChatBubbleViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25271B4 /* ChatBubbleViewTests.swift */; };
+		B1F5FA6B /* ConstantsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B293BB18 /* ConstantsTests.swift */; };
+		B1913764 /* ControlsViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B289A756 /* ControlsViewTests.swift */; };
+		B171A43B /* CooldownLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2BF7413 /* CooldownLogicTests.swift */; };
+		B180A126 /* CreatureAITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2079173 /* CreatureAITests.swift */; };
+		B138FA45 /* CreatureMemoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B73B87 /* CreatureMemoryTests.swift */; };
+		B144FBFC /* CreatureRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24B617E /* CreatureRenderingTests.swift */; };
+		B15C8588 /* CreatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2044948 /* CreatureTests.swift */; };
+		B1E7DA2D /* EvolutionStageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2379818 /* EvolutionStageTests.swift */; };
+		B1ECEB33 /* EvolutionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2275B48 /* EvolutionTests.swift */; };
+		B13F103E /* GameStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D1B704 /* GameStateTests.swift */; };
+		B1B6B398 /* GameViewModelPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24750A9 /* GameViewModelPerformanceTests.swift */; };
+		B1FACF58 /* GameViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2951B95 /* GameViewModelTests.swift */; };
+		B14F2345 /* GameViewModelTickTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25EC71F /* GameViewModelTickTests.swift */; };
+		B1996CBD /* LCDViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2AE8B41 /* LCDViewTests.swift */; };
+		B19F7F0D /* LLMServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2709A87 /* LLMServiceTests.swift */; };
+		B1E5EBD8 /* MemoryManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B46F1C /* MemoryManagerTests.swift */; };
+		B1B49091 /* MenuOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2789057 /* MenuOverlayTests.swift */; };
+		B1CF2062 /* MoodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C9DCD5 /* MoodTests.swift */; };
+		B1EC2F62 /* PersistenceManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B6511E /* PersistenceManagerTests.swift */; };
+		B1A8B55E /* PersonalityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B84883 /* PersonalityTests.swift */; };
+		B1541473 /* PixelIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2AC04F7 /* PixelIconTests.swift */; };
+		B1A4AFC0 /* ProgressBarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B27C3A51 /* ProgressBarViewTests.swift */; };
+		B1831C3B /* RenderingOptimizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B258154D /* RenderingOptimizationTests.swift */; };
+		B12C7606 /* SecurityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20BC339 /* SecurityTests.swift */; };
+		B1776129 /* StagePromptsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2189015 /* StagePromptsTests.swift */; };
+		B18A3F2F /* StatsBarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B240EF4F /* StatsBarViewTests.swift */; };
+		B15BBE05 /* ViewStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C96C0B /* ViewStateTests.swift */; };
+		B1509618 /* VocabularyFilterEdgeCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26A676B /* VocabularyFilterEdgeCaseTests.swift */; };
+		B1F40C38 /* VocabularyFilterPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E2E82F /* VocabularyFilterPerformanceTests.swift */; };
+		B132EADB /* VocabularyFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E7C2CA /* VocabularyFilterTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -69,10 +101,51 @@
 		A2000027 /* CooldownOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayView.swift; sourceTree = "<group>"; };
 		A2000028 /* PixelIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelIcon.swift; sourceTree = "<group>"; };
 		A2000029 /* InlineChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineChatView.swift; sourceTree = "<group>"; };
+		B210C793 /* CareHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareHistoryTests.swift; sourceTree = "<group>"; };
+		B25271B4 /* ChatBubbleViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatBubbleViewTests.swift; sourceTree = "<group>"; };
+		B293BB18 /* ConstantsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstantsTests.swift; sourceTree = "<group>"; };
+		B289A756 /* ControlsViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsViewTests.swift; sourceTree = "<group>"; };
+		B2BF7413 /* CooldownLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownLogicTests.swift; sourceTree = "<group>"; };
+		B2079173 /* CreatureAITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureAITests.swift; sourceTree = "<group>"; };
+		B2B73B87 /* CreatureMemoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureMemoryTests.swift; sourceTree = "<group>"; };
+		B24B617E /* CreatureRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureRenderingTests.swift; sourceTree = "<group>"; };
+		B2044948 /* CreatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureTests.swift; sourceTree = "<group>"; };
+		B2379818 /* EvolutionStageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionStageTests.swift; sourceTree = "<group>"; };
+		B2275B48 /* EvolutionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionTests.swift; sourceTree = "<group>"; };
+		B2D1B704 /* GameStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStateTests.swift; sourceTree = "<group>"; };
+		B24750A9 /* GameViewModelPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelPerformanceTests.swift; sourceTree = "<group>"; };
+		B2951B95 /* GameViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelTests.swift; sourceTree = "<group>"; };
+		B25EC71F /* GameViewModelTickTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelTickTests.swift; sourceTree = "<group>"; };
+		B2AE8B41 /* LCDViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LCDViewTests.swift; sourceTree = "<group>"; };
+		B2709A87 /* LLMServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMServiceTests.swift; sourceTree = "<group>"; };
+		B2B46F1C /* MemoryManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryManagerTests.swift; sourceTree = "<group>"; };
+		B2789057 /* MenuOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuOverlayTests.swift; sourceTree = "<group>"; };
+		B2C9DCD5 /* MoodTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodTests.swift; sourceTree = "<group>"; };
+		B2B6511E /* PersistenceManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManagerTests.swift; sourceTree = "<group>"; };
+		B2B84883 /* PersonalityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalityTests.swift; sourceTree = "<group>"; };
+		B2AC04F7 /* PixelIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelIconTests.swift; sourceTree = "<group>"; };
+		B27C3A51 /* ProgressBarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressBarViewTests.swift; sourceTree = "<group>"; };
+		B258154D /* RenderingOptimizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderingOptimizationTests.swift; sourceTree = "<group>"; };
+		B20BC339 /* SecurityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityTests.swift; sourceTree = "<group>"; };
+		B2189015 /* StagePromptsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagePromptsTests.swift; sourceTree = "<group>"; };
+		B240EF4F /* StatsBarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsBarViewTests.swift; sourceTree = "<group>"; };
+		B2C96C0B /* ViewStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewStateTests.swift; sourceTree = "<group>"; };
+		B26A676B /* VocabularyFilterEdgeCaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterEdgeCaseTests.swift; sourceTree = "<group>"; };
+		B2E2E82F /* VocabularyFilterPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterPerformanceTests.swift; sourceTree = "<group>"; };
+		B2E7C2CA /* VocabularyFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterTests.swift; sourceTree = "<group>"; };
+		B16C3127941C14C33AB147B3 /* PixelPetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixelPetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A3000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		BA8907C18CA91438C93661D8 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -87,7 +160,8 @@
 			children = (
 				A4000001 /* PixelPet */,
 				A4000002 /* Products */,
-			);
+							B9DBCA58189AB454C8336420 /* PixelPetTests */,
+);
 			sourceTree = "<group>";
 		};
 		A4000001 /* PixelPet */ = {
@@ -110,7 +184,8 @@
 			isa = PBXGroup;
 			children = (
 				A2000000 /* PixelPet.app */,
-			);
+							B16C3127941C14C33AB147B3 /* PixelPetTests.xctest */,
+);
 			name = Products;
 			sourceTree = "<group>";
 		};
@@ -198,6 +273,46 @@
 			path = Utilities;
 			sourceTree = "<group>";
 		};
+
+		B9DBCA58189AB454C8336420 /* PixelPetTests */ = {
+			isa = PBXGroup;
+			children = (
+				B210C793 /* CareHistoryTests.swift */,
+				B25271B4 /* ChatBubbleViewTests.swift */,
+				B293BB18 /* ConstantsTests.swift */,
+				B289A756 /* ControlsViewTests.swift */,
+				B2BF7413 /* CooldownLogicTests.swift */,
+				B2079173 /* CreatureAITests.swift */,
+				B2B73B87 /* CreatureMemoryTests.swift */,
+				B24B617E /* CreatureRenderingTests.swift */,
+				B2044948 /* CreatureTests.swift */,
+				B2379818 /* EvolutionStageTests.swift */,
+				B2275B48 /* EvolutionTests.swift */,
+				B2D1B704 /* GameStateTests.swift */,
+				B24750A9 /* GameViewModelPerformanceTests.swift */,
+				B2951B95 /* GameViewModelTests.swift */,
+				B25EC71F /* GameViewModelTickTests.swift */,
+				B2AE8B41 /* LCDViewTests.swift */,
+				B2709A87 /* LLMServiceTests.swift */,
+				B2B46F1C /* MemoryManagerTests.swift */,
+				B2789057 /* MenuOverlayTests.swift */,
+				B2C9DCD5 /* MoodTests.swift */,
+				B2B6511E /* PersistenceManagerTests.swift */,
+				B2B84883 /* PersonalityTests.swift */,
+				B2AC04F7 /* PixelIconTests.swift */,
+				B27C3A51 /* ProgressBarViewTests.swift */,
+				B258154D /* RenderingOptimizationTests.swift */,
+				B20BC339 /* SecurityTests.swift */,
+				B2189015 /* StagePromptsTests.swift */,
+				B240EF4F /* StatsBarViewTests.swift */,
+				B2C96C0B /* ViewStateTests.swift */,
+				B26A676B /* VocabularyFilterEdgeCaseTests.swift */,
+				B2E2E82F /* VocabularyFilterPerformanceTests.swift */,
+				B2E7C2CA /* VocabularyFilterTests.swift */,
+			);
+			path = PixelPetTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -217,6 +332,24 @@
 			productName = PixelPet;
 			productReference = A2000000 /* PixelPet.app */;
 			productType = "com.apple.product-type.application";
+		};
+
+		BD30FD93E089E4E189981814 /* PixelPetTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B087EF55306074CCD8DB8026 /* Build configuration list for PBXNativeTarget "PixelPetTests" */;
+			buildPhases = (
+				B98B4729294C74339A46CFFA /* Sources */,
+				BA8907C18CA91438C93661D8 /* Frameworks */,
+				B09AB1B02D09149688662249 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PixelPetTests;
+			productName = PixelPetTests;
+			productReference = B16C3127941C14C33AB147B3 /* PixelPetTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -247,7 +380,8 @@
 			projectRoot = "";
 			targets = (
 				A5000001 /* PixelPet */,
-			);
+							BD30FD93E089E4E189981814 /* PixelPetTests */,
+);
 		};
 /* End PBXProject section */
 
@@ -257,6 +391,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000003 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		B09AB1B02D09149688662249 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -295,6 +437,46 @@
 				A1000027 /* CooldownOverlayView.swift in Sources */,
 				A1000028 /* PixelIcon.swift in Sources */,
 				A1000029 /* InlineChatView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		B98B4729294C74339A46CFFA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1F827EA /* CareHistoryTests.swift in Sources */,
+				B1AAE77E /* ChatBubbleViewTests.swift in Sources */,
+				B1F5FA6B /* ConstantsTests.swift in Sources */,
+				B1913764 /* ControlsViewTests.swift in Sources */,
+				B171A43B /* CooldownLogicTests.swift in Sources */,
+				B180A126 /* CreatureAITests.swift in Sources */,
+				B138FA45 /* CreatureMemoryTests.swift in Sources */,
+				B144FBFC /* CreatureRenderingTests.swift in Sources */,
+				B15C8588 /* CreatureTests.swift in Sources */,
+				B1E7DA2D /* EvolutionStageTests.swift in Sources */,
+				B1ECEB33 /* EvolutionTests.swift in Sources */,
+				B13F103E /* GameStateTests.swift in Sources */,
+				B1B6B398 /* GameViewModelPerformanceTests.swift in Sources */,
+				B1FACF58 /* GameViewModelTests.swift in Sources */,
+				B14F2345 /* GameViewModelTickTests.swift in Sources */,
+				B1996CBD /* LCDViewTests.swift in Sources */,
+				B19F7F0D /* LLMServiceTests.swift in Sources */,
+				B1E5EBD8 /* MemoryManagerTests.swift in Sources */,
+				B1B49091 /* MenuOverlayTests.swift in Sources */,
+				B1CF2062 /* MoodTests.swift in Sources */,
+				B1EC2F62 /* PersistenceManagerTests.swift in Sources */,
+				B1A8B55E /* PersonalityTests.swift in Sources */,
+				B1541473 /* PixelIconTests.swift in Sources */,
+				B1A4AFC0 /* ProgressBarViewTests.swift in Sources */,
+				B1831C3B /* RenderingOptimizationTests.swift in Sources */,
+				B12C7606 /* SecurityTests.swift in Sources */,
+				B1776129 /* StagePromptsTests.swift in Sources */,
+				B18A3F2F /* StatsBarViewTests.swift in Sources */,
+				B15BBE05 /* ViewStateTests.swift in Sources */,
+				B1509618 /* VocabularyFilterEdgeCaseTests.swift in Sources */,
+				B1F40C38 /* VocabularyFilterPerformanceTests.swift in Sources */,
+				B132EADB /* VocabularyFilterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -480,6 +662,43 @@
 			};
 			name = Release;
 		};
+
+		B275BE121C6D64FA2A73A4EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pixelpet.PixelPetTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PixelPet.app/PixelPet";
+			};
+			name = Debug;
+		};
+		BCE23A8BC062E4902ABD13E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pixelpet.PixelPetTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PixelPet.app/PixelPet";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -497,6 +716,16 @@
 			buildConfigurations = (
 				A6000005 /* Debug */,
 				A6000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		B087EF55306074CCD8DB8026 /* Build configuration list for PBXNativeTarget "PixelPetTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B275BE121C6D64FA2A73A4EA /* Debug */,
+				BCE23A8BC062E4902ABD13E7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
