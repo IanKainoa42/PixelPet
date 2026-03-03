@@ -1,5 +1,12 @@
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(AppKit)
+import AppKit
+#endif
+
 /// Icon types available from the Streamline Pixel icon pack
 enum PixelIconType: String, CaseIterable {
     case feed = "icon-feed"
