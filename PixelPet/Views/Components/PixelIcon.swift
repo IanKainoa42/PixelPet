@@ -31,31 +31,17 @@ struct PixelIcon: View, Equatable {
     var size: CGFloat = 20
     var color: Color = AppTheme.Colors.lcdDark
 
-    // Cache the loaded Image view to avoid string-based bundle lookups on every render
+    // Cache the base images to avoid bundle lookups
     private static let imageCache: [PixelIconType: Image] = {
-        var cache = [PixelIconType: Image]()
+        var cache: [PixelIconType: Image] = [:]
         for type in PixelIconType.allCases {
-            #if canImport(UIKit)
-            if let uiImage = UIImage(named: type.rawValue) {
-                cache[type] = Image(uiImage: uiImage)
-            } else {
-                cache[type] = Image(type.rawValue)
-            }
-            #elseif canImport(AppKit)
-            if let nsImage = NSImage(named: type.rawValue) {
-                cache[type] = Image(nsImage: nsImage)
-            } else {
-                cache[type] = Image(type.rawValue)
-            }
-            #else
             cache[type] = Image(type.rawValue)
-            #endif
         }
         return cache
     }()
 
     var body: some View {
-        Self.imageCache[type]!
+        (Self.imageCache[type] ?? Image(type.rawValue))
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)

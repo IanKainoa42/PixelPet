@@ -204,4 +204,30 @@ final class MemoryManagerTests: XCTestCase {
         memoryManager.recordConversation(user: "I'm called Bob", creature: "Hi")
         XCTAssertEqual(memoryManager.memory.ownerName, "Bob")
     }
+
+    func testRecordEvolution() {
+        // Initial
+        XCTAssertTrue(memoryManager.memory.importantEvents.isEmpty)
+
+        // Act
+        memoryManager.recordEvolution(from: .egg, to: .baby, saveImmediately: false)
+
+        // Assert
+        let eventExists = memoryManager.memory.importantEvents.contains {
+            $0.description == "Evolved from Egg to Baby!" && $0.importance == 5
+        }
+        XCTAssertTrue(eventExists)
+        XCTAssertEqual(memoryManager.memory.importantEvents.count, 1)
+    }
+
+    func testSetMood() {
+        // Initial mood should be default
+        XCTAssertEqual(memoryManager.memory.currentMood, "happy")
+
+        // Act
+        memoryManager.setMood("sad")
+
+        // Assert
+        XCTAssertEqual(memoryManager.memory.currentMood, "sad")
+    }
 }
