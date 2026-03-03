@@ -296,6 +296,8 @@ final class LLMServiceTests: XCTestCase {
         }
     }
 
+    // New Tests Below
+
     func testGenerate_InvalidURL_ThrowsError() async {
         // Arrange
         let invalidService = LLMService(baseURL: "invalid url with spaces", session: mockSession)
