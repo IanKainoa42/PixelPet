@@ -1,12 +1,14 @@
 import SwiftUI
 
-// TODO: [TEST] Suggestion: Add unit tests to verify TimelineView rendering states and CooldownLogic integration
-
 /// A pixelated cooldown overlay that shows remaining time with an animated circular progress
 // Note: Uses TimelineView for smoother animation and less overhead
-struct CooldownOverlayView: View {
+struct CooldownOverlayView: View, Equatable {
     let cooldownEnd: Date
     let duration: TimeInterval
+
+    static func == (lhs: CooldownOverlayView, rhs: CooldownOverlayView) -> Bool {
+        return lhs.cooldownEnd == rhs.cooldownEnd && lhs.duration == rhs.duration
+    }
 
     var body: some View {
         if CooldownLogic.isActive(now: Date(), end: cooldownEnd) {
@@ -58,10 +60,14 @@ struct HourglassWiggle: ViewModifier {
 }
 
 /// A rectangular version for non-circular buttons
-struct CooldownOverlayRectView: View {
+struct CooldownOverlayRectView: View, Equatable {
     let cooldownEnd: Date
     let duration: TimeInterval
     let cornerRadius: CGFloat
+
+    static func == (lhs: CooldownOverlayRectView, rhs: CooldownOverlayRectView) -> Bool {
+        return lhs.cooldownEnd == rhs.cooldownEnd && lhs.duration == rhs.duration && lhs.cornerRadius == rhs.cornerRadius
+    }
 
     var body: some View {
         if CooldownLogic.isActive(now: Date(), end: cooldownEnd) {

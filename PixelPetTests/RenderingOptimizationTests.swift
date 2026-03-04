@@ -107,4 +107,43 @@ final class RenderingOptimizationTests: XCTestCase {
         let view4 = ChatBubbleView(text: "Hello", stage: .child)
         XCTAssertFalse(view1 == view4, "ChatBubbleViews with different stage should not be equal")
     }
+
+    // MARK: - CooldownOverlayView Tests
+
+    func testCooldownOverlayView_Equality() {
+        let date1 = Date(timeIntervalSince1970: 1000)
+        let date2 = Date(timeIntervalSince1970: 2000)
+
+        let view1 = CooldownOverlayView(cooldownEnd: date1, duration: 5)
+        let view2 = CooldownOverlayView(cooldownEnd: date1, duration: 5)
+
+        XCTAssertTrue(view1 == view2)
+
+        let view3 = CooldownOverlayView(cooldownEnd: date2, duration: 5)
+        XCTAssertFalse(view1 == view3)
+
+        let view4 = CooldownOverlayView(cooldownEnd: date1, duration: 10)
+        XCTAssertFalse(view1 == view4)
+    }
+
+    // MARK: - CooldownOverlayRectView Tests
+
+    func testCooldownOverlayRectView_Equality() {
+        let date1 = Date(timeIntervalSince1970: 1000)
+        let date2 = Date(timeIntervalSince1970: 2000)
+
+        let view1 = CooldownOverlayRectView(cooldownEnd: date1, duration: 5, cornerRadius: 8)
+        let view2 = CooldownOverlayRectView(cooldownEnd: date1, duration: 5, cornerRadius: 8)
+
+        XCTAssertTrue(view1 == view2)
+
+        let view3 = CooldownOverlayRectView(cooldownEnd: date2, duration: 5, cornerRadius: 8)
+        XCTAssertFalse(view1 == view3)
+
+        let view4 = CooldownOverlayRectView(cooldownEnd: date1, duration: 10, cornerRadius: 8)
+        XCTAssertFalse(view1 == view4)
+
+        let view5 = CooldownOverlayRectView(cooldownEnd: date1, duration: 5, cornerRadius: 12)
+        XCTAssertFalse(view1 == view5)
+    }
 }
