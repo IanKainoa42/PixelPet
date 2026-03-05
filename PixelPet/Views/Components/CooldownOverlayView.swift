@@ -1,10 +1,8 @@
 import SwiftUI
 
-// TODO: [TEST] Suggestion: Add unit tests to verify TimelineView rendering states and CooldownLogic integration
-
 /// A pixelated cooldown overlay that shows remaining time with an animated circular progress
 // Note: Uses TimelineView for smoother animation and less overhead
-struct CooldownOverlayView: View {
+struct CooldownOverlayView: View, Equatable {
     let cooldownEnd: Date
     let duration: TimeInterval
 
@@ -58,7 +56,7 @@ struct HourglassWiggle: ViewModifier {
 }
 
 /// A rectangular version for non-circular buttons
-struct CooldownOverlayRectView: View {
+struct CooldownOverlayRectView: View, Equatable {
     let cooldownEnd: Date
     let duration: TimeInterval
     let cornerRadius: CGFloat
