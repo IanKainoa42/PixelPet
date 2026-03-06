@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FFFFFFFF00000004 /* CreatureViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFFFF00000003 /* CreatureViewTests.swift */; };
+		FFFFFFFF00000002 /* InlineChatViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFFFFFF00000001 /* InlineChatViewTests.swift */; };
 		A1000001 /* PixelPetApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001 /* PixelPetApp.swift */; };
 		A1000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* ContentView.swift */; };
 		A1000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000003 /* Assets.xcassets */; };
@@ -71,6 +73,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		FFFFFFFF00000003 /* CreatureViewTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CreatureViewTests.swift; sourceTree = "<group>"; };
+		FFFFFFFF00000001 /* InlineChatViewTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InlineChatViewTests.swift; sourceTree = "<group>"; };
 		A2000000 /* PixelPet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PixelPet.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2000001 /* PixelPetApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelPetApp.swift; sourceTree = "<group>"; };
 		A2000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -277,6 +281,8 @@
 		B9DBCA58189AB454C8336420 /* PixelPetTests */ = {
 			isa = PBXGroup;
 			children = (
+				FFFFFFFF00000003 /* CreatureViewTests.swift */,
+				FFFFFFFF00000001 /* InlineChatViewTests.swift */,
 				B210C793 /* CareHistoryTests.swift */,
 				B25271B4 /* ChatBubbleViewTests.swift */,
 				B293BB18 /* ConstantsTests.swift */,
@@ -445,6 +451,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FFFFFFFF00000004 /* CreatureViewTests.swift in Sources */,
+				FFFFFFFF00000002 /* InlineChatViewTests.swift in Sources */,
 				B1F827EA /* CareHistoryTests.swift in Sources */,
 				B1AAE77E /* ChatBubbleViewTests.swift in Sources */,
 				B1F5FA6B /* ConstantsTests.swift in Sources */,
