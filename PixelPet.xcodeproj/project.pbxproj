@@ -7,6 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */; };
+		B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */; };
+		B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */; };
+		B3A1B2C3D4E5F60000000008 /* ChatOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */; };
+		B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */; };
+		B3A1B2C3D4E5F60000000008 /* ChatOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */; };
+		B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */; };
+		B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */; };
+		B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */; };
+		B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */; };
+		B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */; };
+		B3A1B2C3D4E5F60000000008 /* ChatOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */; };
 		A1000001 /* PixelPetApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001 /* PixelPetApp.swift */; };
 		A1000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* ContentView.swift */; };
 		A1000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000003 /* Assets.xcassets */; };
@@ -71,6 +83,18 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineChatViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOverlayTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOverlayTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineChatViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineChatViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewTests.swift; sourceTree = "<group>"; };
+		B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOverlayTests.swift; sourceTree = "<group>"; };
 		A2000000 /* PixelPet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PixelPet.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2000001 /* PixelPetApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelPetApp.swift; sourceTree = "<group>"; };
 		A2000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -302,6 +326,18 @@
 				B2AC04F7 /* PixelIconTests.swift */,
 				B27C3A51 /* ProgressBarViewTests.swift */,
 				B258154D /* RenderingOptimizationTests.swift */,
+				B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */,
+				B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */,
+				B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */,
+				B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */,
+				B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */,
+				B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */,
+				B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */,
+				B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */,
+				B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */,
+				B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */,
+				B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */,
+				B3A1B2C3D4E5F60000000007 /* ChatOverlayTests.swift */,
 				B20BC339 /* SecurityTests.swift */,
 				B2189015 /* StagePromptsTests.swift */,
 				B240EF4F /* StatsBarViewTests.swift */,
@@ -470,6 +506,18 @@
 				B1541473 /* PixelIconTests.swift in Sources */,
 				B1A4AFC0 /* ProgressBarViewTests.swift in Sources */,
 				B1831C3B /* RenderingOptimizationTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000008 /* ChatOverlayTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000008 /* ChatOverlayTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */,
+				B3A1B2C3D4E5F60000000008 /* ChatOverlayTests.swift in Sources */,
 				B12C7606 /* SecurityTests.swift in Sources */,
 				B1776129 /* StagePromptsTests.swift in Sources */,
 				B18A3F2F /* StatsBarViewTests.swift in Sources */,
