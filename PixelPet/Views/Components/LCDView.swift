@@ -183,6 +183,7 @@ struct LCDView: View, Equatable {
 }
 
 extension LCDViewState {
+    @MainActor
     init(viewModel: GameViewModel) {
         self.init(
             stats: StatsBarViewState(

@@ -71,8 +71,8 @@ struct GameView: View {
         VStack(spacing: 0) {
             // LCD Screen Area
             LCDView(
-                viewModel: viewModel,
-                state: LCDViewState(viewModel: viewModel)
+                state: LCDViewState(viewModel: viewModel),
+                viewModel: viewModel
             )
             .equatable()
             .padding(12)
@@ -150,3 +150,4 @@ struct GameView: View {
     GameView()
         .environmentObject(GameViewModel())
 }
+
