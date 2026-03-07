@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F369523DB93FA61AEEFC41D4 /* PixelPetAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F3598955680AE11D5DEDD1 /* PixelPetAppTests.swift */; };
+		75C805C31E587EC0E8D93AB7 /* ContentViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD429DB6D2C4872DBBF175D6 /* ContentViewTests.swift */; };
+		FB0CEBD9E5CDFBFF170B837B /* StatsOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC592DE905B8371F0E1532FF /* StatsOverlayTests.swift */; };
+		B3B6FF21DC64BC9223B6B763 /* CreatureViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D3AB85BF30634156AD20A5 /* CreatureViewTests.swift */; };
+		208406FF8B6E0B36898E1A68 /* EvolutionOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6F90833EDFA1BA6A5AB488 /* EvolutionOverlayTests.swift */; };
+		38664A041F4F217443A910F5 /* DeathOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A5C5B80C0A974F73C0C4E5 /* DeathOverlayTests.swift */; };
 		B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */; };
 		B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */; };
 		B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */; };
@@ -83,6 +89,12 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		07F3598955680AE11D5DEDD1 /* PixelPetAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelPetAppTests.swift; sourceTree = "<group>"; };
+		DD429DB6D2C4872DBBF175D6 /* ContentViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentViewTests.swift; sourceTree = "<group>"; };
+		CC592DE905B8371F0E1532FF /* StatsOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsOverlayTests.swift; sourceTree = "<group>"; };
+		13D3AB85BF30634156AD20A5 /* CreatureViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureViewTests.swift; sourceTree = "<group>"; };
+		BF6F90833EDFA1BA6A5AB488 /* EvolutionOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionOverlayTests.swift; sourceTree = "<group>"; };
+		A5A5C5B80C0A974F73C0C4E5 /* DeathOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeathOverlayTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayViewTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineChatViewTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewTests.swift; sourceTree = "<group>"; };
@@ -301,6 +313,12 @@
 		B9DBCA58189AB454C8336420 /* PixelPetTests */ = {
 			isa = PBXGroup;
 			children = (
+				07F3598955680AE11D5DEDD1 /* PixelPetAppTests.swift */,
+				DD429DB6D2C4872DBBF175D6 /* ContentViewTests.swift */,
+				CC592DE905B8371F0E1532FF /* StatsOverlayTests.swift */,
+				13D3AB85BF30634156AD20A5 /* CreatureViewTests.swift */,
+				BF6F90833EDFA1BA6A5AB488 /* EvolutionOverlayTests.swift */,
+				A5A5C5B80C0A974F73C0C4E5 /* DeathOverlayTests.swift */,
 				B210C793 /* CareHistoryTests.swift */,
 				B25271B4 /* ChatBubbleViewTests.swift */,
 				B293BB18 /* ConstantsTests.swift */,
@@ -356,6 +374,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A6000003 /* Build configuration list for PBXNativeTarget "PixelPet" */;
 			buildPhases = (
+				AC3289FA7C22983880DEE348 /* ShellScript */,
 				A3000002 /* Sources */,
 				A3000001 /* Frameworks */,
 				A3000003 /* Resources */,
@@ -439,6 +458,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AC3289FA7C22983880DEE348 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "python3 \"\${SRCROOT}/suggested_tasks.py\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A3000002 /* Sources */ = {
@@ -525,6 +564,12 @@
 				B1509618 /* VocabularyFilterEdgeCaseTests.swift in Sources */,
 				B1F40C38 /* VocabularyFilterPerformanceTests.swift in Sources */,
 				B132EADB /* VocabularyFilterTests.swift in Sources */,
+				38664A041F4F217443A910F5 /* DeathOverlayTests.swift in Sources */,
+				208406FF8B6E0B36898E1A68 /* EvolutionOverlayTests.swift in Sources */,
+				B3B6FF21DC64BC9223B6B763 /* CreatureViewTests.swift in Sources */,
+				FB0CEBD9E5CDFBFF170B837B /* StatsOverlayTests.swift in Sources */,
+				75C805C31E587EC0E8D93AB7 /* ContentViewTests.swift in Sources */,
+				F369523DB93FA61AEEFC41D4 /* PixelPetAppTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
