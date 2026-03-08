@@ -80,6 +80,10 @@
 		B1509618 /* VocabularyFilterEdgeCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26A676B /* VocabularyFilterEdgeCaseTests.swift */; };
 		B1F40C38 /* VocabularyFilterPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E2E82F /* VocabularyFilterPerformanceTests.swift */; };
 		B132EADB /* VocabularyFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E7C2CA /* VocabularyFilterTests.swift */; };
+		480F6BA7C25C46049863EA8E /* CreatureViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFD91EB03374D18BF511B70 /* CreatureViewTests.swift */; };
+		016DF7A192164EF9B89C00E2 /* StatsOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE5EBD5915034632A2F74094 /* StatsOverlayTests.swift */; };
+		D2E4CD87B29A4BE4904973D6 /* DeathOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403810FE7E3E4C6082437627 /* DeathOverlayTests.swift */; };
+		54F54A11F64340B394B7782B /* EvolutionOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 637D91FE06A049F0A4FCF162 /* EvolutionOverlayTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -158,6 +162,10 @@
 		B2E2E82F /* VocabularyFilterPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterPerformanceTests.swift; sourceTree = "<group>"; };
 		B2E7C2CA /* VocabularyFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterTests.swift; sourceTree = "<group>"; };
 		B16C3127941C14C33AB147B3 /* PixelPetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixelPetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9EFD91EB03374D18BF511B70 /* CreatureViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureViewTests.swift; sourceTree = "<group>"; };
+		AE5EBD5915034632A2F74094 /* StatsOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsOverlayTests.swift; sourceTree = "<group>"; };
+		403810FE7E3E4C6082437627 /* DeathOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeathOverlayTests.swift; sourceTree = "<group>"; };
+		637D91FE06A049F0A4FCF162 /* EvolutionOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionOverlayTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -301,6 +309,10 @@
 		B9DBCA58189AB454C8336420 /* PixelPetTests */ = {
 			isa = PBXGroup;
 			children = (
+				637D91FE06A049F0A4FCF162 /* EvolutionOverlayTests.swift */,
+				403810FE7E3E4C6082437627 /* DeathOverlayTests.swift */,
+				AE5EBD5915034632A2F74094 /* StatsOverlayTests.swift */,
+				9EFD91EB03374D18BF511B70 /* CreatureViewTests.swift */,
 				B210C793 /* CareHistoryTests.swift */,
 				B25271B4 /* ChatBubbleViewTests.swift */,
 				B293BB18 /* ConstantsTests.swift */,
@@ -481,6 +493,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				54F54A11F64340B394B7782B /* EvolutionOverlayTests.swift in Sources */,
+				D2E4CD87B29A4BE4904973D6 /* DeathOverlayTests.swift in Sources */,
+				016DF7A192164EF9B89C00E2 /* StatsOverlayTests.swift in Sources */,
+				480F6BA7C25C46049863EA8E /* CreatureViewTests.swift in Sources */,
 				B1F827EA /* CareHistoryTests.swift in Sources */,
 				B1AAE77E /* ChatBubbleViewTests.swift in Sources */,
 				B1F5FA6B /* ConstantsTests.swift in Sources */,
