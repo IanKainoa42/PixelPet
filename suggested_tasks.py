@@ -126,7 +126,19 @@ def main():
         print("No tasks found! 🎉")
         sys.exit(0)
 
-    print(f"Found {len(tasks)} suggested tasks:\n")
+    # When run via Xcode, output should be in this format to show up in Issue Navigator:
+    # {filepath}:{line}: warning: {message}
+    # We output both the Xcode format and a readable format.
+    for task in tasks:
+        # Xcode warning format
+        # Use full path if we can, otherwise relative is often okay
+        abs_path = os.path.abspath(task['file'])
+
+        # We use "warning" so it shows as a yellow warning in Xcode.
+        # For FIXME, we could use "error", but warning is safer.
+        print(f"{abs_path}:{task['line']}: warning: [{task['keyword']}] {task['content']}")
+
+    print(f"\nFound {len(tasks)} suggested tasks:\n")
     for task in tasks:
         priority_marker = " 🔥" if task['score'] > 0 else ""
         print(f"[{task['keyword']}] {task['file']}:{task['line']}{priority_marker}")
