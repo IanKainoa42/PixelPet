@@ -6,6 +6,33 @@ struct DeathOverlay: View {
     let isGameOver: Bool
     
     var body: some View {
+        DeathOverlayContentView(
+            isGameOver: isGameOver,
+            lives: viewModel.state.lives,
+            onRevive: {
+                viewModel.revive()
+            },
+            onRestart: {
+                viewModel.restart()
+            }
+        )
+        .equatable()
+    }
+}
+
+/// Extracted content view for Death to enable Equatable and prevent re-renders
+struct DeathOverlayContentView: View, Equatable {
+    let isGameOver: Bool
+    let lives: Int
+    let onRevive: () -> Void
+    let onRestart: () -> Void
+
+    static func == (lhs: DeathOverlayContentView, rhs: DeathOverlayContentView) -> Bool {
+        return lhs.isGameOver == rhs.isGameOver &&
+               lhs.lives == rhs.lives
+    }
+
+    var body: some View {
         ZStack {
             Color.black.opacity(0.8)
                 .ignoresSafeArea()
@@ -24,14 +51,14 @@ struct DeathOverlay: View {
                     .multilineTextAlignment(.center)
                 
                 if !isGameOver {
-                    Text("Lives remaining: \(viewModel.state.lives - 1)")
+                    Text("Lives remaining: \(lives - 1)")
                         .font(.system(size: 14, weight: .bold, design: .monospaced))
                         .foregroundColor(AppTheme.Colors.accentYellow)
                 }
                 
                 VStack(spacing: 12) {
                     if !isGameOver {
-                        Button(action: { viewModel.revive() }) {
+                        Button(action: onRevive) {
                             HStack {
                                 Text("💫")
                                 Text("Revive")
@@ -54,7 +81,7 @@ struct DeathOverlay: View {
                         }
                     }
                     
-                    Button(action: { viewModel.restart() }) {
+                    Button(action: onRestart) {
                         HStack {
                             Text("🔄")
                             Text("New Game")
