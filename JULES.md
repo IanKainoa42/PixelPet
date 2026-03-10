@@ -9,6 +9,7 @@ This app is stable. Jules should only create issues for:
 - Crash-causing bugs
 - Build errors or warnings
 - Missing test coverage for existing logic
+- Each day, pick 1–2 low-coverage modules and add or suggest tests, favoring performance-critical paths (API handlers, rendering, data transforms).
 
 ## Not Allowed — Do NOT create issues for:
 - Performance comments or TODOs (e.g., "// PERF: Consider caching")
