@@ -9,9 +9,9 @@ This app is stable. Jules should only create issues for:
 - Crash-causing bugs
 - Build errors or warnings
 - Missing test coverage for existing logic
+- Scanning for obvious performance smells (e.g., N+1 queries, un-memoized heavy components, unnecessary re-renders, tight loops) and proposing one small, localized optimization per day
 
 ## Not Allowed — Do NOT create issues for:
-- Performance comments or TODOs (e.g., "// PERF: Consider caching")
 - Dependency audit reports (DEPENDENCY_REPORT.md)
 - UI polish or accessibility tweaks
 - Refactoring or code cleanup
