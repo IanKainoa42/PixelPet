@@ -356,6 +356,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A6000003 /* Build configuration list for PBXNativeTarget "PixelPet" */;
 			buildPhases = (
+				D865516C116C4624B9CA1235 /* ShellScript */,
 				A3000002 /* Sources */,
 				A3000001 /* Frameworks */,
 				A3000003 /* Resources */,
@@ -439,6 +440,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		D865516C116C4624B9CA1235 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "python3 suggested_tasks.py";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A3000002 /* Sources */ = {

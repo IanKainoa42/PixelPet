@@ -9,9 +9,9 @@ This app is stable. Jules should only create issues for:
 - Crash-causing bugs
 - Build errors or warnings
 - Missing test coverage for existing logic
+- Daily: Merge at least one micro-fix (resolving `// TODO` or `// PERF` comments) surfaced by `suggested_tasks.py`
 
 ## Not Allowed — Do NOT create issues for:
-- Performance comments or TODOs (e.g., "// PERF: Consider caching")
 - Dependency audit reports (DEPENDENCY_REPORT.md)
 - UI polish or accessibility tweaks
 - Refactoring or code cleanup

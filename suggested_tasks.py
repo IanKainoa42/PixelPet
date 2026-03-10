@@ -126,12 +126,8 @@ def main():
         print("No tasks found! 🎉")
         sys.exit(0)
 
-    print(f"Found {len(tasks)} suggested tasks:\n")
     for task in tasks:
-        priority_marker = " 🔥" if task['score'] > 0 else ""
-        print(f"[{task['keyword']}] {task['file']}:{task['line']}{priority_marker}")
-        print(f"  {task['content']}")
-        print("-" * 40)
+        print(f"{task['file']}:{task['line']}: warning: [{task['keyword']}] {task['content']}")
 
 if __name__ == "__main__":
     main()
