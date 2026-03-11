@@ -126,12 +126,11 @@ def main():
         print("No tasks found! 🎉")
         sys.exit(0)
 
-    print(f"Found {len(tasks)} suggested tasks:\n")
     for task in tasks:
-        priority_marker = " 🔥" if task['score'] > 0 else ""
-        print(f"[{task['keyword']}] {task['file']}:{task['line']}{priority_marker}")
-        print(f"  {task['content']}")
-        print("-" * 40)
+        # Format for Xcode warnings: {filepath}:{line}: warning: [{keyword}] {message}
+        filepath = os.path.abspath(task['file'])
+        message = task['content']
+        print(f"{filepath}:{task['line']}: warning: [{task['keyword']}] {message}")
 
 if __name__ == "__main__":
     main()
