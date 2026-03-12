@@ -3,32 +3,8 @@ import SwiftUI
 /// Evolution animation overlay
 struct EvolutionOverlay: View {
     @EnvironmentObject var viewModel: GameViewModel
-
-    var body: some View {
-        EvolutionContentView(
-            oldStage: viewModel.evolutionOldStage,
-            newStage: viewModel.evolutionNewStage,
-            onContinue: {
-                viewModel.completeEvolution()
-            }
-        )
-        .equatable()
-    }
-}
-
-/// Extracted content view for Evolution to enable Equatable and prevent re-renders
-struct EvolutionContentView: View, Equatable {
-    let oldStage: EvolutionStage
-    let newStage: EvolutionStage
-    let onContinue: () -> Void
-
     @State private var phase = 0
     @State private var showNewForm = false
-
-    static func == (lhs: EvolutionContentView, rhs: EvolutionContentView) -> Bool {
-        return lhs.oldStage == rhs.oldStage &&
-               lhs.newStage == rhs.newStage
-    }
 
     var body: some View {
         ZStack {
@@ -54,7 +30,7 @@ struct EvolutionContentView: View, Equatable {
                     }
                     
                     // Creature transforming
-                    Text(showNewForm ? newStage.sprite : oldStage.sprite)
+                    Text(showNewForm ? viewModel.evolutionNewStage.sprite : viewModel.evolutionOldStage.sprite)
                         .font(.system(size: 100))
                         .scaleEffect(showNewForm ? 1.2 : 1.0)
                         .opacity(phase > 0 ? 1 : 0.5)
@@ -63,7 +39,7 @@ struct EvolutionContentView: View, Equatable {
                 
                 // Stage names
                 HStack(spacing: 16) {
-                    Text(oldStage.sprite)
+                    Text(viewModel.evolutionOldStage.sprite)
                         .font(.system(size: 30))
                         .opacity(showNewForm ? 0.3 : 1)
                     
@@ -71,17 +47,17 @@ struct EvolutionContentView: View, Equatable {
                         .font(.system(size: 24, weight: .bold))
                         .foregroundColor(.white)
                     
-                    Text(newStage.sprite)
+                    Text(viewModel.evolutionNewStage.sprite)
                         .font(.system(size: 30))
                         .opacity(showNewForm ? 1 : 0.3)
                 }
                 
-                Text("\(oldStage.displayName) → \(newStage.displayName)")
+                Text("\(viewModel.evolutionOldStage.displayName) → \(viewModel.evolutionNewStage.displayName)")
                     .font(.system(size: 14, design: .monospaced))
                     .foregroundColor(.white.opacity(0.8))
                 
                 if showNewForm {
-                    Button(action: onContinue) {
+                    Button(action: { viewModel.completeEvolution() }) {
                         Text("Continue")
                             .font(.system(size: 14, weight: .bold, design: .monospaced))
                             .foregroundColor(AppTheme.Colors.screenText)

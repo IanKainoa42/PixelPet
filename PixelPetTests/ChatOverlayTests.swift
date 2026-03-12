@@ -41,20 +41,3 @@ final class ChatOverlayTests: XCTestCase {
         XCTAssertTrue(viewModel.creatureAI.isThinking, "Quick phrase should trigger chat processing")
     }
 }
-
-extension ChatOverlayTests {
-    func testChatOverlayContentView_Equality() {
-        let view1 = ChatOverlayContentView(
-            stage: .baby, isLLMAvailable: true, currentSpeech: nil, isThinking: false, onSend: { _ in }, onClose: {}
-        )
-        let view2 = ChatOverlayContentView(
-            stage: .baby, isLLMAvailable: true, currentSpeech: nil, isThinking: false, onSend: { _ in }, onClose: {}
-        )
-        XCTAssertTrue(view1 == view2)
-
-        let view3 = ChatOverlayContentView(
-            stage: .child, isLLMAvailable: true, currentSpeech: nil, isThinking: false, onSend: { _ in }, onClose: {}
-        )
-        XCTAssertFalse(view1 == view3)
-    }
-}

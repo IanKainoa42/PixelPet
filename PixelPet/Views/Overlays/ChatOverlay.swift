@@ -4,42 +4,8 @@ import SwiftUI
 struct ChatOverlay: View {
     @EnvironmentObject var viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ChatOverlayContentView(
-            stage: viewModel.state.stage,
-            isLLMAvailable: viewModel.creatureAI.isLLMAvailable,
-            currentSpeech: viewModel.creatureAI.currentSpeech,
-            isThinking: viewModel.creatureAI.isThinking,
-            onSend: { message in
-                viewModel.sendChat(message)
-            },
-            onClose: {
-                dismiss()
-            }
-        )
-        .equatable()
-    }
-}
-
-/// Extracted content view for Chat to enable Equatable and prevent re-renders
-struct ChatOverlayContentView: View, Equatable {
-    let stage: EvolutionStage
-    let isLLMAvailable: Bool
-    let currentSpeech: String?
-    let isThinking: Bool
-    let onSend: (String) -> Void
-    let onClose: () -> Void
-
     @State private var messageText = ""
     @FocusState private var isInputFocused: Bool
-
-    static func == (lhs: ChatOverlayContentView, rhs: ChatOverlayContentView) -> Bool {
-        return lhs.stage == rhs.stage &&
-               lhs.isLLMAvailable == rhs.isLLMAvailable &&
-               lhs.currentSpeech == rhs.currentSpeech &&
-               lhs.isThinking == rhs.isThinking
-    }
 
     var body: some View {
         NavigationStack {
@@ -50,19 +16,19 @@ struct ChatOverlayContentView: View, Equatable {
                 VStack(spacing: 0) {
                     // Creature display
                     VStack(spacing: 8) {
-                        Text(stage.sprite)
+                        Text(viewModel.state.stage.sprite)
                             .font(.system(size: 60))
                         
-                        Text(stage.displayName)
+                        Text(viewModel.state.stage.displayName)
                             .font(.system(size: 12, weight: .bold, design: .monospaced))
                             .foregroundColor(AppTheme.Colors.screenText)
                         
                         // LLM status
                         HStack(spacing: 4) {
                             Circle()
-                                .fill(isLLMAvailable ? Color.green : Color.orange)
+                                .fill(viewModel.creatureAI.isLLMAvailable ? Color.green : Color.orange)
                                 .frame(width: 8, height: 8)
-                            Text(isLLMAvailable ? "AI Connected" : "Offline Mode")
+                            Text(viewModel.creatureAI.isLLMAvailable ? "AI Connected" : "Offline Mode")
                                 .font(.system(size: 8, design: .monospaced))
                                 .foregroundColor(AppTheme.Colors.screenText.opacity(0.6))
                         }
@@ -70,7 +36,7 @@ struct ChatOverlayContentView: View, Equatable {
                     .padding()
                     
                     // Current speech bubble
-                    if let speech = currentSpeech {
+                    if let speech = viewModel.creatureAI.currentSpeech {
                         Text(speech)
                             .font(.system(size: 14))
                             .foregroundColor(AppTheme.Colors.screenText)
@@ -84,7 +50,7 @@ struct ChatOverlayContentView: View, Equatable {
                             .transition(.scale.combined(with: .opacity))
                     }
                     
-                    if isThinking {
+                    if viewModel.creatureAI.isThinking {
                         HStack(spacing: 4) {
                             ForEach(0..<3) { i in
                                 Circle()
@@ -99,12 +65,12 @@ struct ChatOverlayContentView: View, Equatable {
                     Spacer()
                     
                     // Vocabulary info for younger stages
-                    if stage == .baby {
+                    if viewModel.state.stage == .baby {
                         Text("Baby can only say simple sounds!")
                             .font(.system(size: 10, design: .monospaced))
                             .foregroundColor(AppTheme.Colors.screenText.opacity(0.6))
                             .padding(.bottom, 8)
-                    } else if stage == .child {
+                    } else if viewModel.state.stage == .child {
                         Text("Child is learning to talk - try teaching new words!")
                             .font(.system(size: 10, design: .monospaced))
                             .foregroundColor(AppTheme.Colors.screenText.opacity(0.6))
@@ -158,18 +124,20 @@ struct ChatOverlayContentView: View, Equatable {
                     .background(AppTheme.Colors.deviceBackground)
                 }
             }
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: currentSpeech)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: viewModel.creatureAI.currentSpeech)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close", action: onClose)
-                        .foregroundColor(AppTheme.Colors.screenText)
+                    Button("Close") {
+                        dismiss()
+                    }
+                    .foregroundColor(AppTheme.Colors.screenText)
                 }
             }
         }
     }
     
     private var quickPhrases: [String] {
-        switch stage {
+        switch viewModel.state.stage {
         case .baby:
             return ["Hi!", "I love you!", "Are you hungry?", "Good baby!"]
         case .child:
@@ -185,7 +153,7 @@ struct ChatOverlayContentView: View, Equatable {
         guard !message.isEmpty else { return }
         messageText = ""
         isInputFocused = false
-        onSend(message)
+        viewModel.sendChat(message)
     }
 }
 
