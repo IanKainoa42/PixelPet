@@ -4,7 +4,6 @@
 
 | Date | Auditor | Findings | Actions |
 | :--- | :--- | :--- | :--- |
-| 2026-03-08 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-03-06 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-26 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
 | 2026-02-24 | Jules | No external dependencies. Clean security sweep. | Automated audit with `security_check.py`. |
