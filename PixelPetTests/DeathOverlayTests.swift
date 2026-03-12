@@ -20,4 +20,30 @@ final class DeathOverlayTests: XCTestCase {
         XCTAssertNotNil(overlay, "DeathOverlay should initialize correctly when isGameOver is false")
         XCTAssertFalse(overlay.isGameOver)
     }
+
+    func testDeathOverlayContentView_Equatable() {
+        let view1 = DeathOverlayContentView(
+            isGameOver: true,
+            lives: 0,
+            onRevive: {},
+            onRestart: {}
+        )
+
+        let view2 = DeathOverlayContentView(
+            isGameOver: true,
+            lives: 0,
+            onRevive: {},
+            onRestart: {}
+        )
+
+        let view3 = DeathOverlayContentView(
+            isGameOver: false,
+            lives: 1,
+            onRevive: {},
+            onRestart: {}
+        )
+
+        XCTAssertEqual(view1, view2)
+        XCTAssertNotEqual(view1, view3)
+    }
 }
