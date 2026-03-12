@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F1CB012D952E42BF8F001ED5 /* EvolutionOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41464C4C28DF46A8819C2B28 /* EvolutionOverlayTests.swift */; };
+		B6F6955919A1421A9046370A /* StatsOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EE677E3A924309BEA221B4 /* StatsOverlayTests.swift */; };
       81A49DBCBCC440409A70697A /* DeathOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1CEF4DCFBC44DEA6F4C114 /* DeathOverlayTests.swift */; };
       861D8FE405F44862BA8A6882 /* CreatureViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060D4567DCE543D39A2184CB /* CreatureViewTests.swift */; };
 		B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */; };
@@ -85,6 +87,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		41464C4C28DF46A8819C2B28 /* EvolutionOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionOverlayTests.swift; sourceTree = "<group>"; };
+		A7EE677E3A924309BEA221B4 /* StatsOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsOverlayTests.swift; sourceTree = "<group>"; };
       7A1CEF4DCFBC44DEA6F4C114 /* DeathOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeathOverlayTests.swift; sourceTree = "<group>"; };
       060D4567DCE543D39A2184CB /* CreatureViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureViewTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayViewTests.swift; sourceTree = "<group>"; };
