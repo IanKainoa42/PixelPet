@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+      81A49DBCBCC440409A70697A /* DeathOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1CEF4DCFBC44DEA6F4C114 /* DeathOverlayTests.swift */; };
+      861D8FE405F44862BA8A6882 /* CreatureViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060D4567DCE543D39A2184CB /* CreatureViewTests.swift */; };
 		B3A1B2C3D4E5F60000000002 /* CooldownOverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */; };
 		B3A1B2C3D4E5F60000000004 /* InlineChatViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */; };
 		B3A1B2C3D4E5F60000000006 /* GameViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */; };
@@ -83,6 +85,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+      7A1CEF4DCFBC44DEA6F4C114 /* DeathOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeathOverlayTests.swift; sourceTree = "<group>"; };
+      060D4567DCE543D39A2184CB /* CreatureViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureViewTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000001 /* CooldownOverlayViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooldownOverlayViewTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000003 /* InlineChatViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineChatViewTests.swift; sourceTree = "<group>"; };
 		B3A1B2C3D4E5F60000000005 /* GameViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewTests.swift; sourceTree = "<group>"; };
@@ -301,6 +305,8 @@
 		B9DBCA58189AB454C8336420 /* PixelPetTests */ = {
 			isa = PBXGroup;
 			children = (
+              7A1CEF4DCFBC44DEA6F4C114 /* DeathOverlayTests.swift */,
+              060D4567DCE543D39A2184CB /* CreatureViewTests.swift */,
 				B210C793 /* CareHistoryTests.swift */,
 				B25271B4 /* ChatBubbleViewTests.swift */,
 				B293BB18 /* ConstantsTests.swift */,
@@ -481,6 +487,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+              81A49DBCBCC440409A70697A /* DeathOverlayTests.swift in Sources */,
+              861D8FE405F44862BA8A6882 /* CreatureViewTests.swift in Sources */,
 				B1F827EA /* CareHistoryTests.swift in Sources */,
 				B1AAE77E /* ChatBubbleViewTests.swift in Sources */,
 				B1F5FA6B /* ConstantsTests.swift in Sources */,
