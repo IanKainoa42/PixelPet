@@ -5,6 +5,7 @@
 This app is stable. Jules should only create issues for:
 
 ## Allowed
+- Daily test coverage nudge: Pick 1-2 low-coverage modules and add or suggest tests, favoring performance-critical paths (API handlers, rendering, data transforms).
 - Security vulnerabilities
 - Crash-causing bugs
 - Build errors or warnings
