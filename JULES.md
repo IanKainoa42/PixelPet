@@ -24,3 +24,6 @@ This app is stable. Jules should only create issues for:
 - New features
 
 If you're writing a comment instead of fixing something, don't open a PR.
+
+## Daily Routines
+- **Test coverage nudge:** Each day, pick 1–2 low-coverage modules and add or suggest tests, favoring performance-critical paths (API handlers, rendering, data transforms). Automated via `suggested_tasks.py`.
