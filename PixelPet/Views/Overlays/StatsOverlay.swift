@@ -6,6 +6,28 @@ struct StatsOverlay: View {
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
+        StatsOverlayContentView(
+            state: viewModel.state,
+            memory: viewModel.creatureAI.memoryManager.memory,
+            onClose: {
+                dismiss()
+            }
+        )
+        .equatable()
+    }
+}
+
+/// Extracted content view for Stats to enable Equatable and prevent re-renders
+struct StatsOverlayContentView: View, Equatable {
+    let state: GameState
+    let memory: CreatureMemory
+    let onClose: () -> Void
+
+    static func == (lhs: StatsOverlayContentView, rhs: StatsOverlayContentView) -> Bool {
+        return lhs.state == rhs.state && lhs.memory == rhs.memory
+    }
+
+    var body: some View {
         NavigationStack {
             ZStack {
                 AppTheme.Colors.screenBackground
@@ -18,22 +40,22 @@ struct StatsOverlay: View {
                         .foregroundColor(AppTheme.Colors.screenText)
                     
                     // Creature preview
-                    Text(viewModel.state.stage.sprite)
+                    Text(state.stage.sprite)
                         .font(.system(size: 60))
                     
                     // Stats grid
                     VStack(spacing: 8) {
-                        StatRow(label: "Age", value: viewModel.state.formattedAge)
-                        StatRow(label: "Stage", value: viewModel.state.stage.displayName)
+                        StatRow(label: "Age", value: state.formattedAge)
+                        StatRow(label: "Stage", value: state.stage.displayName)
                         Divider().background(AppTheme.Colors.screenText.opacity(0.3))
-                        StatRow(label: "Hunger", value: "\(Int(viewModel.state.hunger))%")
-                        StatRow(label: "Happiness", value: "\(Int(viewModel.state.happiness))%")
-                        StatRow(label: "Health", value: "\(Int(viewModel.state.health))")
-                        StatRow(label: "Hygiene", value: "\(Int(viewModel.state.hygiene))%")
+                        StatRow(label: "Hunger", value: "\(Int(state.hunger))%")
+                        StatRow(label: "Happiness", value: "\(Int(state.happiness))%")
+                        StatRow(label: "Health", value: "\(Int(state.health))")
+                        StatRow(label: "Hygiene", value: "\(Int(state.hygiene))%")
                         Divider().background(AppTheme.Colors.screenText.opacity(0.3))
-                        StatRow(label: "Discipline", value: "\(Int(viewModel.state.discipline))%")
-                        StatRow(label: "Weight", value: "\(Int(viewModel.state.weight)) lb")
-                        StatRow(label: "Lives", value: "\(viewModel.state.lives)")
+                        StatRow(label: "Discipline", value: "\(Int(state.discipline))%")
+                        StatRow(label: "Weight", value: "\(Int(state.weight)) lb")
+                        StatRow(label: "Lives", value: "\(state.lives)")
                     }
                     .padding()
                     .background(
@@ -42,18 +64,18 @@ struct StatsOverlay: View {
                     )
                     
                     // Memory info (if creature can talk)
-                    if viewModel.state.stage != .egg {
+                    if state.stage != .egg {
                         VStack(spacing: 4) {
-                            if let name = viewModel.creatureAI.memoryManager.memory.creatureName {
+                            if let name = memory.creatureName {
                                 Text("Name: \(name)")
                                     .font(.system(size: 10, design: .monospaced))
                             }
-                            if let owner = viewModel.creatureAI.memoryManager.memory.ownerName {
+                            if let owner = memory.ownerName {
                                 Text("Owner: \(owner)")
                                     .font(.system(size: 10, design: .monospaced))
                             }
-                            if !viewModel.creatureAI.memoryManager.memory.learnedWords.isEmpty {
-                                Text("Words learned: \(viewModel.creatureAI.memoryManager.memory.learnedWords.count)")
+                            if !memory.learnedWords.isEmpty {
+                                Text("Words learned: \(memory.learnedWords.count)")
                                     .font(.system(size: 10, design: .monospaced))
                             }
                         }
@@ -66,10 +88,8 @@ struct StatsOverlay: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") {
-                        dismiss()
-                    }
-                    .foregroundColor(AppTheme.Colors.screenText)
+                    Button("Close", action: onClose)
+                        .foregroundColor(AppTheme.Colors.screenText)
                 }
             }
         }

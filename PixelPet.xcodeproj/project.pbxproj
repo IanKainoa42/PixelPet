@@ -82,8 +82,7 @@
 		B1509618 /* VocabularyFilterEdgeCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26A676B /* VocabularyFilterEdgeCaseTests.swift */; };
 		B1F40C38 /* VocabularyFilterPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E2E82F /* VocabularyFilterPerformanceTests.swift */; };
 		B132EADB /* VocabularyFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E7C2CA /* VocabularyFilterTests.swift */; };
-		A692AD7B46FD4984A531A12C /* StatsOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56B5D6429BB4414FA2A6E7D1 /* StatsOverlayTests.swift */; };
-		CD17D380D7414B2AB3A9CB68 /* EvolutionOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8ADF43B8A834D2C83C30735 /* EvolutionOverlayTests.swift */; };
+		14DB3418CA4E48FAB3284F54 /* StatsOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F69C56148674CB584C4DF5B /* StatsOverlayTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -164,8 +163,7 @@
 		B2E2E82F /* VocabularyFilterPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterPerformanceTests.swift; sourceTree = "<group>"; };
 		B2E7C2CA /* VocabularyFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFilterTests.swift; sourceTree = "<group>"; };
 		B16C3127941C14C33AB147B3 /* PixelPetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixelPetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		56B5D6429BB4414FA2A6E7D1 /* StatsOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsOverlayTests.swift; sourceTree = "<group>"; };
-		A8ADF43B8A834D2C83C30735 /* EvolutionOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionOverlayTests.swift; sourceTree = "<group>"; };
+		4F69C56148674CB584C4DF5B /* StatsOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsOverlayTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -309,8 +307,7 @@
 		B9DBCA58189AB454C8336420 /* PixelPetTests */ = {
 			isa = PBXGroup;
 			children = (
-				A8ADF43B8A834D2C83C30735 /* EvolutionOverlayTests.swift */,
-				56B5D6429BB4414FA2A6E7D1 /* StatsOverlayTests.swift */,
+				4F69C56148674CB584C4DF5B /* StatsOverlayTests.swift */,
               7A1CEF4DCFBC44DEA6F4C114 /* DeathOverlayTests.swift */,
               060D4567DCE543D39A2184CB /* CreatureViewTests.swift */,
 				B210C793 /* CareHistoryTests.swift */,
@@ -514,8 +511,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CD17D380D7414B2AB3A9CB68 /* EvolutionOverlayTests.swift in Sources */,
-				A692AD7B46FD4984A531A12C /* StatsOverlayTests.swift in Sources */,
+				14DB3418CA4E48FAB3284F54 /* StatsOverlayTests.swift in Sources */,
               81A49DBCBCC440409A70697A /* DeathOverlayTests.swift in Sources */,
               861D8FE405F44862BA8A6882 /* CreatureViewTests.swift in Sources */,
 				B1F827EA /* CareHistoryTests.swift in Sources */,
