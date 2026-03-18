@@ -8,10 +8,10 @@ struct StatsOverlay: View {
     var body: some View {
         StatsOverlayContentView(
             state: viewModel.state,
-            creatureName: viewModel.creatureAI.memoryManager.memory.creatureName,
-            ownerName: viewModel.creatureAI.memoryManager.memory.ownerName,
-            learnedWordsCount: viewModel.creatureAI.memoryManager.memory.learnedWords.count,
-            onClose: { dismiss() }
+            memory: viewModel.creatureAI.memoryManager.memory,
+            onClose: {
+                dismiss()
+            }
         )
         .equatable()
     }
@@ -19,17 +19,12 @@ struct StatsOverlay: View {
 
 /// Extracted content view for Stats to enable Equatable and prevent re-renders
 struct StatsOverlayContentView: View, Equatable {
-    let state: CreatureViewState
-    let creatureName: String?
-    let ownerName: String?
-    let learnedWordsCount: Int
+    let state: GameState
+    let memory: CreatureMemory
     let onClose: () -> Void
 
     static func == (lhs: StatsOverlayContentView, rhs: StatsOverlayContentView) -> Bool {
-        return lhs.state == rhs.state &&
-               lhs.creatureName == rhs.creatureName &&
-               lhs.ownerName == rhs.ownerName &&
-               lhs.learnedWordsCount == rhs.learnedWordsCount
+        return lhs.state == rhs.state && lhs.memory == rhs.memory
     }
 
     var body: some View {
@@ -71,16 +66,16 @@ struct StatsOverlayContentView: View, Equatable {
                     // Memory info (if creature can talk)
                     if state.stage != .egg {
                         VStack(spacing: 4) {
-                            if let name = creatureName {
+                            if let name = memory.creatureName {
                                 Text("Name: \(name)")
                                     .font(.system(size: 10, design: .monospaced))
                             }
-                            if let owner = ownerName {
+                            if let owner = memory.ownerName {
                                 Text("Owner: \(owner)")
                                     .font(.system(size: 10, design: .monospaced))
                             }
-                            if learnedWordsCount > 0 {
-                                Text("Words learned: \(learnedWordsCount)")
+                            if !memory.learnedWords.isEmpty {
+                                Text("Words learned: \(memory.learnedWords.count)")
                                     .font(.system(size: 10, design: .monospaced))
                             }
                         }
