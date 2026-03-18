@@ -16,6 +16,7 @@ This app is stable. Jules should only create issues for:
 ## Daily Routines (User Mandated)
 - Perform a daily hotspot profiling pass scanning for obvious performance smells (e.g., N+1 queries, un-memoized heavy components, unnecessary re-renders, tight loops, etc.).
 - Propose one small, localized performance optimization per day (PR to be approved by user).
+- Test coverage nudge: Pick 1-2 low-coverage modules and add or suggest tests, favoring performance-critical paths (API handlers, rendering, data transforms).
 
 ## Not Allowed — Do NOT create issues for:
 - Dependency audit reports (DEPENDENCY_REPORT.md)
