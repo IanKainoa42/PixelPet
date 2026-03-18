@@ -1,13 +1,15 @@
 import XCTest
+import SwiftUI
 @testable import PixelPet
 
 final class StatsOverlayTests: XCTestCase {
 
-    // Test basic StatRow initialization
     func testStatRow_Initialization() {
-        let row = StatRow(label: "Hunger", value: "85%")
+        let label = "TestLabel"
+        let value = "TestValue"
+        let row = StatRow(label: label, value: value)
 
-        XCTAssertEqual(row.label, "Hunger")
-        XCTAssertEqual(row.value, "85%")
+        XCTAssertEqual(row.label, label, "StatRow should assign the label property correctly")
+        XCTAssertEqual(row.value, value, "StatRow should assign the value property correctly")
     }
 }
